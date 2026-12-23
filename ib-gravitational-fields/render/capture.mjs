@@ -1,0 +1,19 @@
+// Renders the film. Each worker is one browser page that draws a stretch of frames and posts each one here as a near-lossless
+// JPEG (raw pixels take ten times longer to hand over); they go straight into ffmpeg, so no picture files are written. Finished stretches are kept: run it again to carry on after a stop.
+//   node render/capture.mjs [--fps 60] [--workers 4] [--from s --to s]
+import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawn, execFileSync } from 'node:child_process'; import { serve, ROOT } from './serve.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright'), arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : +process.argv[i + 1]; };
+const T = JSON.parse(fs.readFileSync(ROOT + '/audio/timings.json')), fps = arg('fps', T.fps), workers = arg('workers', 4), f0 = Math.round(arg('from', 0) * fps), f1 = Math.round(arg('to', T.duration) * fps), LEN = fps * 10;
+const src = ['index.html', 'kit.js', 'art.js', 'world.js', 'timings.js', 'quiet.js', ...'abcd'.split('').map(x => `stations/${x}.js`)].map(f => fs.readFileSync(ROOT + '/scene/' + f)), sha = crypto.createHash('sha1').update(Buffer.concat(src)).digest('hex').slice(0, 10), dir = `${ROOT}/render/segments/${sha}-${fps}`; fs.mkdirSync(dir, { recursive: true });
+const jobs = []; for (let a = f0; a < f1; a += LEN) jobs.push([a, Math.min(f1, a + LEN)]); const name = ([a, b]) => path.join(dir, `${String(a).padStart(6, '0')}-${b}.mp4`), todo = jobs.filter(j => !fs.existsSync(name(j))), enc = {};
+const srv = await serve((q, r) => { const id = q.url.slice(1), p = enc[id].stdin; q.on('data', d => { if (!p.write(d)) { q.pause(); p.once('drain', () => q.resume()); } }); q.on('end', () => r.end('ok')); });
+const t0 = Date.now(); let done = 0; const total = todo.reduce((s, [a, b]) => s + b - a, 0); console.log(`${jobs.length} stretches, ${todo.length} to draw, ${total} frames at ${fps} fps`);
+await Promise.all(Array.from({ length: workers }, async (_, k) => {
+  const b = await chromium.launch(), p = await b.newPage(); p.on('pageerror', e => { console.error('PAGE ERROR', e.message); process.exit(1); }); await p.goto(srv.url + '/scene/index.html'); await p.evaluate(() => window.ready);
+  while (todo.length) { const j = todo.shift(), out = name(j), id = 'w' + k, tmp = out + '.part.mp4'; const e = enc[id] = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', '' + fps, '-i', '-', '-vf', 'scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-tune', 'animation', '-g', '' + fps * 2, '-threads', '1', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', tmp], { stdio: ['pipe', 'inherit', 'inherit'] }); const end = new Promise((ok, no) => e.on('close', c => c ? no(new Error('ffmpeg ' + c)) : ok()));
+    await p.evaluate(async ([a, z, fps, id]) => { let last = Promise.resolve(); for (let f = a; f < z; f++) { await renderAt(f / fps); const d = await new Promise(r => cv.toBlob(r, 'image/jpeg', .98)); await last; last = fetch('/' + id, { method: 'POST', body: d }); } await last; }, [...j, fps, id]); e.stdin.end(); await end; fs.renameSync(tmp, out);
+    done += j[1] - j[0]; const s = (Date.now() - t0) / 1000; console.log(`${done}/${total}  ${(done / s).toFixed(1)} frames/s, ${((total - done) / done * s / 60).toFixed(1)} min left`); }
+  await b.close();
+}));
+srv.close(); const list = path.join(dir, 'list.txt'); fs.writeFileSync(list, jobs.map(j => `file '${name(j)}'`).join('\n')); fs.mkdirSync(ROOT + '/output', { recursive: true });
+execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', ROOT + '/output/picture.mp4']); console.log(`picture.mp4 done in ${((Date.now() - t0) / 60000).toFixed(1)} min`);

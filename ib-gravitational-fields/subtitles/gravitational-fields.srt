@@ -1,0 +1,1441 @@
+1
+00:00:00,940 --> 00:00:03,410
+Let go of an apple, and it falls.
+
+2
+00:00:04,220 --> 00:00:07,810
+The Moon hangs in the same sky,
+pulled by the same Earth.
+
+3
+00:00:07,910 --> 00:00:09,830
+So why doesn't the Moon fall?
+
+4
+00:00:10,530 --> 00:00:11,920
+Here is the surprise.
+
+5
+00:00:12,210 --> 00:00:13,210
+It does.
+
+6
+00:00:15,230 --> 00:00:19,680
+Picture a cannon on an impossibly
+tall mountain, high above the air.
+
+7
+00:00:19,800 --> 00:00:23,820
+Fire a ball slowly, and it
+curves down and lands nearby.
+
+8
+00:00:24,070 --> 00:00:27,130
+Fire it faster, and it lands further away.
+
+9
+00:00:27,750 --> 00:00:31,400
+But the Earth is round, so the
+ground curves away underneath.
+
+10
+00:00:31,540 --> 00:00:32,850
+Fire the ball fast enough,
+
+11
+00:00:32,870 --> 00:00:37,240
+and the ground curves away exactly
+as quickly as the ball falls.
+
+12
+00:00:38,020 --> 00:00:39,250
+It never lands.
+
+13
+00:00:39,520 --> 00:00:42,250
+It is still falling, all the way round.
+
+14
+00:00:42,440 --> 00:00:43,690
+That is an orbit.
+
+15
+00:00:44,450 --> 00:00:47,130
+The apple and the Moon
+are doing the same thing.
+
+16
+00:00:47,210 --> 00:00:49,370
+So one law should explain both.
+
+17
+00:00:49,590 --> 00:00:50,710
+Let's find it.
+
+18
+00:00:52,020 --> 00:00:55,010
+We can find the law from
+just two falling things.
+
+19
+00:00:55,720 --> 00:00:57,780
+The apple, at the surface,
+
+20
+00:00:58,150 --> 00:01:02,440
+falls with an acceleration of nine point
+eight one metres per second squared.
+
+21
+00:01:03,180 --> 00:01:07,250
+The Moon goes round in a circle,
+so it has a centripetal acceleration.
+
+22
+00:01:07,610 --> 00:01:13,150
+Four pi squared, times the radius of its
+orbit, divided by the period squared.
+
+23
+00:01:13,300 --> 00:01:16,560
+The radius is three hundred and
+eighty-four thousand kilometres.
+
+24
+00:01:16,940 --> 00:01:19,550
+The period is twenty-seven
+point three days.
+
+25
+00:01:20,350 --> 00:01:24,850
+That gives zero point zero zero two
+seven metres per second squared.
+
+26
+00:01:25,050 --> 00:01:27,860
+The Moon is falling, but very gently.
+
+27
+00:01:28,590 --> 00:01:30,200
+Now compare the two.
+
+28
+00:01:30,360 --> 00:01:34,620
+The apple's acceleration is three
+thousand six hundred times bigger.
+
+29
+00:01:35,260 --> 00:01:38,830
+And compare the distances,
+measured from the centre of the Earth.
+
+30
+00:01:38,920 --> 00:01:41,200
+The apple is one Earth radius away.
+
+31
+00:01:41,350 --> 00:01:42,960
+The Moon is about sixty.
+
+32
+00:01:43,710 --> 00:01:47,900
+Sixty times further, and three
+thousand six hundred times weaker.
+
+33
+00:01:48,170 --> 00:01:51,050
+And three thousand six
+hundred is sixty squared.
+
+34
+00:01:51,840 --> 00:01:55,340
+This means that gravity
+follows an inverse square law.
+
+35
+00:01:55,490 --> 00:01:58,770
+Double the distance,
+and the pull drops to a quarter.
+
+36
+00:01:58,960 --> 00:02:01,630
+Triple it, and the pull drops to a ninth.
+
+37
+00:02:03,020 --> 00:02:05,200
+So the force depends on distance.
+
+38
+00:02:05,540 --> 00:02:07,280
+But it also depends on mass.
+
+39
+00:02:08,030 --> 00:02:11,600
+Double one of the masses,
+and it is like having two copies,
+
+40
+00:02:11,710 --> 00:02:13,360
+each feeling the same pull.
+
+41
+00:02:13,520 --> 00:02:14,980
+So the force doubles.
+
+42
+00:02:15,270 --> 00:02:18,860
+Double the other mass as well,
+and the force doubles again.
+
+43
+00:02:19,550 --> 00:02:23,390
+So the force is proportional to
+one mass multiplied by the other.
+
+44
+00:02:24,030 --> 00:02:25,810
+Put the two ideas together.
+
+45
+00:02:25,990 --> 00:02:29,600
+The force equals a constant,
+times the product of the two masses,
+
+46
+00:02:29,620 --> 00:02:32,650
+divided by the distance
+between them squared.
+
+47
+00:02:32,840 --> 00:02:35,770
+This is Newton's universal
+law of gravitation.
+
+48
+00:02:36,440 --> 00:02:40,490
+The constant is called big G,
+the gravitational constant.
+
+49
+00:02:40,740 --> 00:02:44,410
+It is the same everywhere in
+the universe, and it is tiny.
+
+50
+00:02:45,210 --> 00:02:49,260
+Two people of seventy kilograms,
+standing one metre apart,
+
+51
+00:02:49,650 --> 00:02:53,580
+attract each other with a force of
+about three ten-millionths of a newton.
+
+52
+00:02:53,700 --> 00:02:55,370
+Nobody would ever notice.
+
+53
+00:02:55,630 --> 00:02:59,680
+Gravity only becomes strong when at
+least one of the masses is enormous.
+
+54
+00:03:00,550 --> 00:03:01,960
+Now look at the arrows.
+
+55
+00:03:02,210 --> 00:03:06,290
+Both bodies feel the same size
+of force, in opposite directions.
+
+56
+00:03:06,590 --> 00:03:08,450
+That is Newton's third law.
+
+57
+00:03:08,620 --> 00:03:12,780
+The Earth pulls the apple, and the
+apple pulls the Earth just as hard.
+
+58
+00:03:12,870 --> 00:03:17,000
+But the Earth has far more mass,
+so it hardly accelerates at all.
+
+59
+00:03:18,390 --> 00:03:21,600
+Exam questions love to change
+the masses and the distance,
+
+60
+00:03:21,620 --> 00:03:24,550
+and then ask what happens to the force.
+
+61
+00:03:24,780 --> 00:03:26,890
+You don't need any numbers for that.
+
+62
+00:03:27,020 --> 00:03:28,360
+You only need to scale.
+
+63
+00:03:29,100 --> 00:03:33,760
+Say we double one mass, and move the
+bodies three times further apart.
+
+64
+00:03:33,850 --> 00:03:35,580
+The top of the fraction doubles.
+
+65
+00:03:35,870 --> 00:03:38,570
+The bottom is three squared,
+which is nine.
+
+66
+00:03:38,760 --> 00:03:41,780
+So the new force is two
+ninths of the old one.
+
+67
+00:03:42,440 --> 00:03:44,500
+The classic mistake is
+to forget the square,
+
+68
+00:03:44,520 --> 00:03:47,530
+and divide by three instead of nine.
+
+69
+00:03:49,000 --> 00:03:50,140
+There is a catch.
+
+70
+00:03:50,390 --> 00:03:53,250
+The distance in this law
+is between two points.
+
+71
+00:03:53,480 --> 00:03:55,030
+But the Earth isn't a point.
+
+72
+00:03:55,240 --> 00:03:57,220
+Some of it is right under your feet,
+
+73
+00:03:57,290 --> 00:03:59,680
+and some of it is on the
+far side of the world.
+
+74
+00:03:59,880 --> 00:04:01,880
+So which distance do we use?
+
+75
+00:04:02,570 --> 00:04:04,760
+Break the Earth into small pieces.
+
+76
+00:04:04,960 --> 00:04:06,880
+The near pieces pull hard.
+
+77
+00:04:07,040 --> 00:04:09,100
+The far pieces pull weakly.
+
+78
+00:04:09,120 --> 00:04:12,170
+And the pieces on either
+side pull partly sideways,
+
+79
+00:04:12,340 --> 00:04:14,990
+but those sideways parts cancel in pairs.
+
+80
+00:04:15,750 --> 00:04:17,800
+Newton found a beautiful answer.
+
+81
+00:04:18,030 --> 00:04:21,250
+For a uniform sphere,
+when you add up every piece,
+
+82
+00:04:21,270 --> 00:04:25,580
+the total pull is exactly the same as
+if all the mass were at the centre.
+
+83
+00:04:26,350 --> 00:04:30,930
+This means we always measure distance
+from the centre, never from the surface.
+
+84
+00:04:31,710 --> 00:04:34,410
+So when can we treat a
+body as a point mass?
+
+85
+00:04:34,650 --> 00:04:36,190
+There are two conditions.
+
+86
+00:04:36,510 --> 00:04:40,170
+Either it is a uniform sphere,
+and we are outside it.
+
+87
+00:04:40,190 --> 00:04:44,060
+Or its size is very small compared
+with the distance between the bodies.
+
+88
+00:04:44,820 --> 00:04:47,810
+And here is the most common
+mistake in this topic:
+
+89
+00:04:47,900 --> 00:04:49,850
+using height instead of distance.
+
+90
+00:04:50,150 --> 00:04:54,550
+A satellite at a height of four hundred
+kilometres is not four hundred kilometres
+
+91
+00:04:54,570 --> 00:04:55,780
+from the centre.
+
+92
+00:04:56,000 --> 00:04:58,100
+You have to add the Earth's radius,
+
+93
+00:04:58,430 --> 00:05:01,140
+six thousand three hundred
+and seventy kilometres.
+
+94
+00:05:02,780 --> 00:05:04,490
+Now a new way of thinking.
+
+95
+00:05:05,270 --> 00:05:06,650
+Take the apple away.
+
+96
+00:05:06,770 --> 00:05:10,540
+Is there still something there,
+in the empty space around the Earth?
+
+97
+00:05:10,670 --> 00:05:11,780
+We say yes.
+
+98
+00:05:12,040 --> 00:05:17,080
+There is a gravitational field: a region
+of space where a mass would feel a force.
+
+99
+00:05:17,820 --> 00:05:21,380
+To measure the field, we place
+a small test mass at a point,
+
+100
+00:05:21,400 --> 00:05:23,990
+and see how hard it is pulled.
+
+101
+00:05:24,140 --> 00:05:28,290
+It has to be small, so that it doesn't
+disturb the thing we are measuring.
+
+102
+00:05:29,070 --> 00:05:31,720
+But a bigger test mass
+feels a bigger force.
+
+103
+00:05:31,920 --> 00:05:34,960
+So to describe the place,
+and not the mass,
+
+104
+00:05:35,170 --> 00:05:37,520
+we divide the force by the test mass.
+
+105
+00:05:38,240 --> 00:05:42,350
+That is gravitational field strength:
+the force per unit mass,
+
+106
+00:05:42,380 --> 00:05:45,490
+experienced by a small point
+mass placed at that point.
+
+107
+00:05:45,590 --> 00:05:47,980
+That sentence is the definition to learn.
+
+108
+00:05:48,680 --> 00:05:50,630
+Now put Newton's law in.
+
+109
+00:05:50,730 --> 00:05:56,700
+Big G, times the planet's mass, times
+the test mass, over the distance squared.
+
+110
+00:05:56,900 --> 00:06:00,220
+Divide by the test mass, and it cancels.
+
+111
+00:06:00,760 --> 00:06:05,390
+What is left depends only on the planet,
+and on how far you are from its centre.
+
+112
+00:06:06,100 --> 00:06:10,050
+This means that everything at that
+point falls with the same acceleration.
+
+113
+00:06:10,430 --> 00:06:13,960
+On the Moon, a hammer and a
+feather hit the ground together.
+
+114
+00:06:14,080 --> 00:06:17,250
+The hammer is pulled harder,
+but it is harder to accelerate,
+
+115
+00:06:17,270 --> 00:06:19,940
+by exactly the same factor.
+
+116
+00:06:20,610 --> 00:06:22,520
+It also explains the units.
+
+117
+00:06:22,810 --> 00:06:26,740
+A newton per kilogram is the same
+as a metre per second squared.
+
+118
+00:06:28,230 --> 00:06:29,810
+Let's test it on the Earth.
+
+119
+00:06:30,020 --> 00:06:34,260
+The mass is five point nine seven
+times ten to the twenty-four kilograms.
+
+120
+00:06:34,590 --> 00:06:38,650
+The radius is six point three
+seven times ten to the six metres.
+
+121
+00:06:39,450 --> 00:06:43,330
+Big G, times the mass,
+divided by the radius squared,
+
+122
+00:06:43,350 --> 00:06:46,920
+gives nine point eight
+one newtons per kilogram.
+
+123
+00:06:47,080 --> 00:06:50,520
+The number you have used all year
+comes straight out of the law.
+
+124
+00:06:51,180 --> 00:06:56,130
+Now climb to the International Space
+Station, four hundred kilometres up.
+
+125
+00:06:56,200 --> 00:06:59,770
+Measured from the centre,
+that is only six percent further.
+
+126
+00:06:59,950 --> 00:07:04,260
+So the field strength there is still
+eight point seven newtons per kilogram.
+
+127
+00:07:04,440 --> 00:07:07,750
+That is almost ninety percent
+of what you feel right now.
+
+128
+00:07:08,390 --> 00:07:10,370
+So why do astronauts float?
+
+129
+00:07:10,630 --> 00:07:12,980
+It is not because gravity is missing.
+
+130
+00:07:13,740 --> 00:07:15,830
+The station, and everyone in it,
+
+131
+00:07:15,850 --> 00:07:18,500
+are falling together with
+the same acceleration.
+
+132
+00:07:18,870 --> 00:07:22,740
+Nothing presses against anything
+else, so they feel weightless.
+
+133
+00:07:22,890 --> 00:07:26,000
+They are in free fall,
+just like the cannonball.
+
+134
+00:07:27,410 --> 00:07:29,030
+How do you draw a field?
+
+135
+00:07:29,230 --> 00:07:30,480
+With field lines.
+
+136
+00:07:31,260 --> 00:07:34,540
+Each line shows the direction
+of the force on a small mass.
+
+137
+00:07:34,730 --> 00:07:39,220
+Around a planet, every line points
+inwards, towards the centre.
+
+138
+00:07:39,450 --> 00:07:41,440
+This is called a radial field.
+
+139
+00:07:42,210 --> 00:07:43,910
+The spacing shows the strength.
+
+140
+00:07:44,050 --> 00:07:48,180
+Close in, the lines are crowded,
+so the field is strong.
+
+141
+00:07:48,360 --> 00:07:52,120
+Far out, they spread apart,
+so the field is weak.
+
+142
+00:07:52,840 --> 00:07:55,490
+And this is where the
+inverse square comes from.
+
+143
+00:07:55,590 --> 00:07:58,790
+The same lines pass through
+every sphere around the planet.
+
+144
+00:07:58,930 --> 00:08:02,790
+Double the radius, and the
+sphere has four times the area.
+
+145
+00:08:02,970 --> 00:08:05,670
+The same lines are spread
+over four times the area,
+
+146
+00:08:05,690 --> 00:08:08,040
+so the field is a quarter as strong.
+
+147
+00:08:08,740 --> 00:08:11,790
+Now zoom in, all the
+way down to the ground.
+
+148
+00:08:11,970 --> 00:08:13,750
+The curve of the Earth flattens out,
+
+149
+00:08:13,770 --> 00:08:17,500
+and the lines become
+parallel and evenly spaced.
+
+150
+00:08:17,730 --> 00:08:19,500
+This is a uniform field.
+
+151
+00:08:20,250 --> 00:08:24,920
+This means that near the surface, you
+can treat the field strength as constant.
+
+152
+00:08:25,090 --> 00:08:28,980
+That is why you could use nine point
+eight one for every projectile.
+
+153
+00:08:29,750 --> 00:08:32,850
+When you sketch a field,
+remember three things.
+
+154
+00:08:33,030 --> 00:08:35,070
+The arrows point towards the mass.
+
+155
+00:08:35,320 --> 00:08:37,820
+The lines meet the
+surface at right angles.
+
+156
+00:08:37,990 --> 00:08:42,820
+And they never cross, because the force
+at a point can only have one direction.
+
+157
+00:08:44,320 --> 00:08:48,250
+Here is field strength plotted against
+distance from the centre of the Earth.
+
+158
+00:08:48,360 --> 00:08:51,350
+At the surface,
+it is nine point eight one.
+
+159
+00:08:51,610 --> 00:08:54,700
+At two Earth radii,
+it is a quarter of that.
+
+160
+00:08:54,720 --> 00:08:57,330
+At three Earth radii, it is a ninth.
+
+161
+00:08:57,440 --> 00:09:02,480
+The curve falls quickly, and then it
+flattens out, but it never reaches zero.
+
+162
+00:09:03,280 --> 00:09:05,530
+Be careful with the horizontal axis.
+
+163
+00:09:05,830 --> 00:09:10,030
+Two Earth radii from the centre is
+only one Earth radius above the ground.
+
+164
+00:09:10,790 --> 00:09:13,190
+You can compare planets the same way.
+
+165
+00:09:13,310 --> 00:09:17,740
+Imagine a planet with twice the mass
+of the Earth, and twice the radius.
+
+166
+00:09:17,990 --> 00:09:19,670
+The mass doubles the field.
+
+167
+00:09:19,840 --> 00:09:21,900
+The radius divides it by four.
+
+168
+00:09:22,030 --> 00:09:24,830
+So the field at its
+surface is half of ours.
+
+169
+00:09:25,570 --> 00:09:29,930
+This means that a more massive planet
+can have weaker gravity at its surface.
+
+170
+00:09:31,440 --> 00:09:33,050
+What if there are two bodies?
+
+171
+00:09:33,320 --> 00:09:37,910
+Field strength is a vector, so the
+two fields add, with their directions.
+
+172
+00:09:38,790 --> 00:09:41,050
+Travel from the Earth towards the Moon.
+
+173
+00:09:41,260 --> 00:09:42,900
+The Earth pulls you back.
+
+174
+00:09:43,050 --> 00:09:44,860
+The Moon pulls you forwards.
+
+175
+00:09:45,080 --> 00:09:49,830
+At one point, the two pulls balance,
+and the resultant field is zero.
+
+176
+00:09:50,100 --> 00:09:51,110
+Where is it?
+
+177
+00:09:51,760 --> 00:09:53,850
+Set the two field strengths equal.
+
+178
+00:09:54,020 --> 00:09:58,480
+The Earth's mass, over its distance
+squared, equals the Moon's mass,
+
+179
+00:09:58,500 --> 00:10:00,770
+over its distance squared.
+
+180
+00:10:00,940 --> 00:10:02,530
+Big G cancels.
+
+181
+00:10:03,070 --> 00:10:06,070
+The Earth has eighty-one
+times the mass of the Moon.
+
+182
+00:10:06,260 --> 00:10:09,760
+So the squares of the distances
+have a ratio of eighty-one,
+
+183
+00:10:10,070 --> 00:10:13,240
+and the distances themselves
+have a ratio of nine.
+
+184
+00:10:13,960 --> 00:10:17,420
+Nine parts to the Earth,
+and one part to the Moon.
+
+185
+00:10:17,610 --> 00:10:20,470
+So the point is nine
+tenths of the way there,
+
+186
+00:10:20,540 --> 00:10:24,150
+about three hundred and forty-six
+thousand kilometres from the Earth.
+
+187
+00:10:24,760 --> 00:10:25,990
+This makes sense.
+
+188
+00:10:26,240 --> 00:10:28,050
+The Moon has much less mass,
+
+189
+00:10:28,220 --> 00:10:31,130
+so you have to get much closer
+to it before it can compete.
+
+190
+00:10:31,890 --> 00:10:35,600
+And remember, gravity has not
+disappeared at that point.
+
+191
+00:10:35,830 --> 00:10:39,210
+Both fields are still there,
+but they cancel out.
+
+192
+00:10:40,500 --> 00:10:41,560
+Let's look back.
+
+193
+00:10:42,280 --> 00:10:45,330
+Newton's law gives the
+force between two masses.
+
+194
+00:10:45,610 --> 00:10:49,240
+Divide by the small mass,
+and you have the field strength,
+
+195
+00:10:49,310 --> 00:10:50,780
+which belongs to the place.
+
+196
+00:10:51,020 --> 00:10:53,310
+Measure every distance from the centre.
+
+197
+00:10:53,540 --> 00:10:56,930
+And when there are two bodies,
+add their fields as vectors.
+
+198
+00:10:57,720 --> 00:10:59,530
+Now let's set things moving.
+
+199
+00:11:00,990 --> 00:11:03,220
+Put a satellite in a circular orbit.
+
+200
+00:11:03,330 --> 00:11:07,510
+Moving in a circle needs a
+centripetal force, towards the centre.
+
+201
+00:11:07,680 --> 00:11:10,270
+But there is no string, and no engine.
+
+202
+00:11:10,480 --> 00:11:12,140
+The only force is gravity.
+
+203
+00:11:12,850 --> 00:11:15,330
+So gravity is the centripetal force.
+
+204
+00:11:15,560 --> 00:11:17,140
+Write that as an equation.
+
+205
+00:11:17,430 --> 00:11:23,350
+Big G, times the planet's mass, times the
+satellite's mass, over the radius squared,
+
+206
+00:11:23,370 --> 00:11:28,840
+equals the satellite's mass,
+times its speed squared, over the radius.
+
+207
+00:11:29,600 --> 00:11:31,680
+The satellite's mass cancels.
+
+208
+00:11:31,700 --> 00:11:33,560
+One radius cancels.
+
+209
+00:11:33,580 --> 00:11:38,560
+We are left with the speed squared,
+equal to big G, times the planet's mass,
+
+210
+00:11:38,580 --> 00:11:40,250
+over the radius.
+
+211
+00:11:41,010 --> 00:11:42,330
+Read what it says.
+
+212
+00:11:42,580 --> 00:11:45,220
+The speed doesn't depend
+on the satellite's mass.
+
+213
+00:11:45,440 --> 00:11:49,630
+A lost spanner and a whole space
+station, at the same height,
+
+214
+00:11:49,680 --> 00:11:51,130
+move at the same speed.
+
+215
+00:11:51,850 --> 00:11:54,560
+And a bigger radius means a slower speed.
+
+216
+00:11:54,650 --> 00:11:57,080
+Further out, gravity is weaker,
+
+217
+00:11:57,100 --> 00:12:00,910
+so a slower satellite is bent
+just enough to stay on its circle.
+
+218
+00:12:01,590 --> 00:12:06,700
+For the space station, that gives about
+seven point seven kilometres every second.
+
+219
+00:12:07,380 --> 00:12:09,220
+There is one thing to watch for.
+
+220
+00:12:09,330 --> 00:12:12,390
+Don't draw an extra centripetal
+force on your diagram.
+
+221
+00:12:12,570 --> 00:12:17,830
+There is only one arrow, gravity, and it
+is doing the job of the centripetal force.
+
+222
+00:12:19,340 --> 00:12:24,240
+Long before Newton, Johannes Kepler spent
+years studying very careful measurements
+
+223
+00:12:24,260 --> 00:12:25,350
+of the planets.
+
+224
+00:12:25,630 --> 00:12:27,070
+He found three laws.
+
+225
+00:12:27,860 --> 00:12:29,340
+The first is about shape.
+
+226
+00:12:29,550 --> 00:12:33,550
+Every planet moves in an ellipse,
+with the Sun at one focus.
+
+227
+00:12:34,310 --> 00:12:38,190
+An ellipse has two special
+points inside it, called foci.
+
+228
+00:12:38,420 --> 00:12:42,780
+Pin the two ends of a string there,
+pull the string tight with a pencil,
+
+229
+00:12:42,800 --> 00:12:45,050
+and the pencil draws an ellipse.
+
+230
+00:12:45,670 --> 00:12:48,750
+The Sun sits at one focus,
+not at the centre.
+
+231
+00:12:48,980 --> 00:12:51,810
+At the other focus,
+there is nothing at all.
+
+232
+00:12:52,430 --> 00:12:56,280
+Bring the two foci together,
+and the ellipse becomes a circle.
+
+233
+00:12:56,450 --> 00:12:58,760
+Real planets are very close to that.
+
+234
+00:12:58,780 --> 00:13:03,250
+The Earth's orbit is so nearly round that
+you couldn't tell the difference by eye.
+
+235
+00:13:03,880 --> 00:13:08,140
+This means that in calculations,
+we can treat orbits as circles.
+
+236
+00:13:09,680 --> 00:13:11,520
+The second law is about speed.
+
+237
+00:13:11,730 --> 00:13:16,540
+A line from the Sun to the planet
+sweeps out equal areas in equal times.
+
+238
+00:13:17,270 --> 00:13:20,660
+Watch the planet close to
+the Sun, for a fixed time.
+
+239
+00:13:20,830 --> 00:13:24,020
+And now watch it far away,
+for the same time.
+
+240
+00:13:24,130 --> 00:13:26,160
+The first shape is short and wide.
+
+241
+00:13:26,340 --> 00:13:28,020
+The second is long and thin.
+
+242
+00:13:28,190 --> 00:13:30,440
+But their areas are exactly equal.
+
+243
+00:13:31,120 --> 00:13:35,030
+For that to work, the planet has
+to move fast when it is close,
+
+244
+00:13:35,220 --> 00:13:37,190
+and slowly when it is far away.
+
+245
+00:13:37,850 --> 00:13:39,260
+Why does that happen?
+
+246
+00:13:39,440 --> 00:13:41,140
+Look at the pull of gravity.
+
+247
+00:13:41,290 --> 00:13:45,330
+When the planet is heading inwards,
+gravity pulls partly forwards,
+
+248
+00:13:45,540 --> 00:13:48,070
+along its path, so it speeds up.
+
+249
+00:13:48,100 --> 00:13:53,490
+When it is heading outwards, gravity
+pulls partly backwards, so it slows down.
+
+250
+00:13:54,160 --> 00:13:58,550
+In a circular orbit, gravity is
+always at right angles to the motion.
+
+251
+00:13:58,740 --> 00:14:00,620
+So the speed never changes.
+
+252
+00:14:02,210 --> 00:14:04,610
+The third law connects size and time.
+
+253
+00:14:04,750 --> 00:14:08,860
+The square of the period is proportional
+to the cube of the orbital radius.
+
+254
+00:14:09,610 --> 00:14:11,940
+Kepler found that pattern in his data.
+
+255
+00:14:12,180 --> 00:14:13,540
+We can derive it.
+
+256
+00:14:14,100 --> 00:14:16,010
+Start from the orbit equation.
+
+257
+00:14:16,170 --> 00:14:21,370
+The speed squared equals big G,
+times the central mass, over the radius.
+
+258
+00:14:22,140 --> 00:14:25,610
+In one period, the planet
+travels one circumference.
+
+259
+00:14:25,910 --> 00:14:30,510
+So its speed is two pi times the
+radius, divided by the period.
+
+260
+00:14:31,170 --> 00:14:33,400
+Put that in, and square it.
+
+261
+00:14:33,490 --> 00:14:39,140
+Four pi squared, radius squared,
+over period squared, equals big G,
+
+262
+00:14:39,160 --> 00:14:42,070
+times the mass, over the radius.
+
+263
+00:14:42,850 --> 00:14:44,250
+Now rearrange.
+
+264
+00:14:44,390 --> 00:14:49,500
+The period squared equals four pi
+squared, over big G times the mass,
+
+265
+00:14:49,750 --> 00:14:51,980
+all times the radius cubed.
+
+266
+00:14:52,600 --> 00:14:55,640
+Everything in that fraction
+is the same for every planet,
+
+267
+00:14:55,770 --> 00:14:58,220
+because they all go round the same star.
+
+268
+00:14:58,370 --> 00:15:02,250
+So the period squared is
+proportional to the radius cubed.
+
+269
+00:15:02,900 --> 00:15:04,490
+Plot it for the real planets.
+
+270
+00:15:04,800 --> 00:15:08,330
+Mercury, Venus, Earth, Mars.
+
+271
+00:15:08,560 --> 00:15:10,470
+A straight line through the origin.
+
+272
+00:15:10,700 --> 00:15:13,520
+Zoom out to Jupiter, and then to Saturn.
+
+273
+00:15:13,770 --> 00:15:15,560
+It is still the same line.
+
+274
+00:15:16,270 --> 00:15:20,620
+The gradient is four pi squared,
+over big G times the mass.
+
+275
+00:15:20,780 --> 00:15:23,960
+So from the gradient,
+you can find the Sun's mass.
+
+276
+00:15:24,730 --> 00:15:27,610
+But only compare things
+that orbit the same body.
+
+277
+00:15:27,760 --> 00:15:31,920
+You can't put the Moon on this line,
+because the Moon orbits the Earth.
+
+278
+00:15:33,310 --> 00:15:36,450
+So let's weigh the Sun,
+without ever going there.
+
+279
+00:15:36,500 --> 00:15:38,020
+Rearrange for the mass.
+
+280
+00:15:38,240 --> 00:15:44,760
+Four pi squared, times the radius cubed,
+over big G, times the period squared.
+
+281
+00:15:45,430 --> 00:15:50,500
+The Earth's orbit has a radius of one
+point five times ten to the eleven metres.
+
+282
+00:15:50,730 --> 00:15:54,590
+The period is one year, which is
+three point one six times ten to
+
+283
+00:15:54,610 --> 00:15:55,760
+the seven seconds.
+
+284
+00:15:56,540 --> 00:15:59,440
+That gives two times ten
+to the thirty kilograms.
+
+285
+00:15:59,780 --> 00:16:01,760
+All from a distance and a calendar.
+
+286
+00:16:02,470 --> 00:16:03,840
+Notice what is missing.
+
+287
+00:16:04,120 --> 00:16:06,170
+The Earth's own mass never appears.
+
+288
+00:16:06,480 --> 00:16:09,200
+An orbit tells you the mass
+of the thing in the middle,
+
+289
+00:16:09,510 --> 00:16:11,620
+never the mass of the thing going round.
+
+290
+00:16:13,120 --> 00:16:14,450
+One more example.
+
+291
+00:16:14,620 --> 00:16:17,740
+Some satellites stay above
+the same point on the equator.
+
+292
+00:16:17,900 --> 00:16:22,850
+To do that, the period must be one day,
+the same as the Earth's rotation.
+
+293
+00:16:23,140 --> 00:16:24,700
+So how high are they?
+
+294
+00:16:25,360 --> 00:16:29,210
+Take the third law,
+and rearrange it for the radius cubed.
+
+295
+00:16:29,310 --> 00:16:35,360
+Big G, times the Earth's mass, times the
+period squared, over four pi squared.
+
+296
+00:16:36,040 --> 00:16:39,350
+One day is eighty-six
+thousand four hundred seconds.
+
+297
+00:16:39,620 --> 00:16:44,930
+Put that in, and the radius cubed is seven
+point five times ten to the twenty-two.
+
+298
+00:16:45,740 --> 00:16:51,290
+Take the cube root, and the radius is four
+point two times ten to the seven metres.
+
+299
+00:16:52,060 --> 00:16:53,830
+But that is measured from the centre.
+
+300
+00:16:54,050 --> 00:16:56,100
+Take away the radius of the Earth,
+
+301
+00:16:56,170 --> 00:16:59,120
+and the height is about
+thirty-six thousand kilometres.
+
+302
+00:17:00,030 --> 00:17:01,280
+Now check it.
+
+303
+00:17:01,300 --> 00:17:03,850
+One circumference, divided by one day,
+
+304
+00:17:03,870 --> 00:17:07,060
+gives three point one
+kilometres per second.
+
+305
+00:17:07,170 --> 00:17:09,290
+The orbit equation gives the same.
+
+306
+00:17:10,010 --> 00:17:13,780
+And that is slower than the
+space station, as it should be,
+
+307
+00:17:13,890 --> 00:17:15,440
+because it is further out.
+
+308
+00:17:16,730 --> 00:17:18,650
+So here is the whole story.
+
+309
+00:17:22,530 --> 00:17:24,880
+Every mass attracts every other mass,
+
+310
+00:17:24,900 --> 00:17:27,490
+and the pull falls with
+the square of the distance.
+
+311
+00:17:28,320 --> 00:17:31,570
+Divide that force by the small
+mass, and you have the field,
+
+312
+00:17:31,590 --> 00:17:34,020
+with its lines pointing inwards.
+
+313
+00:17:34,690 --> 00:17:38,620
+Let gravity be the centripetal
+force, and you have orbits.
+
+314
+00:17:39,450 --> 00:17:43,020
+Put in the period,
+and Kepler's third law drops out.
+
+315
+00:17:43,600 --> 00:17:47,650
+One law, from a falling apple
+to the edge of the solar system.
+
+316
+00:17:48,320 --> 00:17:49,330
+And the Moon?
+
+317
+00:17:49,590 --> 00:17:51,060
+It is still falling.
+
