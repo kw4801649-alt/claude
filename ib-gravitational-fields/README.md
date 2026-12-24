@@ -14,19 +14,30 @@ The whole film is one flat-shaded map. Each of its 18 scenes sits at its own pla
 
 Every frame depends only on the time, so the same script always gives the same film. Animations are tied to spoken words, for example `cue('field', 'the small mass cancels')`, so if the voice changes, the pictures move with it.
 
+## The music
+`tools/score.py` composes the score and plays it on sampled instruments. Each scene has its own key, speed and instruments: marimba for the ratio scene, guitar for Kepler, three beats in a bar for the orbits, horns for the Sun. Bars are stretched slightly so that a new section starts when the camera arrives and the harmony resolves on the word that gives the result. One falling melody returns at the first orbit, Newton's law, the look-back and the end.
+
+`tools/mix.py` keeps the music about 16 dB under the voice and lets it rise in the longer pauses. To change the balance, edit `UNDER`, `BETWEEN` and `FX` at the top of that file.
+
+## What changed in version 2
+- An audible score and quiet sound effects replace the first version's background tone, which was too soft to hear.
+- The emptiest and stillest stretches were measured and redrawn: the Moon test (3600 dots make a 60 by 60 square), the size of G, the scaling scene, field lines traced by falling masses, a ball thrown in a uniform field, the combined field of Earth and Moon, Kepler's measurements of Mars, a circle rolled out to its circumference, and orbits beside the T² against r³ graph.
+- The ending revisits the four main results instead of holding one picture.
+- Dust drifts past when the camera travels, for depth.
+
 ## Files
 | Path | What it is |
 |---|---|
 | `config/scenes.json` | the script, voice settings and pauses. **Edit this to change what is said** |
 | `scene/stations/*.js` | what is drawn in each scene |
 | `scene/kit.js`, `art.js`, `world.js` | drawing tools, the planets and objects, the map and camera |
-| `tools/` | voice, checks, timing, music, subtitles, final mix, documents |
+| `tools/` | voice, checks, timing, music and effects, mix, subtitles, final file, documents |
 | `render/` | contact sheets, layout check, final render |
 | `docs/` | research, narration script, storyboard, speech check |
 | `subtitles/` | the subtitle file |
 
 ## Build it
-Needs Node 20+, Python 3.11+, FFmpeg and Playwright with Chromium. The first voice run downloads the voice model (Phonon 31M) and the speech-check model.
+Needs Node 20+, Python 3.11+, FFmpeg, Playwright with Chromium, and FluidSynth with its instruments (`apt-get install fluidsynth musescore-general-soundfont`). The first voice run downloads the voice model (Phonon 31M) and the speech-check model.
 
 ```bash
 npm install && pip install -r requirements.txt
@@ -36,7 +47,8 @@ python tools/qc_speech.py         # listen back with speech recognition and comp
 python tools/timeline.py          # joins the voice, writes the word times
 node render/lint.mjs              # overlapping, cut-off or tiny text, checked every 0.4 s
 node render/capture.mjs           # draws the film at 60 fps (carries on where it stopped)
-python tools/srt.py && python tools/music.py && python tools/assemble.py
+python tools/score.py && python tools/mix.py                 # music and effects, then the balance with the voice
+python tools/srt.py && python tools/assemble.py              # subtitles, final file and its checks
 python tools/make_docs.py
 ```
 
@@ -44,7 +56,7 @@ Look at single moments with `COLS=3 node render/stills.mjs out.jpg law:16 kepler
 
 ## Limits
 - Sizes and distances in the pictures are not to scale unless the narration says so.
-- The voice was checked by speech recognition, not by a human listener.
+- The voice and the balance with the music were checked by speech recognition and level measurements, not by a human listener.
 - The Moon test uses 3600 (60 squared) with rounded values, as a syllabus-level argument.
 
-Earth outlines: Natural Earth (public domain) through `world-atlas`. Font: Jost (OFL). Equations: KaTeX (MIT). Music: made for this film by `tools/music.py`.
+Earth outlines: Natural Earth (public domain) through `world-atlas`. Font: Jost (OFL). Equations: KaTeX (MIT). Music: composed for this film by `tools/score.py`, played with the MuseScore General SoundFont (MIT, parts public domain or CC0) by S. Christian Collins, Michael Cowgill and Frank Wen.
