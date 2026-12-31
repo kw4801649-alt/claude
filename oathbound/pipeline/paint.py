@@ -30,7 +30,17 @@ def download(url, name):
     return path
 
 def dem_path(z, tx, ty):
-    return download(f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{tx}/{ty}.png", f"dem_{z}_{tx}_{ty}.png")
+    """The tile on disk, fetched again if what arrived is not a whole picture."""
+    name = f"dem_{z}_{tx}_{ty}.png"
+    for attempt in range(4):
+        path = download(f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{tx}/{ty}.png", name)
+        try:
+            with Image.open(path) as image:
+                image.load()
+            return path
+        except Exception:
+            path.unlink()
+    raise RuntimeError("cannot fetch a good copy of " + name)
 
 def fetch_dem(z, x0, y0, x1, y1):
     """Downloads ahead every tile covering a rectangle of base pixels."""
