@@ -4,6 +4,7 @@ var game: Control
 
 func before_each() -> void:
 	game = preload("res://ui/game.tscn").instantiate()
+	game.autosave_path = "user://ui_scratch.oath"
 	add_child_autofree(game)
 	game.size = Vector2(1500, 1000)
 	await wait_process_frames(2)
@@ -73,3 +74,41 @@ func test_portraits_render() -> void:
 	var texture: Texture2D = Portrait.of(game.world, game.selected)
 	assert_gt(texture.get_width(), 100)
 	assert_gt(texture.get_image().get_pixel(texture.get_width() / 2, texture.get_height() / 2).a, 0.5)
+
+func test_every_page_builds_for_a_ruler_and_keeps_touch_size() -> void:
+	game.play_selected()
+	var other: int = 0
+	for t: Title in game.world.titles.values():
+		if t.name == "Kingdom of England":
+			other = t.holder
+	for who: int in [game.world.player, other]:
+		for page: String in Pages.NAMES:
+			game.selected = who
+			game.open_page(page)
+			assert_gt(game.panel_box.get_child_count(), 0, page)
+			for b: BaseButton in game.panel_box.find_children("*", "BaseButton", true, false):
+				assert_true(b.get_combined_minimum_size().y >= 48, "%s %s" % [page, b.get("text")])
+	Pages.menu(game)
+	assert_gt(game.panel_box.get_child_count(), 3)
+
+func test_event_card_appears_and_is_answered() -> void:
+	game.play_selected()
+	Events.ask(game.world, game.world.player, {"kind": "event", "event": 0})
+	game._show_question()
+	assert_not_null(game.card)
+	game.answer(game.world.store.pending[0].id, 0)
+	assert_null(game.card)
+
+func test_search_finds_people_and_places() -> void:
+	assert_gt(Pages.search(game.world, "Paris").size(), 0)
+	assert_gt(Pages.search(game.world, "Harold").size(), 0)
+
+func test_save_and_load_from_the_screen() -> void:
+	game.autosave_path = "user://ui_test.oath"
+	game.play_selected()
+	var hash: String = game.world.state_hash()
+	game.save_game()
+	game.new_game()
+	assert_true(game.load_game())
+	assert_eq(game.world.state_hash(), hash)
+	DirAccess.remove_absolute("user://ui_test.oath")

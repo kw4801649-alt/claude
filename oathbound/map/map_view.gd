@@ -12,6 +12,7 @@ var offset := Vector2.ZERO  # screen position of the map's top left corner
 var provinces: Array = []
 var plates: Dictionary = {}  # id -> {"text", "colour", "rank"}
 var realm_names: Array = []  # [text, map position, size]
+var armies: Array = []  # [province, label, colour, mine]
 
 var _sprite: TextureRect
 var _overlay: Control
@@ -51,6 +52,9 @@ func set_colours(by_province: Dictionary) -> void:
 	for id: int in by_province:
 		_colours.set_pixel(id, 0, by_province[id])
 	_colour_texture.update(_colours)
+	_overlay.queue_redraw()
+
+func queue_overlay() -> void:
 	_overlay.queue_redraw()
 
 func set_selected(id: int) -> void:
@@ -181,3 +185,10 @@ func _draw_plates() -> void:
 		_overlay.draw_polyline(shield, Color("#d9bd72"), 2.0)
 		_overlay.draw_string(font, box.position + Vector2(10, 16), plate.text,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#f3e8c8"))
+	for army: Array in armies:
+		var at := screen_of(army[0]) + Vector2(0, -34)
+		if view.has_point(at):
+			_overlay.draw_circle(at, 17, Color("#f0d070") if army[3] else Color("#201810"))
+			_overlay.draw_circle(at, 14, army[2])
+			_overlay.draw_string_outline(font, at + Vector2(-18, 32), army[1], HORIZONTAL_ALIGNMENT_CENTER, 36, 14, 6, Color.BLACK)
+			_overlay.draw_string(font, at + Vector2(-18, 32), army[1], HORIZONTAL_ALIGNMENT_CENTER, 36, 14, Color.WHITE)

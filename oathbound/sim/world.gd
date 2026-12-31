@@ -105,7 +105,7 @@ func age(c: Character) -> int:
 func full_name(id: int) -> String:
 	var c: Character = characters[id]
 	var house: String = dynasties.get(c.dynasty, "")
-	if house == "" or house.begins_with("Kin of "):
+	if house == "" or house.begins_with("Kin of ") or c.name.contains(" "):
 		return c.name
 	if house.begins_with("House of "):
 		return "%s of %s" % [c.name, house.trim_prefix("House of ")]

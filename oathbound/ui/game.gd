@@ -10,7 +10,7 @@ const CULTURE_COLOURS := {"English": "c9a23c", "Norman": "b23a30", "French": "3a
 	"German": "6e6e78", "Norse": "8a5a4a", "Castilian": "9a7a3a", "Greek": "704070", "Turkish": "406060"}
 
 var world: World
-var agents: Array = [Matchmaker.new()]
+var agents: Array = [Matchmaker.new(), RulerAI.new()]
 var selected: int = 0
 var speed: int = 0
 var mode: String = "Duchy"
@@ -25,6 +25,14 @@ var stats_label: Label
 var speed_buttons: Array[Button] = []
 var mode_buttons: Array[Button] = []
 var popup: AcceptDialog
+var page: String = "Person"
+var tabs: Dictionary = {}
+var alert_box: VBoxContainer
+var card: PanelContainer
+var moving_army: bool = false
+var text_scale: float = 1.0
+var autosave_path: String = "user://autosave.oath"
+var _year: int = 0
 
 var _days_owed: float = 0.0
 var _load_ms: int = 0
@@ -35,6 +43,7 @@ func _ready() -> void:
 	var window := get_window()
 	window.content_scale_factor = maxf(1.0, window.size.y / 1000.0)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_load_settings()
 	theme = _theme()
 	world = Scenario.new_game(1, SCENARIO)
 	_build()
@@ -46,6 +55,12 @@ func _ready() -> void:
 	show_character(selected)
 	_frame_normandy.call_deferred()
 	_load_ms = Time.get_ticks_msec() - started
+	_year = Calendar.ymd(world.today)[0]
+	if get_tree().current_scene == self:
+		if FileAccess.file_exists(autosave_path):
+			_offer_continue.call_deferred()
+		else:
+			Pages.tutorial.call_deferred(self, 0)
 
 func _frame_normandy() -> void:
 	for t: Title in world.titles.values():
@@ -54,7 +69,7 @@ func _frame_normandy() -> void:
 
 func _theme() -> Theme:
 	var t := Theme.new()
-	t.default_font_size = 16
+	t.default_font_size = int(16 * text_scale)
 	for state in [["normal", "#3a2f22"], ["hover", "#4a3c2a"], ["pressed", "#80602a"], ["disabled", "#27211b"], ["focus", "#00000000"]]:
 		var box := StyleBoxFlat.new()
 		box.bg_color = Color(state[1])
@@ -83,7 +98,7 @@ func _button(parent: Node, text: String, action: Callable, width: int = 48) -> B
 func _label(parent: Node, text: String, font_size: int = 16, colour: String = "#eadfc4") -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_font_size_override("font_size", int(font_size * text_scale))
 	l.add_theme_color_override("font_color", Color(colour))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if parent is VBoxContainer else TextServer.AUTOWRAP_OFF
 	l.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -110,9 +125,16 @@ func _build() -> void:
 	panel.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	panel.offset_right = PANEL_WIDTH
 	add_child(panel)
+	var column := VBoxContainer.new()
+	panel.add_child(column)
+	var flow := HFlowContainer.new()
+	column.add_child(flow)
+	for name: String in Pages.NAMES:
+		tabs[name] = _button(flow, name, open_page.bind(name), 80)
 	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	panel.add_child(scroll)
+	column.add_child(scroll)
 	panel_box = VBoxContainer.new()
 	panel_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(panel_box)
@@ -124,16 +146,20 @@ func _build() -> void:
 		speed_buttons.append(_button(top, "❚❚" if i == 0 else str(i), set_speed.bind(i)))
 
 	var bottom := _bar(Control.PRESET_BOTTOM_RIGHT)
+	_button(bottom, "Menu", func() -> void: Pages.menu(self), 70)
 	_button(bottom, "Panel", toggle_panel, 70)
 	_button(bottom, "My ruler", _show_player, 90)
 	_button(bottom, "Chronicle", _show_chronicle, 100)
-	_button(bottom, "Credits", _show_credits, 80)
 	stats_label = _label(bottom, "", 12, "#a99a78")
 
 	var modes := _bar(Control.PRESET_BOTTOM_LEFT)
 	modes.get_parent().offset_left = PANEL_WIDTH + 8
 	for m in MODES:
 		mode_buttons.append(_button(modes, m, set_mode.bind(m), 72))
+
+	alert_box = VBoxContainer.new()
+	alert_box.position = Vector2(PANEL_WIDTH + 8, 8)
+	add_child(alert_box)
 
 	popup = AcceptDialog.new()
 	popup.min_size = Vector2i(620, 200)
@@ -146,6 +172,131 @@ func toggle_panel() -> void:
 	panel.visible = not panel.visible
 	map.offset_left = PANEL_WIDTH if panel.visible else 0
 	mode_buttons[0].get_parent().get_parent().offset_left = (PANEL_WIDTH if panel.visible else 0) + 8
+
+func open_page(name: String) -> void:
+	page = name
+	if not panel.visible:
+		toggle_panel()
+	refresh_page()
+
+func refresh_page() -> void:
+	for name: String in tabs:
+		tabs[name].disabled = name == page
+	if page == "Person":
+		show_character(selected)
+	else:
+		_clear_panel()
+		Pages.build(self, page)
+
+func _clear_panel() -> void:
+	for child in panel_box.get_children():
+		panel_box.remove_child(child)
+		child.queue_free()
+
+## Runs a command, says why if refused, and redraws.
+func do(command: Command) -> bool:
+	var reason := world.apply(command)
+	if reason != "":
+		message("Not possible", reason.capitalize())
+		return false
+	_refresh_map()
+	refresh_page()
+	_update_alerts()
+	return true
+
+func message(title: String, text: String) -> void:
+	popup.title = title
+	popup.dialog_text = text
+	popup.popup_centered()
+
+## Holding a finger on a number explains it.
+func explain(control: Control, title: String, text: String) -> void:
+	control.mouse_filter = Control.MOUSE_FILTER_STOP
+	var press := [0]
+	control.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			press[0] += 1
+			if event.pressed:
+				var mine: int = press[0]
+				get_tree().create_timer(0.4).timeout.connect(func() -> void:
+					if press[0] == mine and is_instance_valid(control):
+						message(title, text)))
+
+func save_game() -> void:
+	SaveGame.write(world, autosave_path)
+
+func load_game() -> bool:
+	var loaded := SaveGame.read(autosave_path)
+	if loaded == null:
+		message("Could not load", "There is no readable save.")
+		return false
+	_adopt(loaded)
+	return true
+
+func new_game() -> void:
+	_adopt(Scenario.new_game(int(Time.get_unix_time_from_system()) % 100000, SCENARIO))
+
+func _adopt(other: World) -> void:
+	world = other
+	_last_player = world.player
+	_year = Calendar.ymd(world.today)[0]
+	Portrait.cache.clear()
+	tapped_province = 0
+	moving_army = false
+	if world.player != 0:
+		selected = world.player
+	elif not world.characters.has(selected):
+		selected = Realm.rulers(world)[0]
+	set_speed(0)
+	_refresh_map()
+	open_page("Person")
+	_update_alerts()
+	_show_question()
+
+func _offer_continue() -> void:
+	Pages.menu(self)
+
+func set_text_scale(value: float) -> void:
+	text_scale = clampf(value, 0.85, 1.4)
+	theme = _theme()
+	var file := ConfigFile.new()
+	file.set_value("ui", "text_scale", text_scale)
+	file.save("user://settings.cfg")
+	refresh_page()
+
+func _load_settings() -> void:
+	var file := ConfigFile.new()
+	if file.load("user://settings.cfg") == OK:
+		text_scale = file.get_value("ui", "text_scale", 1.0)
+
+func _notification(what: int) -> void:
+	if world != null and world.player != 0 and what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST,
+			NOTIFICATION_WM_GO_BACK_REQUEST]:
+		save_game()
+
+# --- alerts and questions ---------------------------------------------------
+
+func _update_alerts() -> void:
+	for child in alert_box.get_children():
+		alert_box.remove_child(child)
+		child.queue_free()
+	alert_box.position.x = (PANEL_WIDTH if panel.visible else 0) + 8
+	for alert: Array in Pages.alerts(world):
+		_button(alert_box, alert[0], open_page.bind(alert[1]), 220)
+
+func _show_question() -> void:
+	if card != null:
+		card.queue_free()
+		card = null
+	for q: Dictionary in world.store.pending:
+		if q.ruler == world.player:
+			set_speed(0)
+			card = Pages.question(self, q)
+			return
+
+func answer(question: int, choice: int) -> void:
+	do(Deeds.Answer.new(world.player, question, choice))
+	_show_question()
 
 func set_speed(value: int) -> void:
 	speed = 0 if world.game_over else value
@@ -174,11 +325,18 @@ func _process(delta: float) -> void:
 			new_month = true
 		if world.player != _last_player:
 			_on_succession()
+		if not world.store.pending.is_empty() and card == null:
+			_show_question()
 	_update_top()
 	if new_month:
 		_refresh_map()
+		_update_alerts()
 		if speed <= 2:
-			show_character(selected)
+			refresh_page()
+		var year: int = Calendar.ymd(world.today)[0]
+		if year != _year and world.player != 0:
+			_year = year
+			save_game()
 
 func _on_succession() -> void:
 	_last_player = world.player
@@ -205,6 +363,7 @@ func _chain(title: Title) -> Array[Title]:
 	return out
 
 func _refresh_map() -> void:
+	_update_armies()
 	var colours: Dictionary = {}
 	var plates: Dictionary = {}
 	var realms: Dictionary = {}  # title id -> [sum of positions, count]
@@ -221,9 +380,12 @@ func _refresh_map() -> void:
 		var colour := Color(shown.colour) if shown.colour != "" else Color.GRAY
 		var alpha := 0.46
 		if mode == "Culture":
-			colour = Color(CULTURE_COLOURS.get(map.provinces[t.province - 1].culture, "808080"))
+			var culture_name := Beliefs.county_culture(world, t.province)
+			colour = Color(CULTURE_COLOURS.get(culture_name, Color.from_hsv(absi(hash(culture_name)) % 100 / 100.0, 0.5, 0.6).to_html(false)))
 		elif mode == "Faith":
-			colour = Color({"Catholic": "c2a24a", "Orthodox": "8a4a8a", "Sunni": "3a8a5a"}.get(map.provinces[t.province - 1].faith, "808080"))
+			var faith_name := Beliefs.county_faith(world, t.province)
+			colour = Color({"Catholic": "c2a24a", "Orthodox": "8a4a8a", "Sunni": "3a8a5a", "Shia": "2a7a7a",
+				"Jewish": "4a6ad0", "Hindu": "d07a3a", "Buddhist": "c0503a", "Old ways": "7a6a5a"}.get(faith_name, "d040a0"))
 		elif mode == "Terrain":
 			alpha = 0.0
 		colour.a = alpha
@@ -250,6 +412,17 @@ func _refresh_map() -> void:
 	map.realm_names.sort_custom(func(a: Array, b: Array) -> bool: return a[2] > b[2])
 	map.set_colours(colours)
 
+func _update_armies() -> void:
+	var out: Array = []
+	for army: Dictionary in world.store.armies.values():
+		var colour := Color("#888888")
+		var title := Realm.primary(world, army.owner)
+		if title != null and title.colour != "":
+			colour = Color(title.colour)
+		out.append([army.at, "%d" % army.men, colour, army.owner == world.player])
+	map.armies = out
+	map.queue_overlay()
+
 func _rank_of(id: int) -> int:
 	var best := 0
 	for t in world.titles_of(id):
@@ -257,13 +430,19 @@ func _rank_of(id: int) -> int:
 	return best
 
 func _on_province(id: int) -> void:
+	if moving_army:
+		moving_army = false
+		var army := War.army_of(world, world.player)
+		if not army.is_empty():
+			do(Act.MoveArmy.new(world.player, army.id, id))
+		return
 	tapped_province = id
 	map.set_selected(id)
 	for t: Title in world.titles.values():
 		if t.province == id:
-			if not panel.visible:
-				toggle_panel()
-			show_character(t.holder)
+			selected = t.holder
+			page = "Person" if page != "Realm" else "Realm"
+			open_page(page)
 			return
 
 # --- character panel -------------------------------------------------------
@@ -308,9 +487,10 @@ func _family(heading: String, ids: Array) -> void:
 
 func show_character(id: int) -> void:
 	selected = id
-	for child in panel_box.get_children():
-		panel_box.remove_child(child)
-		child.queue_free()
+	page = "Person"
+	for name: String in tabs:
+		tabs[name].disabled = name == page
+	_clear_panel()
 	var c: Character = world.characters[id]
 	var head := HBoxContainer.new()
 	panel_box.add_child(head)
@@ -341,10 +521,18 @@ func show_character(id: int) -> void:
 		skills.add_child(box)
 		var short := _label(box, skill.left(5).capitalize(), 11, "#a99a78")
 		var value := _label(box, str(c.skills[skill]), 20)
+		explain(value, skill.capitalize(), "Base ability plus traits, on a scale where 8 is ordinary.\n\n" + "\n".join(c.traits.filter(
+			func(t: String) -> bool: return world.traits[t].get("skills", {}).has(skill)).map(
+			func(t: String) -> String: return "%s: %+d" % [t.capitalize(), world.traits[t].skills[skill]])))
 		for l: Label in [short, value]:
 			l.autowrap_mode = TextServer.AUTOWRAP_OFF
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_actions(c, held)
+	if world.player != 0 and c.id != world.player:
+		var opinion := Opinion.of(world, c.id, world.player)
+		var parts: Array = opinion.lines.map(func(l: Array) -> String: return "%s %+d" % [l[0], l[1]])
+		explain(_label(panel_box, "Opinion of you: %+d  (hold to see why)" % opinion.total, 16,
+			"#90c080" if opinion.total >= 0 else "#d08070"), "Opinion", "\n".join(parts) if parts else "No strong feelings.")
 	if not held.is_empty():
 		_label(panel_box, "TITLES", 13, "#c3a866")
 		var names: Array = held.slice(0, 8).map(func(t: Title) -> String: return t.name)
@@ -394,6 +582,8 @@ func play_selected() -> void:
 	world.player = selected
 	_last_player = selected
 	_update_top()
+	_update_alerts()
+	save_game()
 	show_character(selected)
 
 func _show_player() -> void:
@@ -421,9 +611,7 @@ func candidates(id: int) -> Array:
 
 func _show_candidates(id: int) -> void:
 	show_character(id)
-	for child in panel_box.get_children():
-		panel_box.remove_child(child)
-		child.queue_free()
+	_clear_panel()
 	_label(panel_box, "Choose a partner for %s" % world.characters[id].name, 20)
 	_button(panel_box, "Back", show_character.bind(id))
 	for other: int in candidates(id):
@@ -440,18 +628,6 @@ func _show_candidates(id: int) -> void:
 func _wed(a: int, b: int) -> void:
 	world.apply(MarryCommand.new(a, b))
 	show_character(a)
-
-func _show_credits() -> void:
-	set_speed(0)
-	popup.title = "Credits"
-	popup.dialog_text = """People and family links: Wikidata (CC0).
-Coasts, rivers and lakes: Natural Earth (public domain).
-Elevation: Terrain Tiles on AWS, from Mapzen / Tilezen. Contains SRTM and GMTED2010
-data courtesy of the U.S. Geological Survey, and ETOPO1 from NOAA.
-Borders, town positions and starting ownership: drawn by us, approximate.
-Made with Godot Engine (MIT licence), (c) 2014-present Godot Engine contributors,
-(c) 2007-2014 Juan Linietsky, Ariel Manzur. https://godotengine.org/license"""
-	popup.popup_centered()
 
 func _show_chronicle() -> void:
 	set_speed(0)
