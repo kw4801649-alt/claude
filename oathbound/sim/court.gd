@@ -75,10 +75,8 @@ static func monthly(w: World) -> void:
 				c.court = 0
 		if list.size() < w.config.court.courtiers_wanted and w.living.size() < w.config.population_cap \
 				and w.rng.chance("court", 1, 8):
-			var c := Life.newcomer(w, "m" if w.rng.chance("court", 3, 4) else "f", 18 + w.rng.below("court", 25), 0)
 			var lord: Character = w.characters[ruler]
-			c.culture = lord.culture
-			c.faith = lord.faith
+			var c := Life.newcomer(w, "m" if w.rng.chance("court", 3, 4) else "f", 18 + w.rng.below("court", 25), 0, lord.culture, lord.faith)
 			c.court = ruler
 			list.append(c.id)
 		w.store.court[ruler] = list

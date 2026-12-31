@@ -13,8 +13,9 @@ static func house_name(world: World) -> String:
 		n += 1
 	return candidate
 
-static func _given_name(world: World, sex: String) -> String:
-	var pool: Array = world.names[sex]
+static func _given_name(world: World, sex: String, culture: String = "") -> String:
+	var group: String = world.names.cultures.get(culture.get_slice("-", 0), "")
+	var pool: Array = world.names.groups[group][sex] if group != "" else world.names[sex]
 	return pool[world.rng.below("names", pool.size())]
 
 static func _roll_skills(world: World, c: Character) -> void:
@@ -33,10 +34,12 @@ static func _add_trait(world: World, c: Character, id: String) -> bool:
 	return true
 
 ## A generated adult with no recorded parents.
-static func newcomer(world: World, sex: String, years: int, dynasty: int) -> Character:
+static func newcomer(world: World, sex: String, years: int, dynasty: int, culture: String = "", faith: String = "") -> Character:
 	var c := Character.new()
 	c.sex = sex
-	c.name = _given_name(world, sex)
+	c.name = _given_name(world, sex, culture)
+	c.culture = culture
+	c.faith = faith
 	c.birth = world.today - years * 365 - world.rng.below("life", 360)
 	c.dynasty = dynasty
 	c.adult = true
@@ -49,7 +52,7 @@ static func birth(world: World, mother: int, father: int) -> Character:
 	var f: Character = world.characters[father]
 	var c := Character.new()
 	c.sex = "m" if world.rng.chance("life", 1, 2) else "f"
-	c.name = _given_name(world, c.sex)
+	c.name = _given_name(world, c.sex, f.culture)
 	c.birth = world.today
 	c.father = father
 	c.mother = mother

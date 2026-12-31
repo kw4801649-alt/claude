@@ -125,25 +125,35 @@ static func days_to(w: World, from: int, to: int) -> int:
 static func path(w: World, from: int, to: int) -> Array:
 	var cost := {from: 0}
 	var back := {}
-	var open := {from: true}
-	while not open.is_empty():
-		var at := 0
-		for id: int in open:
-			if at == 0 or cost[id] < cost[at] or (cost[id] == cost[at] and id < at):
-				at = id
+	var buckets := {0: [from]}  # days so far -> provinces
+	var at_cost := 0
+	var queued := 1
+	while queued > 0:
+		if not buckets.has(at_cost):
+			at_cost += 1
+			continue
+		var at: int = buckets[at_cost].pop_back()
+		if buckets[at_cost].is_empty():
+			buckets.erase(at_cost)
+		queued -= 1
 		if at == to:
 			break
-		open.erase(at)
+		if cost[at] != at_cost:
+			continue
 		var p: Dictionary = w.provinces[at - 1]
 		var next: Array = p.neighbours.duplicate()
 		for s: Array in p.sea:
 			next.append(s[0])
-		for n: int in next:
-			var d: int = cost[at] + days_to(w, at, n)
+		for raw: Variant in next:
+			var n := int(raw)
+			var d: int = at_cost + days_to(w, at, n)
 			if not cost.has(n) or d < cost[n]:
 				cost[n] = d
 				back[n] = at
-				open[n] = true
+				if not buckets.has(d):
+					buckets[d] = []
+				buckets[d].append(n)
+				queued += 1
 	var out: Array = []
 	var step := to
 	while step != from:
@@ -152,12 +162,6 @@ static func path(w: World, from: int, to: int) -> Array:
 		out.push_front(step)
 		step = back[step]
 	return out
-
-static func _county(w: World, province: int) -> Title:
-	for t: Title in w.titles.values():
-		if t.province == province:
-			return t
-	return null
 
 ## "att", "def" or "" for the side that owns a county in this war.
 static func side_of_county(w: World, war: Dictionary, county: Title) -> String:
@@ -199,7 +203,7 @@ static func _meet(w: World, army: Dictionary) -> void:
 			return
 
 static func _besiege(w: World, army: Dictionary) -> void:
-	var county := _county(w, army.at)
+	var county := Realm.county(w, army.at)
 	if county == null:
 		return
 	for war: Dictionary in of(w, army.owner):
@@ -296,7 +300,7 @@ static func _score(w: World, war: Dictionary) -> void:
 
 static func month(w: World) -> void:
 	for army: Dictionary in w.store.armies.values():
-		var county := _county(w, army.at)
+		var county := Realm.county(w, army.at)
 		var supply: int = 1500 + (county.development * 500 if county != null else 500)
 		if army.men > supply:
 			army.men -= (army.men - supply) / 10

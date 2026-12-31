@@ -1,0 +1,85 @@
+# key|title|tier|liege|culture|faith|law|ruler shown|Wikidata label (- = invented)|town lon lat;...
+sweden|Kingdom of Sweden|3|-|Norse|Catholic|male_preference_elective|Stenkil|Stenkil|Uppsala 17.6 59.9;Skara 13.4 58.4;Linköping 15.6 58.4;Kalmar 16.4 56.7;Västerås 16.5 59.6;Hälsingland 17.1 61.7;Jämtland 14.6 63.2
+iceland|Icelandic Commonwealth|2|-|Norse|Catholic|male_preference_elective|Gizur|Gizur Ísleifsson|Skálholt -20.5 64.1;Hólar -19.1 65.7;Austfirðir -14.4 65.3
+bohemia|Duchy of Bohemia|2|germany|Czech|Catholic|male_only_primogeniture|Vratislaus|Vratislaus II of Bohemia|Praha 14.42 50.09;Plzeň 13.4 49.75;Hradec 15.83 50.21;Olomouc 17.25 49.6;Brno 16.6 49.2
+austria|March of Austria|2|germany|German|Catholic|male_only_primogeniture|Ernest|Ernest, Margrave of Austria|Melk 15.33 48.23;Wien 16.37 48.21;Graz 15.44 47.07
+poland|Kingdom of Poland|3|-|Polish|Catholic|male_only_partition|Bolesław|Bolesław II the Generous|Kraków 19.94 50.06;Gniezno 17.6 52.53;Poznań 16.93 52.41;Wrocław 17.03 51.11;Płock 19.7 52.55;Sandomierz 21.75 50.68;Gdańsk 18.65 54.35;Szczecin 14.55 53.43;Lublin 22.57 51.25
+hungary|Kingdom of Hungary|3|-|Hungarian|Catholic|male_preference_primogeniture|Solomon|Solomon, King of Hungary|Esztergom 18.74 47.79;Székesfehérvár 18.42 47.19;Pozsony 17.11 48.15;Pécs 18.23 46.07;Bihar 21.93 47.06;Gyulafehérvár 23.57 46.07;Kassa 21.26 48.72;Csanád 20.6 46.15
+croatia|Kingdom of Croatia|3|-|Croatian|Catholic|male_only_elective|Peter Krešimir|Peter Krešimir IV of Croatia|Biograd 15.45 43.94;Knin 16.2 44.04;Zagreb 15.98 45.81;Split 16.44 43.51
+duklja|Kingdom of Duklja|2|-|Serbian|Orthodox|male_only_partition|Mihailo|Mihailo I of Duklja|Scutari 19.5 42.07;Ras 20.6 43.1;Bosna 17.9 44.0
+venice|Republic of Venice|2|-|Italian|Catholic|male_only_elective|Domenico Contarini|Domenico I Contarini|Venice 12.34 45.44
+tuscany|March of Tuscany|2|germany|Italian|Catholic|male_preference_primogeniture|Beatrice|Beatrice of Lorraine|Florence 11.25 43.77;Lucca 10.5 43.84;Mantua 10.79 45.16
+papacy|Papal States|3|-|Italian|Catholic|male_only_elective|Alexander II|Pope Alexander II|Rome 12.5 41.9;Perugia 12.39 43.11;Ancona 13.51 43.62;Ravenna 12.2 44.42
+apulia|Duchy of Apulia|2|-|Norman|Catholic|male_only_primogeniture|Robert Guiscard|Robert Guiscard|Salerno 14.77 40.68;Melfi 15.65 40.99;Bari 16.87 41.12;Taranto 17.24 40.47;Cosenza 16.25 39.3;Reggio 15.65 38.11;Messina 15.55 38.19;Naples 14.25 40.85
+sicily|Emirate of Sicily|2|-|Arabic|Sunni|male_only_elective|Ibn al-Hawwas|Ibn al-Hawwas|Palermo 13.36 38.12;Agrigento 13.58 37.31;Syracuse 15.29 37.07
+byz|-|0|byzantium|Greek|Orthodox|-|-|-|Constantinople 28.97 41.01;Adrianople 26.56 41.68;Thessalonica 22.94 40.64;Larissa 22.42 39.64;Athens 23.73 37.98;Corinth 22.93 37.91;Patras 21.73 38.25;Dyrrhachion 19.45 41.32;Ochrid 20.8 41.12;Skopje 21.43 42.0;Sofia 23.32 42.7;Preslav 26.82 43.16;Silistra 27.26 44.12;Belgrade 20.46 44.82;Nicaea 29.72 40.43;Smyrna 27.14 38.42;Ephesus 27.34 37.94;Attaleia 30.71 36.89;Dorylaion 30.52 39.77;Ankyra 32.85 39.93;Amorion 31.29 39.02;Ikonion 32.49 37.87;Caesarea 35.49 38.73;Sinope 35.15 42.03;Amaseia 35.83 40.65;Trebizond 39.72 41.0;Theodosiopolis 41.28 39.9;Sebasteia 37.02 39.75;Melitene 38.32 38.35;Antioch 36.16 36.2;Edessa 38.79 37.16;Candia 25.13 35.34;Nicosia 33.36 35.17;Cherson 33.49 44.61;Ani 43.57 40.51
+georgia|Kingdom of Georgia|3|-|Georgian|Orthodox|male_preference_primogeniture|Bagrat|Bagrat IV of Georgia|Kutaisi 42.7 42.27;Tbilisi 44.8 41.72;Artanuji 42.06 41.17
+armenia|Kingdom of Lori|2|-|Armenian|Oriental Orthodox|male_only_primogeniture|Kiurike|Kiurike I|Lori 44.42 41.0;Syunik 46.4 39.2
+shirvan|Emirate of Shirvan|2|-|Persian|Sunni|male_only_primogeniture|Fariburz|Fariburz I|Shamakhi 48.64 40.63;Derbent 48.29 42.06
+kiev|Grand Principality of Kiev|3|-|Rus|Orthodox|male_only_partition|Iziaslav|Iziaslav I of Kiev|Kiev 30.52 50.45;Turov 27.74 52.07;Volodymyr 24.32 50.85;Halych 24.73 49.12;Novgorod 31.27 58.52;Pskov 28.33 57.82;Ladoga 32.3 60.0;Tmutarakan 36.72 45.21
+chernigov|Principality of Chernigov|2|kiev|Rus|Orthodox|male_only_partition|Sviatoslav|Sviatoslav II of Kiev|Chernigov 31.29 51.5;Kursk 36.19 51.73;Ryazan 39.74 54.63;Murom 42.05 55.58
+pereyaslavl|Principality of Pereyaslavl|2|kiev|Rus|Orthodox|male_only_partition|Vsevolod|Vsevolod I of Kiev|Pereyaslavl 31.45 50.07;Rostov 39.41 57.19;Suzdal 40.45 56.42;Beloozero 37.8 60.03
+polotsk|Principality of Polotsk|2|-|Rus|Orthodox|male_only_partition|Vseslav|Vseslav of Polotsk|Polotsk 28.78 55.49;Minsk 27.56 53.9;Smolensk 32.05 54.78;Vitebsk 30.2 55.19
+cumans|Cuman Khanate|3|-|Cuman|Old ways|male_only_elective|Sharukan|Sharukan|Sharukan 36.3 49.6;Azov 39.4 47.1;Don 42.5 48.5;Itil 47.9 46.3;Kuban 40.0 45.2;Dnieper Bend 34.5 47.5
+pechenegs|Pecheneg Horde|2|-|Cuman|Old ways|male_only_elective|-|-|Dniester 29.5 46.8;Wallachia 25.5 44.6
+bulghar|Volga Bulgaria|3|-|Bulghar|Sunni|male_only_primogeniture|-|-|Bulghar 49.07 54.98;Bilyar 50.4 54.97;Samara 50.2 53.2;Perm 56.2 58.0
+balts|Baltic Chiefdoms|2|-|Baltic|Old ways|male_only_elective|-|-|Sambia 20.5 54.71;Aukštaitija 25.3 54.7;Samogitia 22.3 55.7;Semigallia 23.7 56.5;Jersika 26.0 56.3
+finns|Finnish Clans|1|-|Finnic|Old ways|male_only_elective|-|-|Häme 24.46 60.99;Savo 27.7 62.0;Rävala 24.75 59.44;Ugandi 26.72 58.38
+aragon|Kingdom of Aragon|3|-|Castilian|Catholic|male_preference_primogeniture|Sancho Ramírez|Sancho Ramírez|Jaca -0.55 42.57;Ribagorza 0.5 42.3
+navarre|Kingdom of Navarre|3|-|Basque|Catholic|male_preference_primogeniture|Sancho Garcés|Sancho IV of Navarre|Pamplona -1.64 42.82;Nájera -2.73 42.42
+galicia|Kingdom of Galicia|3|-|Castilian|Catholic|male_preference_primogeniture|García|García II of Galicia|Braga -8.43 41.55;Coimbra -8.43 40.21;Lugo -7.56 43.01
+toledo|Taifa of Toledo|2|-|Andalusi|Sunni|male_only_primogeniture|al-Mamun|Al-Mamun of Toledo|Toledo -4.02 39.86;Guadalajara -3.17 40.63;Cuenca -2.13 40.07;Talavera -4.83 39.96
+seville|Taifa of Seville|2|-|Andalusi|Sunni|male_only_primogeniture|al-Mutadid|Abbad II al-Mu'tadid|Seville -5.99 37.39;Cordoba -4.78 37.89;Silves -8.44 37.19;Huelva -6.95 37.26;Algeciras -5.45 36.13
+badajoz|Taifa of Badajoz|2|-|Andalusi|Sunni|male_only_primogeniture|al-Muzaffar|Al-Muzaffar of Badajoz|Badajoz -6.97 38.88;Lisbon -9.14 38.72;Évora -7.91 38.57
+zaragoza|Taifa of Zaragoza|2|-|Andalusi|Sunni|male_only_primogeniture|al-Muqtadir|Ahmad al-Muqtadir|Zaragoza -0.88 41.65;Lleida 0.63 41.61;Tortosa 0.52 40.81;Calatayud -1.64 41.35
+valencia|Taifa of Valencia|2|-|Andalusi|Sunni|male_only_primogeniture|Abd al-Malik|Abd al-Malik al-Muzaffar of Valencia|Valencia -0.38 39.47;Denia 0.11 38.84;Murcia -1.13 37.98;Mallorca 2.65 39.57
+granada|Taifa of Granada|2|-|Andalusi|Sunni|male_only_primogeniture|Badis|Badis ben Habus|Granada -3.6 37.18;Málaga -4.42 36.72;Almería -2.46 36.84;Jaén -3.79 37.77
+almoravids|Almoravid Emirate|3|-|Berber|Sunni|male_only_elective|Abu Bakr|Abu Bakr ibn Umar|Sijilmasa -4.28 31.28;Aghmat -7.8 31.42;Fez -5.0 34.03;Tangier -5.8 35.77;Sus -9.6 30.4;Draa -5.8 30.3;Awdaghust -10.4 17.4
+hammadids|Hammadid Emirate|3|-|Berber|Sunni|male_only_primogeniture|al-Nasir|An-Nasir ibn Alnas|Qalat 4.8 35.82;Bejaia 5.08 36.75;Algiers 3.06 36.75;Tlemcen -1.32 34.88;Constantine 6.61 36.36;Ouargla 5.3 31.9
+zirids|Zirid Emirate|3|-|Berber|Sunni|male_only_primogeniture|Tamim|Tamim ibn al-Muizz|Mahdia 11.06 35.5;Tunis 10.18 36.8;Kairouan 10.1 35.67;Gabes 10.1 33.88;Tripoli 13.19 32.89
+fatimids|Fatimid Caliphate|4|-|Arabic|Shia|male_only_primogeniture|al-Mustansir|Al-Mustansir Billah|Cairo 31.24 30.04;Alexandria 29.92 31.2;Damietta 31.8 31.42;Asyut 31.17 27.18;Aswan 32.9 24.09;Barqa 20.9 32.5;Sirte 16.6 31.2;Aydhab 36.5 22.3;Gaza 34.47 31.5;Jerusalem 35.22 31.78;Acre 35.07 32.93;Damascus 36.29 33.51;Mecca 39.83 21.42;Medina 39.61 24.47
+yemen|Sulayhid Kingdom|3|-|Arabic|Shia|male_preference_primogeniture|Ali al-Sulayhi|Ali al-Sulayhi|Sana 44.2 15.35;Aden 45.03 12.8;Zabid 43.32 14.2;Hadramawt 48.8 15.9;Sohar 56.7 24.35;Yamama 47.3 24.2
+makuria|Kingdom of Makuria|3|-|Nubian|Oriental Orthodox|male_preference_primogeniture|-|-|Dongola 30.75 18.22;Faras 31.4 22.2;Soba 32.68 15.52
+ethiopia|Kingdom of the Ethiopians|3|-|Ethiopian|Oriental Orthodox|male_only_primogeniture|-|-|Aksum 38.72 14.12;Lalibela 39.04 12.03;Shewa 39.0 9.6;Gojjam 37.7 10.3
+kanem|Kingdom of Kanem|3|-|Kanuri|Sunni|male_only_primogeniture|Hummay|Hummay of Kanem|Njimi 15.3 14.2;Bilma 12.9 18.7;Kawar 13.0 20.0;Darfur 24.9 13.6
+ghana|Empire of Ghana|3|-|Soninke|Old ways|male_preference_primogeniture|Tunka Manin|Tunka Manin|Kumbi Saleh -7.97 15.76;Takrur -13.9 16.4;Gao -0.05 16.27;Jenne -4.55 13.9;Niani -8.4 11.4;Bambuk -11.3 13.5
+yoruba|Kingdom of Ife|2|-|Yoruba|Old ways|male_only_elective|-|-|Ife 4.56 7.48;Benin 5.63 6.33;Nupe 6.0 9.1;Hausa 8.52 12.0;Katsina 7.6 13.0;Igbo-Ukwu 7.02 6.02
+swahili|Kilwa Sultanate|2|-|Swahili|Sunni|male_only_primogeniture|-|-|Kilwa 39.52 -8.96;Mogadishu 45.34 2.05;Mombasa 39.67 -4.04;Sofala 34.74 -20.15
+mapungubwe|Mapungubwe|2|-|Shona|Old ways|male_only_primogeniture|-|-|Mapungubwe 29.38 -22.2;Zimbabwe 30.93 -20.27;Toutswe 26.9 -22.0
+abbasids|Caliphate of Baghdad|3|seljuk|Arabic|Sunni|male_only_primogeniture|al-Qaim|Al-Qa'im|Baghdad 44.37 33.31;Basra 47.8 30.5;Wasit 46.3 32.2;Kufa 44.4 32.03
+marwanids|Marwanid Emirate|2|seljuk|Kurdish|Sunni|male_only_primogeniture|Nizam al-Din|Nasr ibn Nasr al-Dawla|Amida 40.23 37.91;Mosul 43.13 36.34;Aleppo 37.16 36.2;Akhlat 42.47 38.75;Tabriz 46.3 38.08
+selj|-|0|seljuk|Persian|Sunni|-|-|-|Isfahan 51.67 32.65;Rayy 51.44 35.6;Hamadan 48.52 34.8;Qazvin 50.0 36.27;Ardabil 48.3 38.25;Ahvaz 48.69 31.32;Shiraz 52.53 29.6;Yazd 54.37 31.9;Kerman 57.08 30.28;Hormuz 56.5 27.2;Zaranj 61.9 30.96;Herat 62.2 34.35;Nishapur 58.8 36.21;Tus 59.5 36.3;Gorgan 54.44 36.84;Merv 62.19 37.66;Balkh 66.9 36.76;Gurganj 59.15 42.33;Khiva 60.36 41.38;Makran 62.3 26.0
+karakhanids|Kara-Khanid Khanate|3|-|Turkish|Sunni|male_only_partition|Ibrahim|Ibrahim Tamgach Khan|Samarkand 66.97 39.65;Bukhara 64.42 39.77;Tashkent 69.24 41.3;Balasagun 75.25 42.75;Kashgar 75.99 39.47;Uzgen 73.3 40.77;Otrar 68.3 42.85;Almaligh 80.9 44.0;Khotan 79.93 37.11
+ghaznavids|Ghaznavid Sultanate|3|-|Persian|Sunni|male_only_primogeniture|Ibrahim|Ibrahim of Ghazni|Ghazni 68.42 33.55;Kabul 69.17 34.53;Kandahar 65.7 31.6;Peshawar 71.58 34.01;Lahore 74.34 31.55;Multan 71.47 30.2;Sehwan 67.86 26.42;Quetta 67.0 30.2
+kimek|Kimek and Oghuz Steppe|2|-|Turkish|Old ways|male_only_elective|-|-|Aral 62.0 45.5;Sighnaq 67.0 44.2;Irtysh 76.0 51.0;Turgai 63.5 49.6;Ural 54.0 49.0;Zhetysu 78.0 45.5;Altai 86.0 49.0
+kashmir|Kingdom of Kashmir|2|-|Kashmiri|Hindu|male_only_primogeniture|Kalasha|Kalasha of Kashmir|Srinagar 74.8 34.08
+paramara|Paramara Kingdom|3|-|Rajput|Hindu|male_only_primogeniture|Jayasimha|Jayasimha I|Dhar 75.3 22.6;Ujjain 75.78 23.18;Vidisha 77.8 23.52
+chaulukya|Chaulukya Kingdom|3|-|Gujarati|Hindu|male_only_primogeniture|Bhima|Bhima I|Anahilapataka 72.11 23.85;Somnath 70.4 20.89;Kutch 69.67 23.25;Ajmer 74.64 26.45;Jaisalmer 70.9 26.9;Delhi 77.21 28.61
+chandela|Chandela Kingdom|2|-|Rajput|Hindu|male_only_primogeniture|Kirttivarman|Kirttivarman (Chandela dynasty)|Khajuraho 79.92 24.85;Kalinjar 80.49 25.0;Gwalior 78.18 26.22;Kannauj 79.92 27.05
+kalachuri|Kalachuri Kingdom|3|-|Hindustani|Hindu|male_only_primogeniture|Lakshmikarna|Lakshmikarna|Tripuri 79.9 23.14;Varanasi 83.0 25.32;Prayaga 81.85 25.43;Ratanpur 82.16 22.29
+pala|Pala Empire|3|-|Bengali|Buddhist|male_only_primogeniture|Vigrahapala|Vigrahapala III|Gauda 88.13 24.87;Pataliputra 85.14 25.6;Vikramapura 90.5 23.55;Pundra 89.34 24.96;Kamarupa 91.75 26.15;Chittagong 91.8 22.35
+chalukya|Western Chalukya Empire|4|-|Kannada|Hindu|male_preference_primogeniture|Someshvara|Someshvara I|Kalyani 76.95 17.88;Devagiri 75.22 19.94;Banavasi 75.02 14.53;Goa 73.9 15.4;Thane 72.97 19.2;Warangal 79.6 17.97;Dwarasamudra 75.99 13.21;Nagpur 79.09 21.15
+ganga|Eastern Ganga Kingdom|2|-|Odia|Hindu|male_only_primogeniture|Rajaraja|Rajaraja Devendravarman|Kalinganagara 84.0 18.5;Cuttack 85.88 20.46;Vengi 81.1 16.8
+chola|Chola Empire|4|-|Tamil|Hindu|male_preference_primogeniture|Virarajendra|Virarajendra Chola|Thanjavur 79.14 10.79;Kanchi 79.7 12.83;Madurai 78.12 9.93;Kollam 76.6 8.89;Kodungallur 76.2 10.23;Nellore 79.99 14.44;Trincomalee 81.23 8.57
+lanka|Kingdom of Ruhuna|2|-|Sinhala|Buddhist|male_preference_primogeniture|Vijayabahu|Vijayabahu I of Polonnaruwa|Ruhuna 81.3 6.4;Dakkhinadesa 80.2 7.5
+guge|Kingdom of Guge|2|-|Tibetan|Buddhist|male_only_primogeniture|-|-|Tsaparang 79.8 31.48;Ladakh 77.58 34.16;Lhasa 91.14 29.65;Shigatse 88.88 29.27;Kham 97.2 31.1;Amdo 100.5 35.5
+song|Song Empire|4|-|Han|Three Teachings|male_only_primogeniture|Yingzong|Emperor Yingzong of Song|Kaifeng 114.35 34.8;Luoyang 112.45 34.62;Xian 108.94 34.34;Taiyuan 112.55 37.87;Daming 115.15 36.28;Jinan 117.0 36.67;Qingzhou 118.48 36.7;Xuzhou 117.18 34.26;Yangzhou 119.42 32.39;Jiangning 118.8 32.06;Hangzhou 120.16 30.25;Mingzhou 121.55 29.87;Fuzhou 119.3 26.08;Quanzhou 118.6 24.9;Guangzhou 113.26 23.13;Guilin 110.29 25.27;Yongzhou 108.32 22.82;Qiongzhou 110.35 20.02;Tanzhou 112.94 28.23;Ezhou 114.3 30.55;Xiangyang 112.12 32.01;Hongzhou 115.89 28.68;Ganzhou 114.93 25.83;Chengdu 104.07 30.67;Chongqing 106.55 29.56;Xingyuan 107.03 33.07;Qinzhou 105.72 34.58;Guizhou 106.7 26.6
+liao|Liao Empire|4|-|Khitan|Buddhist|male_only_primogeniture|Daozong|Emperor Daozong of Liao|Shangjing 119.4 43.97;Zhongjing 119.2 41.6;Dongjing 123.2 41.27;Nanjing 116.4 39.9;Xijing 113.3 40.09;Huanglong 125.2 44.4;Jurchen 130.0 45.5;Kerulen 112.0 48.0;Orkhon 103.0 47.5;Khovd 92.0 48.0;Onon 111.0 49.0;Amur 127.5 50.0;Gobi 107.0 43.0
+xia|Western Xia|3|-|Tangut|Buddhist|male_only_primogeniture|Yizong|Emperor Yizong of Western Xia|Xingqing 106.27 38.47;Liangzhou 102.63 37.93;Ganzhou West 100.45 38.93;Shazhou 94.66 40.14;Xiazhou 108.8 37.9
+qocho|Kingdom of Qocho|2|-|Uyghur|Buddhist|male_only_primogeniture|-|-|Qocho 89.6 42.86;Beshbalik 89.2 44.0;Kucha 82.96 41.72;Hami 93.5 42.8
+dali|Kingdom of Dali|3|-|Bai|Buddhist|male_only_primogeniture|Duan Silian|Duan Silian|Dali 100.27 25.6;Shanchan 102.7 25.04;Yongchang 99.17 25.12
+goryeo|Kingdom of Goryeo|3|-|Korean|Buddhist|male_preference_primogeniture|Munjong|Munjong of Goryeo|Gaegyeong 126.55 37.97;Seogyeong 125.75 39.02;Gyeongju 129.22 35.86;Jeonju 127.15 35.82;Hamhung 127.54 39.92;Tamna 126.53 33.5
+japan|Realm of Japan|4|-|Japanese|Buddhist|male_preference_primogeniture|Go-Reizei|Emperor Go-Reizei|Kyoto 135.77 35.01;Nara 135.83 34.69;Kamakura 139.55 35.32;Hiraizumi 141.11 39.0;Dazaifu 130.52 33.51;Izumo 132.75 35.37;Echigo 138.25 37.15;Owari 136.9 35.18;Iyo 132.77 33.84;Dewa 140.1 39.7;Satsuma 130.55 31.6
+daiviet|Kingdom of Dai Viet|3|-|Viet|Buddhist|male_only_primogeniture|Ly Thanh Tong|Lý Thánh Tông|Thang Long 105.85 21.03;Thanh Hoa 105.78 19.8;Nghe An 105.68 18.67
+champa|Kingdom of Champa|2|-|Cham|Hindu|male_preference_primogeniture|Rudravarman|Rudravarman III|Vijaya 109.1 13.9;Indrapura 108.2 15.7;Panduranga 108.9 11.6
+khmer|Khmer Empire|4|-|Khmer|Hindu|male_preference_primogeniture|Udayadityavarman|Udayadityavarman II|Angkor 103.87 13.41;Lavo 100.61 14.8;Vientiane 102.6 17.97;Prei Nokor 106.7 10.78;Ligor 99.96 8.43;Phimai 102.5 15.22
+pagan|Kingdom of Pagan|3|-|Burmese|Buddhist|male_only_primogeniture|Anawrahta|Anawrahta|Pagan 94.86 21.17;Ava 96.0 21.86;Prome 95.22 18.82;Thaton 97.37 16.92;Arakan 93.45 20.6;Hsenwi 98.0 23.3;Chiang Mai 98.98 18.79
+srivijaya|Srivijaya|3|-|Malay|Buddhist|male_only_primogeniture|-|-|Palembang 104.75 -2.99;Jambi 103.6 -1.6;Kedah 100.37 6.12;Aceh 95.3 5.55;Barus 98.4 2.0;Brunei 114.95 4.94;Pontianak 109.3 0.0
+kediri|Kingdom of Kediri|3|-|Javanese|Hindu|male_preference_primogeniture|-|-|Daha 112.0 -7.82;Janggala 112.7 -7.45;Sunda 106.8 -6.6;Mataram 110.4 -7.8;Bali 115.2 -8.65;Makassar 119.4 -5.15
+toltec|Toltec Realm|3|-|Toltec|Old ways|male_only_primogeniture|-|-|Tula -99.34 20.06;Cholula -98.3 19.06;Tajin -97.38 20.45;Monte Alban -96.77 17.04;Tzintzuntzan -101.58 19.63;Culiacan -107.39 24.8;Tamuin -98.8 22.0
+maya|Maya Cities|2|-|Maya|Old ways|male_only_primogeniture|-|-|Chichen Itza -88.57 20.68;Uxmal -89.77 20.36;Peten -89.9 16.9;Utatlan -91.17 15.02;Copan -89.14 14.84;Nicoya -85.45 10.15
+cahokia|Cahokia|2|-|Mississippian|Old ways|male_preference_primogeniture|-|-|Cahokia -90.06 38.66;Moundville -87.63 33.0;Spiro -94.57 35.31;Etowah -84.81 34.12;Aztalan -88.86 43.07;Natchez -91.4 31.56
+pueblo|Chaco Towns|1|-|Puebloan|Old ways|male_preference_primogeniture|-|-|Chaco -107.96 36.06;Mesa Verde -108.46 37.23;Snaketown -111.92 33.18
+chimu|Kingdom of Chimor|3|-|Chimu|Old ways|male_only_primogeniture|-|-|Chan Chan -79.07 -8.11;Sican -79.8 -6.5;Pachacamac -76.9 -12.26;Quito -78.5 -0.22;Cajamarca -78.5 -7.16
+tiwanaku|Lake Lords of the Andes|2|-|Aymara|Old ways|male_only_elective|-|-|Tiwanaku -68.67 -16.55;Cuzco -71.97 -13.52;Ayacucho -74.22 -13.16;Arica -70.3 -18.48;Atacama -68.2 -22.9
+muisca|Muisca Chiefdoms|1|-|Muisca|Old ways|male_preference_elective|-|-|Bacata -74.1 4.65;Hunza -73.36 5.54;Tairona -73.9 11.0;Zenu -75.6 8.8

@@ -100,9 +100,9 @@ func _consider_war(w: World, id: int) -> void:
 	if w.rng.chance("ai", 1, 4):
 		for county: Title in Realm.counties(w, id):
 			for n: int in w.provinces[county.province - 1].neighbours:
-				for other: Title in w.titles.values():
-					if other.province == n:
-						targets.append([other.id, "holy" if Beliefs.county_faith(w, n) != c.faith else "conquest"])
+				var other := Realm.county(w, int(n))
+				if other != null:
+					targets.append([other.id, "holy" if Beliefs.county_faith(w, int(n)) != c.faith else "conquest"])
 			if targets.size() > 8:
 				break
 	var best: Array = []

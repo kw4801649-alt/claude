@@ -32,7 +32,21 @@ def rulers():
         if line and not line.startswith("#"):
             key, label, name, tier, liege, law, culture, colour = line.split("\t")
             yield dict(key=key, label=label, name=name, tier=int(tier), liege=liege,
-                       law=law, culture=culture, colour=colour)
+                       law=law, culture=culture, colour=colour,
+                       faith={"byzantium": "Orthodox", "seljuk": "Sunni"}.get(key, "Catholic"), shown="", towns=[])
+
+def world():
+    """Realms beyond western Europe. Tier 0 lines only add towns to a realm already listed."""
+    for number, line in enumerate((HERE / "world.tsv").read_text().splitlines()):
+        if line and not line.startswith("#"):
+            key, title, tier, liege, culture, faith, law, shown, label, towns = line.split("\t" if "\t" in line else "|")
+            parsed = []
+            for town in towns.split(";"):
+                name, lon, lat = town.rsplit(" ", 2)
+                parsed.append((name, float(lon), float(lat)))
+            colour = "%02x%02x%02x" % tuple(int(90 + 130 * ((number * f) % 1)) for f in (0.618, 0.377, 0.839))
+            yield dict(key=key, label=label, name=title, tier=int(tier), liege=liege, law=law, culture=culture,
+                       colour=colour, faith=faith, shown=shown, towns=parsed)
 
 def find(labels):
     values = " ".join(f'"{l}"@en' for l in labels)
@@ -87,7 +101,7 @@ def details(ids):
 
 def main():
     CACHE.mkdir(exist_ok=True)
-    wanted = list(rulers())
+    wanted = list(rulers()) + [s for s in world() if s["tier"] > 0 and s["label"] != "-"]
     found = find([r["label"] for r in wanted if not r["label"].startswith("Q")])
     found.update({r["label"]: {r["label"]} for r in wanted if r["label"].startswith("Q")})
     missing = [r["label"] for r in wanted if r["label"] not in found]

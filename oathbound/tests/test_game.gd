@@ -65,6 +65,21 @@ func test_marriage_candidates_can_all_be_married() -> void:
 	for id: int in options:
 		assert_eq(MarryCommand.new(son, id).validate(game.world), "")
 
+func test_the_whole_world_can_be_tapped_and_wraps() -> void:
+	game.map.zoom_at(game.map.size / 2, 0.01)
+	for name: String in ["London", "Constantinople", "Kaifeng", "Kyoto", "Thanjavur", "Chichen Itza", "Cairo"]:
+		var id := 0
+		for t: Title in game.world.titles.values():
+			if t.name == "County of " + name:
+				id = t.province
+		assert_gt(id, 0, name)
+		game.map.focus(id, 0.6)
+		assert_eq(game.map.province_at(game.map.screen_of(id)), id, name)
+	var before: Vector2 = game.map.to_map(game.map.size / 2)
+	var around: float = game.map._span.x * game.map.zoom
+	game.map.pan(Vector2(around, 0))
+	assert_almost_eq(game.map.to_map(game.map.size / 2), before, Vector2(2, 2), "once round the world")
+
 func test_every_map_mode_colours_the_map() -> void:
 	for mode: String in game.MODES:
 		game.set_mode(mode)

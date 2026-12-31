@@ -14,38 +14,66 @@ var plates: Dictionary = {}  # id -> {"text", "colour", "rank"}
 var realm_names: Array = []  # [text, map position, size]
 var armies: Array = []  # [province, label, colour, mine]
 
-var _sprite: TextureRect
+var _layer: Control
+var _detail: TextureRect
+var _overview: Array[TextureRect] = []
+var _tiles: Dictionary = {}  # Vector2i -> TextureRect, only those in view
 var _overlay: Control
 var _ids: Image
+var _tile_ids: Dictionary = {}  # Vector2i -> Image, loaded when first tapped
 var _colours: Image
 var _colour_texture: ImageTexture
+var _world: Dictionary = {}
+var _origin := Vector2.ZERO  # map units of the world grid's top left
+var _span := Vector2.ZERO  # size of the whole world in map units
 var _fingers: Dictionary = {}
 var _travel: float = 0.0
 var _pinched := false
-var _placed := false
+
+func setup(info: Dictionary) -> void:
+	_world = info.world.duplicate()
+	_world.unit = _world.unit_millionths / 1000000.0
+	_origin = Vector2(_world.x, _world.y)
+	_span = Vector2(_world.width, _world.height) * _world.unit
 
 func _ready() -> void:
 	clip_contents = true
-	var terrain: Texture2D = load("res://map/terrain.jpg")
+	_colours = Image.create(2048, 1, false, Image.FORMAT_RGBA8)
+	_colour_texture = ImageTexture.create_from_image(_colours)
+	_layer = Control.new()
+	_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_layer)
+	var whole: Texture2D = load("res://map/world/overview.jpg")
+	var whole_ids: Texture2D = load("res://map/world/overview_ids.png")
+	for i in 3:
+		var sprite := _sprite(whole, whole_ids, Vector2.ZERO)
+		sprite.scale = Vector2.ONE * _world.unit * 4.0
+		_overview.append(sprite)
 	var id_texture: Texture2D = load("res://map/ids.png")
 	_ids = id_texture.get_image()
-	_colours = Image.create(512, 1, false, Image.FORMAT_RGBA8)
-	_colour_texture = ImageTexture.create_from_image(_colours)
-	_sprite = TextureRect.new()
-	_sprite.texture = terrain
-	_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var material_ := ShaderMaterial.new()
-	material_.shader = load("res://map/provinces.gdshader")
-	material_.set_shader_parameter("ids", id_texture)
-	material_.set_shader_parameter("colours", _colour_texture)
-	_sprite.material = material_
-	add_child(_sprite)
+	_detail = _sprite(load("res://map/terrain.jpg"), id_texture, Vector2.ZERO)
 	_overlay = Control.new()
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay.draw.connect(_draw_plates)
 	add_child(_overlay)
 	resized.connect(_apply)
+
+func _sprite(texture: Texture2D, ids: Texture2D, pad: Vector2) -> TextureRect:
+	var sprite := TextureRect.new()
+	sprite.texture = texture
+	sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var look := ShaderMaterial.new()
+	look.shader = load("res://map/provinces.gdshader")
+	look.set_shader_parameter("ids", ids)
+	look.set_shader_parameter("colours", _colour_texture)
+	look.set_shader_parameter("pad", pad)
+	sprite.material = look
+	_layer.add_child(sprite)
+	return sprite
+
+func _materials() -> Array:
+	return _layer.get_children().map(func(c: CanvasItem) -> Material: return c.material)
 
 func set_colours(by_province: Dictionary) -> void:
 	_colours.fill(Color(0, 0, 0, 0))
@@ -57,8 +85,12 @@ func set_colours(by_province: Dictionary) -> void:
 func queue_overlay() -> void:
 	_overlay.queue_redraw()
 
+var _selected := 0
+
 func set_selected(id: int) -> void:
-	_sprite.material.set_shader_parameter("selected", id)
+	_selected = id
+	for look: ShaderMaterial in _materials():
+		look.set_shader_parameter("selected", id)
 
 func _centre_of(id: int) -> Vector2:
 	var p: Dictionary = provinces[id - 1]
@@ -68,26 +100,47 @@ func focus(id: int, at_zoom: float = 0.0) -> void:
 	if at_zoom > 0.0:
 		zoom = at_zoom
 	offset = size / 2.0 - _centre_of(id) * zoom
-	_placed = true
 	_apply()
 
+## Screen position of a map point, using whichever copy of the world is nearest the middle.
+func _screen(at: Vector2) -> Vector2:
+	var out := offset + at * zoom
+	var around := _span.x * zoom
+	out.x = size.x / 2.0 + wrapf(out.x - size.x / 2.0, -around / 2.0, around / 2.0)
+	return out
+
 func screen_of(id: int) -> Vector2:
-	return offset + _centre_of(id) * zoom
+	return _screen(_centre_of(id))
 
 func to_map(at: Vector2) -> Vector2:
-	return (at - offset) / zoom
+	var out := (at - offset) / zoom
+	out.x = wrapf(out.x, _origin.x, _origin.x + _span.x)
+	return out
 
 func province_at(at: Vector2) -> int:
-	var p := Vector2i(to_map(at))
-	if p.x < 0 or p.y < 0 or p.x >= _ids.get_width() or p.y >= _ids.get_height():
-		return 0
-	var c := _ids.get_pixelv(p)
+	var u := to_map(at)
+	var c: Color
+	if Rect2(Vector2.ZERO, _ids.get_size()).has_point(u):
+		c = _ids.get_pixelv(Vector2i(u.floor()))
+	else:
+		var local: Vector2 = (u - _origin) / _world.unit
+		if local.y < 0 or local.y >= _world.height:
+			return 0
+		var tile := Vector2i((local / _world.tile).floor())
+		if not _tile_ids.has(tile):
+			var path := "res://map/world/i_%d_%d.png" % [tile.x, tile.y]
+			_tile_ids[tile] = load(path).get_image() if ResourceLoader.exists(path) else null
+		if _tile_ids[tile] == null:
+			return 0
+		c = _tile_ids[tile].get_pixelv(Vector2i((local - Vector2(tile) * _world.tile).floor()) + Vector2i(_world.pad, _world.pad))
 	return c.r8 + 256 * c.g8
 
+func least_zoom() -> float:
+	return maxf(size.x / _span.x, size.y / _span.y)
+
 func zoom_at(at: Vector2, factor: float) -> void:
-	var under := to_map(at)
-	var least := maxf(size.x / _ids.get_width(), size.y / _ids.get_height())
-	zoom = clampf(zoom * factor, least, MAX_ZOOM)
+	var under := (at - offset) / zoom
+	zoom = clampf(zoom * factor, least_zoom(), MAX_ZOOM)
 	offset = at - under * zoom
 	_apply()
 
@@ -101,15 +154,59 @@ func tap(at: Vector2) -> void:
 		province_tapped.emit(id)
 
 func _apply() -> void:
-	if _ids == null:
+	if _ids == null or size.x < 1:
 		return
-	var span := Vector2(_ids.get_size()) * zoom
-	offset.x = clampf(offset.x, minf(0.0, size.x - span.x), 0.0)
-	offset.y = clampf(offset.y, minf(0.0, size.y - span.y), 0.0)
-	_sprite.position = offset
-	_sprite.scale = Vector2(zoom, zoom)
-	_sprite.material.set_shader_parameter("line_width", clampf(1.4 / zoom, 1.0, 4.0))
+	offset.x = wrapf(offset.x, -_span.x * zoom, 0.0)
+	offset.y = clampf(offset.y, size.y - (_origin.y + _span.y) * zoom, -_origin.y * zoom)
+	_layer.position = offset
+	_layer.scale = Vector2(zoom, zoom)
+	var view_left := -offset.x / zoom
+	var view_right := view_left + size.x / zoom
+	# The overview always lies underneath, in as many copies as the view needs.
+	var first: float = floor((view_left - _origin.x) / _span.x)
+	for i in 3:
+		_overview[i].position = _origin + Vector2((first + i - 0.0) * _span.x, 0)
+	_detail.position = Vector2(_wrapped(0.0, _ids.get_width(), view_left), 0)
+	_update_tiles(view_left, view_right)
+	for look: ShaderMaterial in _materials():
+		look.set_shader_parameter("line_width", 1.0)
+	_detail.material.set_shader_parameter("line_width", clampf(1.4 / zoom, 1.0, 4.0))
 	_overlay.queue_redraw()
+
+## The copy of a strip starting at left that can reach into the view.
+func _wrapped(left: float, width: float, view_left: float) -> float:
+	return left + ceil((view_left - left - width) / _span.x) * _span.x
+
+func _update_tiles(view_left: float, view_right: float) -> void:
+	var wanted: Dictionary = {}
+	# Full tiles only once the overview would look soft.
+	if zoom * _world.unit > 0.4:
+		var side: float = _world.tile * _world.unit
+		var top := -offset.y / zoom
+		var bottom := top + size.y / zoom
+		var rows := int(_world.height / _world.tile)
+		for row in range(maxi(0, int((top - _origin.y) / side)), mini(rows, int((bottom - _origin.y) / side) + 1)):
+			for col in int(_world.width / _world.tile):
+				var x := _wrapped(_origin.x + col * side, side, view_left)
+				if x < view_right:
+					wanted[Vector2i(col, row)] = Vector2(x, _origin.y + row * side)
+	for key: Vector2i in _tiles.keys():
+		if not wanted.has(key):
+			_tiles[key].queue_free()
+			_layer.remove_child(_tiles[key])
+			_tiles.erase(key)
+	for key: Vector2i in wanted:
+		if not _tiles.has(key):
+			var ids_path := "res://map/world/i_%d_%d.png" % [key.x, key.y]
+			var whole: float = _world.tile + 2 * _world.pad
+			var sprite := _sprite(load("res://map/world/t_%d_%d.jpg" % [key.x, key.y]),
+				load(ids_path) if ResourceLoader.exists(ids_path) else null,
+				Vector2.ONE * (_world.pad / whole))
+			sprite.scale = Vector2.ONE * _world.unit
+			sprite.material.set_shader_parameter("selected", _selected)
+			_layer.move_child(_detail, -1)
+			_tiles[key] = sprite
+		_tiles[key].position = wanted[key] - Vector2.ONE * _world.pad * _world.unit
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
@@ -155,7 +252,7 @@ func _draw_plates() -> void:
 		var font_size := int(clampf(entry[2] * zoom * 2.0, 14, 44))
 		var text: String = entry[0]
 		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-		var at: Vector2 = offset + entry[1] * zoom - Vector2(width / 2.0, 30)
+		var at: Vector2 = _screen(entry[1]) - Vector2(width / 2.0, 30)
 		var box := Rect2(at - Vector2(0, font_size), Vector2(width, font_size * 1.3))
 		if view.intersects(box) and not used.any(func(r: Rect2) -> bool: return r.intersects(box)):
 			used.append(box)
@@ -166,7 +263,7 @@ func _draw_plates() -> void:
 		return plates[a].rank > plates[b].rank or (plates[a].rank == plates[b].rank and a < b))
 	for id: int in order:
 		var plate: Dictionary = plates[id]
-		if plate.rank < 2 and zoom < 0.75:
+		if zoom < 0.16 or (plate.rank < 2 and zoom < 0.75):
 			continue
 		var centre := screen_of(id)
 		if not view.has_point(centre):

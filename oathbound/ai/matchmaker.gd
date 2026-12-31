@@ -15,7 +15,7 @@ func act(world: World) -> void:
 		var partner := _find(world, c)
 		if partner == 0:
 			var sex := "f" if c.sex == "m" else "m"
-			partner = Life.newcomer(world, sex, 17 + world.rng.below("match", 10), 0).id
+			partner = Life.newcomer(world, sex, 17 + world.rng.below("match", 10), 0, c.culture, c.faith).id
 		world.apply(MarryCommand.new(id, partner))
 
 func _noble(world: World, c: Character, depth: int) -> bool:

@@ -4,6 +4,7 @@ uniform sampler2D ids : filter_nearest;
 uniform sampler2D colours : filter_nearest;
 uniform int selected = 0;
 uniform float line_width = 1.5;
+uniform vec2 pad = vec2(0.0);
 
 int id_at(vec2 uv) {
 	vec4 t = texture(ids, uv);
@@ -15,6 +16,7 @@ vec4 colour_of(int id) {
 }
 
 void fragment() {
+	if (UV.x < pad.x || UV.y < pad.y || UV.x >= 1.0 - pad.x || UV.y >= 1.0 - pad.y) discard;
 	vec4 base = texture(TEXTURE, UV);
 	int id = id_at(UV);
 	if (id > 0) {

@@ -46,8 +46,9 @@ func _ready() -> void:
 	_load_settings()
 	theme = _theme()
 	world = Scenario.new_game(1, SCENARIO)
-	_build()
-	map.provinces = Content.load_json(SCENARIO).provinces
+	var data := Content.load_json(SCENARIO)
+	_build(data.map)
+	map.provinces = data.provinces
 	for t: Title in world.titles.values():
 		if t.name == "Duchy of Normandy":
 			selected = t.holder
@@ -115,8 +116,9 @@ func _bar(preset: Control.LayoutPreset) -> HBoxContainer:
 	holder.add_child(row)
 	return row
 
-func _build() -> void:
+func _build(map_info: Dictionary) -> void:
 	map = MapView.new()
+	map.setup(map_info)
 	map.set_anchors_preset(Control.PRESET_FULL_RECT)
 	map.offset_left = PANEL_WIDTH
 	map.province_tapped.connect(_on_province)

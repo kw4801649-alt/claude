@@ -115,9 +115,7 @@ static func apply(w: World, id: int, effects: Array) -> void:
 			"secret": Intrigue.add_secret(w, id, e[1])
 			"artifact": Legacy.add_artifact(w, id)
 			"courtier":
-				var guest := Life.newcomer(w, "m" if w.rng.chance("events", 1, 2) else "f", 16 + w.rng.below("events", 20), 0)
-				guest.culture = c.culture
-				guest.faith = c.faith
+				var guest := Life.newcomer(w, "m" if w.rng.chance("events", 1, 2) else "f", 16 + w.rng.below("events", 20), 0, c.culture, c.faith)
 				guest.court = id
 				if not w.store.court.has(id):
 					w.store.court[id] = []

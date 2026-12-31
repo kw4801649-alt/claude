@@ -1,9 +1,464 @@
 {
-  "m": ["Aldric", "Bertram", "Cedany", "Drogo", "Edwin", "Fulk", "Gerold", "Hamelin", "Ivo",
-    "Leofric", "Odo", "Ranulf", "Siward", "Theobald", "Walter", "Ymbert"],
-  "f": ["Adela", "Beatrix", "Cecily", "Edith", "Emma", "Gisela", "Hawise", "Isolde", "Judith",
-    "Matilda", "Oda", "Rohese", "Sibyl", "Ysolt"],
-  "house": ["Ambergate", "Brackenholt", "Coldmere", "Dunwold", "Elmstrand", "Fallowby",
-    "Greyford", "Harrowick", "Ivymoor", "Kestrel Down", "Larchwell", "Mossgarth", "Netherby",
-    "Osierholm", "Pinfold", "Ravenscar", "Saltmarsh", "Thornwick", "Underhay", "Wychcombe"]
+ "m": [
+  "Aldric",
+  "Bertram",
+  "Cedany",
+  "Drogo",
+  "Edwin",
+  "Fulk",
+  "Gerold",
+  "Hamelin",
+  "Ivo",
+  "Leofric",
+  "Odo",
+  "Ranulf",
+  "Siward",
+  "Theobald",
+  "Walter",
+  "Ymbert"
+ ],
+ "f": [
+  "Adela",
+  "Beatrix",
+  "Cecily",
+  "Edith",
+  "Emma",
+  "Gisela",
+  "Hawise",
+  "Isolde",
+  "Judith",
+  "Matilda",
+  "Oda",
+  "Rohese",
+  "Sibyl",
+  "Ysolt"
+ ],
+ "house": [
+  "Ambergate",
+  "Brackenholt",
+  "Coldmere",
+  "Dunwold",
+  "Elmstrand",
+  "Fallowby",
+  "Greyford",
+  "Harrowick",
+  "Ivymoor",
+  "Kestrel Down",
+  "Larchwell",
+  "Mossgarth",
+  "Netherby",
+  "Osierholm",
+  "Pinfold",
+  "Ravenscar",
+  "Saltmarsh",
+  "Thornwick",
+  "Underhay",
+  "Wychcombe"
+ ],
+ "groups": {
+  "norse": {
+   "m": [
+    "Arne",
+    "Bjorn",
+    "Eirik",
+    "Gunnar",
+    "Hakon",
+    "Ivar",
+    "Ketil",
+    "Leif",
+    "Orm",
+    "Sigurd",
+    "Stein",
+    "Toke",
+    "Ulf",
+    "Vagn"
+   ],
+   "f": [
+    "Astrid",
+    "Bergljot",
+    "Gudrun",
+    "Helga",
+    "Inga",
+    "Ragna",
+    "Sigrid",
+    "Thora",
+    "Tove",
+    "Unn"
+   ]
+  },
+  "slavic": {
+   "m": [
+    "Boris",
+    "Dobromir",
+    "Gleb",
+    "Igor",
+    "Mstislav",
+    "Radoslav",
+    "Ratibor",
+    "Stanislav",
+    "Vladimir",
+    "Yaropolk",
+    "Zbigniew",
+    "Zvonimir"
+   ],
+   "f": [
+    "Anastasia",
+    "Dobrava",
+    "Ludmila",
+    "Miloslava",
+    "Predslava",
+    "Rogneda",
+    "Sviatava",
+    "Vyacheslava",
+    "Zvenislava"
+   ]
+  },
+  "greek": {
+   "m": [
+    "Alexios",
+    "Andronikos",
+    "Basil",
+    "Georgios",
+    "Isaakios",
+    "Ioannes",
+    "Leon",
+    "Michael",
+    "Nikephoros",
+    "Romanos",
+    "Theodoros"
+   ],
+   "f": [
+    "Anna",
+    "Eirene",
+    "Eudokia",
+    "Helena",
+    "Maria",
+    "Theodora",
+    "Theophano",
+    "Zoe"
+   ]
+  },
+  "arabic": {
+   "m": [
+    "Ahmad",
+    "Ali",
+    "Hasan",
+    "Husayn",
+    "Ibrahim",
+    "Ismail",
+    "Jafar",
+    "Khalid",
+    "Muhammad",
+    "Umar",
+    "Yahya",
+    "Yusuf"
+   ],
+   "f": [
+    "Aisha",
+    "Asma",
+    "Fatima",
+    "Khadija",
+    "Layla",
+    "Maryam",
+    "Rashida",
+    "Safiya",
+    "Zaynab"
+   ]
+  },
+  "persian": {
+   "m": [
+    "Ardashir",
+    "Bahram",
+    "Farrukh",
+    "Kavus",
+    "Mardan",
+    "Rustam",
+    "Shahriyar",
+    "Siyavush"
+   ],
+   "f": [
+    "Banu",
+    "Gowhar",
+    "Mahin",
+    "Parvin",
+    "Shirin",
+    "Turan"
+   ]
+  },
+  "turkish": {
+   "m": [
+    "Aybars",
+    "Bilge",
+    "Dogan",
+    "Il-Arslan",
+    "Kutalmish",
+    "Sanjar",
+    "Tugrul",
+    "Yabgu",
+    "Arslan",
+    "Berke",
+    "Kuchlug"
+   ],
+   "f": [
+    "Altun",
+    "Aybike",
+    "Terken",
+    "Gevher",
+    "Tulun",
+    "Turkan"
+   ]
+  },
+  "georgian": {
+   "m": [
+    "Davit",
+    "Giorgi",
+    "Levan",
+    "Demetre",
+    "Liparit",
+    "Sumbat"
+   ],
+   "f": [
+    "Mariam",
+    "Tamar",
+    "Rusudan",
+    "Gurandukht",
+    "Borena"
+   ]
+  },
+  "african": {
+   "m": [
+    "Abba",
+    "Dawit",
+    "Garba",
+    "Kaya",
+    "Tsegaye",
+    "Musa",
+    "Oba",
+    "Sunjata",
+    "Tendai",
+    "Chikomo",
+    "Bakari",
+    "Zuberi"
+   ],
+   "f": [
+    "Amara",
+    "Ayodele",
+    "Hawa",
+    "Makeda",
+    "Nandi",
+    "Ramla",
+    "Sade",
+    "Zauditu"
+   ]
+  },
+  "indian": {
+   "m": [
+    "Aditya",
+    "Bhoja",
+    "Chandra",
+    "Devapala",
+    "Gopala",
+    "Harsha",
+    "Jayadeva",
+    "Mahipala",
+    "Rajendra",
+    "Vikrama"
+   ],
+   "f": [
+    "Ahalya",
+    "Devi",
+    "Gauri",
+    "Kamala",
+    "Lakshmi",
+    "Padmini",
+    "Sumitra",
+    "Vasanti"
+   ]
+  },
+  "chinese": {
+   "m": [
+    "Wen",
+    "Yu",
+    "Jing",
+    "Zhong",
+    "Zhao",
+    "Qing",
+    "An",
+    "Ming",
+    "Shen",
+    "De",
+    "Yuan"
+   ],
+   "f": [
+    "Lan",
+    "Mei",
+    "Hua",
+    "Xiu",
+    "Yun",
+    "Zhen",
+    "Ying",
+    "Rou"
+   ]
+  },
+  "japanese": {
+   "m": [
+    "Yoshiie",
+    "Masafusa",
+    "Kanezane",
+    "Tsunenaga",
+    "Morofusa",
+    "Akimitsu",
+    "Tadamichi",
+    "Sanenori"
+   ],
+   "f": [
+    "Akiko",
+    "Sadako",
+    "Teishi",
+    "Yoshiko",
+    "Kenshi",
+    "Motoko"
+   ]
+  },
+  "korean": {
+   "m": [
+    "Hun",
+    "Un",
+    "Hyu",
+    "Gang",
+    "Ji",
+    "Won",
+    "Seon"
+   ],
+   "f": [
+    "Inye",
+    "Jeongui",
+    "Sunjong",
+    "Gyeong",
+    "Hyeon"
+   ]
+  },
+  "seasia": {
+   "m": [
+    "Suryavarman",
+    "Jayavarman",
+    "Harivarman",
+    "Kyansittha",
+    "Sawlu",
+    "Airlangga",
+    "Thuong",
+    "Nhat"
+   ],
+   "f": [
+    "Sri",
+    "Indradevi",
+    "Shinbu",
+    "Manisanda",
+    "Y",
+    "Lan",
+    "Sanggrama"
+   ]
+  },
+  "steppe": {
+   "m": [
+    "Altan",
+    "Boke",
+    "Tooril",
+    "Khutula",
+    "Temur",
+    "Arigh",
+    "Osul",
+    "Bonyak",
+    "Tugorkan"
+   ],
+   "f": [
+    "Alan",
+    "Oelun",
+    "Sorqan",
+    "Checheg",
+    "Hoelun"
+   ]
+  },
+  "american": {
+   "m": [
+    "Ahau",
+    "Cuauhtli",
+    "Itzam",
+    "Mazatl",
+    "Ocelotl",
+    "Tezca",
+    "Yaotl",
+    "Kusi",
+    "Amaru",
+    "Sinchi"
+   ],
+   "f": [
+    "Citlali",
+    "Ixchel",
+    "Metztli",
+    "Xochitl",
+    "Nayra",
+    "Killa",
+    "Chaska"
+   ]
+  }
+ },
+ "cultures": {
+  "Norse": "norse",
+  "Rus": "slavic",
+  "Polish": "slavic",
+  "Czech": "slavic",
+  "Serbian": "slavic",
+  "Croatian": "slavic",
+  "Baltic": "slavic",
+  "Greek": "greek",
+  "Arabic": "arabic",
+  "Andalusi": "arabic",
+  "Berber": "arabic",
+  "Kurdish": "arabic",
+  "Sunni": "arabic",
+  "Swahili": "arabic",
+  "Kanuri": "arabic",
+  "Nubian": "arabic",
+  "Bulghar": "arabic",
+  "Persian": "persian",
+  "Armenian": "persian",
+  "Kashmiri": "persian",
+  "Turkish": "turkish",
+  "Cuman": "turkish",
+  "Uyghur": "turkish",
+  "Georgian": "georgian",
+  "Ethiopian": "african",
+  "Soninke": "african",
+  "Yoruba": "african",
+  "Shona": "african",
+  "Rajput": "indian",
+  "Gujarati": "indian",
+  "Hindustani": "indian",
+  "Bengali": "indian",
+  "Kannada": "indian",
+  "Odia": "indian",
+  "Tamil": "indian",
+  "Sinhala": "indian",
+  "Han": "chinese",
+  "Tangut": "chinese",
+  "Bai": "chinese",
+  "Tibetan": "chinese",
+  "Japanese": "japanese",
+  "Korean": "korean",
+  "Viet": "seasia",
+  "Cham": "seasia",
+  "Khmer": "seasia",
+  "Burmese": "seasia",
+  "Malay": "seasia",
+  "Javanese": "seasia",
+  "Khitan": "steppe",
+  "Toltec": "american",
+  "Maya": "american",
+  "Mississippian": "american",
+  "Puebloan": "american",
+  "Chimu": "american",
+  "Aymara": "american",
+  "Muisca": "american"
+ }
 }

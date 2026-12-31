@@ -13,7 +13,7 @@ func _holder(title_name: String) -> Character:
 
 func test_real_rulers_start_in_place() -> void:
 	assert_eq(Calendar.text(w.today), "6 January 1066")
-	assert_eq(_holder("Kingdom of England").name, "Harold")
+	assert_eq(_holder("Kingdom of England").name, "Harold Godwinson")
 	assert_eq(_holder("Duchy of Normandy").name, "William")
 	assert_eq(_holder("Kingdom of France").name, "Philip")
 	var william := _holder("Duchy of Normandy")

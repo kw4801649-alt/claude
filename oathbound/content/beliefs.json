@@ -1,30 +1,150 @@
 {
-  "faiths": {
-    "Catholic": {"head": "the Pope", "tenets": ["pilgrimage", "monasteries", "clerical_authority"]},
-    "Orthodox": {"head": "the Patriarch of Constantinople", "tenets": ["monasteries", "scholarship", "clerical_authority"]},
-    "Sunni": {"head": "the Caliph", "tenets": ["pilgrimage", "scholarship", "charity"]},
-    "Shia": {"head": "the Imam", "tenets": ["pilgrimage", "scholarship", "charity"]},
-    "Jewish": {"head": "", "tenets": ["scholarship", "charity", "tolerant"]},
-    "Hindu": {"head": "", "tenets": ["pilgrimage", "tolerant", "charity"]},
-    "Buddhist": {"head": "", "tenets": ["monasteries", "tolerant", "scholarship"]},
-    "Old ways": {"head": "", "tenets": ["martial", "kinship", "pilgrimage"]}
+ "faiths": {
+  "Catholic": {
+   "head": "the Pope",
+   "tenets": [
+    "pilgrimage",
+    "monasteries",
+    "clerical_authority"
+   ]
   },
-  "tenets": {
-    "pilgrimage": {"name": "Pilgrimage", "does": "Pilgrimages bring more piety."},
-    "monasteries": {"name": "Monastic life", "does": "Churches bring more piety."},
-    "clerical_authority": {"name": "Clerical authority", "does": "The head of the faith can bless your wars."},
-    "scholarship": {"name": "Scholarship", "does": "Learning lifestyle grows faster."},
-    "charity": {"name": "Charity", "does": "Gifts please more."},
-    "tolerant": {"name": "Tolerance", "does": "Other faiths are resented less."},
-    "martial": {"name": "Honour in arms", "does": "Victories bring piety."},
-    "kinship": {"name": "Bonds of kin", "does": "Dynasty renown grows faster."}
+  "Orthodox": {
+   "head": "the Patriarch of Constantinople",
+   "tenets": [
+    "monasteries",
+    "scholarship",
+    "clerical_authority"
+   ]
   },
-  "innovations": {
-    "crop_rotation": {"name": "Crop rotation", "cost": 600, "tax_percent": 8},
-    "market_towns": {"name": "Market towns", "cost": 900, "tax_percent": 8},
-    "muster_rolls": {"name": "Muster rolls", "cost": 700, "levy_percent": 10},
-    "stone_keeps": {"name": "Stone keeps", "cost": 1000, "siege_percent": 25},
-    "law_codes": {"name": "Written law", "cost": 1200, "limit": 1},
-    "horse_breeding": {"name": "Horse breeding", "cost": 1100, "levy_percent": 8}
+  "Sunni": {
+   "head": "the Caliph",
+   "tenets": [
+    "pilgrimage",
+    "scholarship",
+    "charity"
+   ]
+  },
+  "Shia": {
+   "head": "the Imam",
+   "tenets": [
+    "pilgrimage",
+    "scholarship",
+    "charity"
+   ]
+  },
+  "Jewish": {
+   "head": "",
+   "tenets": [
+    "scholarship",
+    "charity",
+    "tolerant"
+   ]
+  },
+  "Hindu": {
+   "head": "",
+   "tenets": [
+    "pilgrimage",
+    "tolerant",
+    "charity"
+   ]
+  },
+  "Buddhist": {
+   "head": "",
+   "tenets": [
+    "monasteries",
+    "tolerant",
+    "scholarship"
+   ]
+  },
+  "Old ways": {
+   "head": "",
+   "tenets": [
+    "martial",
+    "kinship",
+    "pilgrimage"
+   ]
+  },
+  "Oriental Orthodox": {
+   "head": "",
+   "tenets": [
+    "monasteries",
+    "pilgrimage",
+    "charity"
+   ]
+  },
+  "Three Teachings": {
+   "head": "",
+   "tenets": [
+    "scholarship",
+    "tolerant",
+    "kinship"
+   ]
   }
+ },
+ "tenets": {
+  "pilgrimage": {
+   "name": "Pilgrimage",
+   "does": "Pilgrimages bring more piety."
+  },
+  "monasteries": {
+   "name": "Monastic life",
+   "does": "Churches bring more piety."
+  },
+  "clerical_authority": {
+   "name": "Clerical authority",
+   "does": "The head of the faith can bless your wars."
+  },
+  "scholarship": {
+   "name": "Scholarship",
+   "does": "Learning lifestyle grows faster."
+  },
+  "charity": {
+   "name": "Charity",
+   "does": "Gifts please more."
+  },
+  "tolerant": {
+   "name": "Tolerance",
+   "does": "Other faiths are resented less."
+  },
+  "martial": {
+   "name": "Honour in arms",
+   "does": "Victories bring piety."
+  },
+  "kinship": {
+   "name": "Bonds of kin",
+   "does": "Dynasty renown grows faster."
+  }
+ },
+ "innovations": {
+  "crop_rotation": {
+   "name": "Crop rotation",
+   "cost": 600,
+   "tax_percent": 8
+  },
+  "market_towns": {
+   "name": "Market towns",
+   "cost": 900,
+   "tax_percent": 8
+  },
+  "muster_rolls": {
+   "name": "Muster rolls",
+   "cost": 700,
+   "levy_percent": 10
+  },
+  "stone_keeps": {
+   "name": "Stone keeps",
+   "cost": 1000,
+   "siege_percent": 25
+  },
+  "law_codes": {
+   "name": "Written law",
+   "cost": 1200,
+   "limit": 1
+  },
+  "horse_breeding": {
+   "name": "Horse breeding",
+   "cost": 1100,
+   "levy_percent": 8
+  }
+ }
 }
