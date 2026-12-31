@@ -1,0 +1,21 @@
+{
+  "tax_per_development": 3,
+  "stewardship_percent": 2,
+  "vassal_tax_percent": 15,
+  "vassal_levy_percent": 30,
+  "levies_per_development": 55,
+  "domain_base": 4,
+  "buildings": {
+    "market": {"name": "Market", "cost": 1500, "days": 360, "tax": 6},
+    "barracks": {"name": "Muster yard", "cost": 1200, "days": 300, "levies": 180},
+    "walls": {"name": "Walls", "cost": 1800, "days": 540, "defence": 40},
+    "church": {"name": "Church", "cost": 1000, "days": 360, "piety": 3}
+  },
+  "units": {
+    "footmen": {"name": "Footmen", "cost": 600, "upkeep": 8, "men": 100, "power": 2},
+    "archers": {"name": "Archers", "cost": 800, "upkeep": 10, "men": 100, "power": 3},
+    "horsemen": {"name": "Horsemen", "cost": 1500, "upkeep": 22, "men": 80, "power": 6},
+    "spearmen": {"name": "Spearmen", "cost": 700, "upkeep": 9, "men": 100, "power": 3, "counters": "horsemen", "needs": "war_2"},
+    "engineers": {"name": "Engineers", "cost": 1600, "upkeep": 20, "men": 40, "power": 1, "siege": 6, "needs": "war_3"}
+  }
+}

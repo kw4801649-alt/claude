@@ -16,5 +16,9 @@
   "arms_schooled": {"kind": "education", "skills": {"war": 4}},
   "steward_schooled": {"kind": "education", "skills": {"stewardship": 4}},
   "court_schooled": {"kind": "education", "skills": {"intrigue": 4}},
-  "cloister_schooled": {"kind": "education", "skills": {"learning": 4}}
+  "cloister_schooled": {"kind": "education", "skills": {"learning": 4}},
+  "drinker": {"kind": "habit", "skills": {"stewardship": -1}},
+  "recluse": {"kind": "habit", "skills": {"diplomacy": -2, "learning": 1}},
+  "devout": {"kind": "habit", "skills": {"learning": 2}},
+  "irritable": {"kind": "habit", "skills": {"diplomacy": -1, "war": 1}}
 }

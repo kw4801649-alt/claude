@@ -70,8 +70,7 @@ def land_mask():
         draw.polygon(p, fill=0)
     return np.asarray(image) > 127
 
-def terrain(land):
-    elev = elevation()
+def terrain(land, elev):
     n1, n2, n3 = noise(110, 1), noise(26, 2), noise(5, 3)
     stops = [(-50, (112, 128, 76)), (60, (108, 126, 70)), (200, (126, 132, 76)), (420, (142, 126, 80)),
              (900, (128, 108, 82)), (1800, (150, 140, 128)), (3000, (232, 232, 236))]
@@ -257,6 +256,29 @@ def people_of(raw, specs):
         out[q]["spouse"] = partner
     return out, notes
 
+CAPITALS = {"London": 9, "Paris": 9, "Winchester": 7, "York": 7, "Rouen": 8, "Caen": 6, "Bruges": 8, "Ghent": 7,
+            "Cologne": 8, "Milan": 9, "Barcelona": 7, "Toulouse": 7, "Bordeaux": 7, "Orléans": 6, "Canterbury": 6,
+            "Dublin": 6, "Verona": 7, "Mainz": 7, "Regensburg": 7, "Santiago": 6, "León": 6, "Lund": 5}
+
+def add_war_data(provinces, titles, people, ids, elev, raw):
+    """Terrain, development, sea crossings and the claims that exist in January 1066."""
+    for p in provinces:
+        cells = elev[ids == p["id"]]
+        high = float(np.percentile(cells, 75)) if cells.size else 0
+        p["terrain"] = "mountains" if high > 900 else "hills" if high > 300 else "plains"
+        p["development"] = CAPITALS.get(p["name"], 2 if p["terrain"] == "mountains" else 4 if p["terrain"] == "plains" else 3)
+        p["sea"] = []
+    for a in provinces:
+        for b in provinces:
+            if a["id"] < b["id"] and a["coastal"] and b["coastal"] and b["id"] not in a["neighbours"]:
+                distance = math.hypot(a["x"] - b["x"], a["y"] - b["y"])
+                if distance < 520:
+                    days = 4 + int(distance / 40)
+                    a["sea"].append([b["id"], days])
+                    b["sea"].append([a["id"], days])
+    for who in ("normandy", "norway"):
+        people[raw["rulers"][who]].setdefault("claims", []).append("england")
+
 def main():
     specs = list(rulers())
     raw = json.loads((CACHE / "people_raw.json").read_text())
@@ -267,6 +289,7 @@ def main():
             name, lon, lat, owner = line.split("\t")
             seeds.append({"name": name, "lon": float(lon), "lat": float(lat), "owner": owner})
     land = land_mask()
+    elev = elevation()
     ids, points = province_map(land, seeds)
     near = neighbours(ids)
     sea_edge = ndimage.binary_dilation(~land, iterations=2) & (ids > 0)
@@ -287,6 +310,7 @@ def main():
         provinces.append({"id": i, "name": seed["name"], "x": int(points[i - 1][0]), "y": int(points[i - 1][1]),
             "culture": spec["culture"], "faith": "Catholic",
             "neighbours": sorted(near.get(i, ())), "coastal": i in coastal})
+    add_war_data(provinces, titles, people, ids, elev, raw)
     data = {"start": [1066, 1, 6], "people": list(people.values()), "titles": titles,
             "provinces": provinces, "map": {"width": WIDTH, "height": HEIGHT},
             "config": {"population_cap": 1400}}
@@ -295,7 +319,7 @@ def main():
         print("\n".join(errors))
         sys.exit(1)
     (ROOT / "data" / "scenario_1066.json").write_text(json.dumps(data, indent=1, ensure_ascii=False, sort_keys=True))
-    terrain(land)
+    terrain(land, elev)
     Image.fromarray(np.stack([ids % 256, ids // 256, np.zeros_like(ids)], -1).astype(np.uint8)) \
         .save(ROOT / "map" / "ids.png", optimize=True)
     living = sum(not p["death"] for p in people.values())

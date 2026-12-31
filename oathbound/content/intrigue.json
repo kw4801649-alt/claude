@@ -1,0 +1,16 @@
+{
+  "schemes": {
+    "sway": {"name": "Win favour", "skill": "diplomacy", "need": 100, "secret": false, "does": "They think better of you."},
+    "seduce": {"name": "Seduce", "skill": "intrigue", "need": 160, "secret": true, "does": "Begins an affair. It leaves a secret."},
+    "fabricate": {"name": "Forge a claim", "skill": "learning", "need": 240, "secret": false, "does": "Gives you a claim on a county.", "title": true},
+    "uncover": {"name": "Uncover secrets", "skill": "intrigue", "need": 140, "secret": true, "does": "Learn something they would rather hide."},
+    "steal": {"name": "Steal a treasure", "skill": "intrigue", "need": 220, "secret": true, "does": "Takes one of their artifacts."},
+    "murder": {"name": "Murder", "skill": "intrigue", "need": 300, "secret": true, "does": "Ends their life. It leaves a dark secret."}
+  },
+  "secrets": {
+    "murderer": {"name": "Murderer", "shame": 500, "opinion": -40},
+    "adulterer": {"name": "Adulterer", "shame": 150, "opinion": -15},
+    "heretic": {"name": "Secret doubter", "shame": 300, "opinion": -30},
+    "embezzler": {"name": "Embezzler", "shame": 100, "opinion": -20}
+  }
+}

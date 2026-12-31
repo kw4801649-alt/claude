@@ -16,6 +16,15 @@ var config: Dictionary = {}
 var names: Dictionary = {}
 var player: int = 0
 var game_over: bool = false
+var scenario_path: String = ""
+var provinces: Array = []  # static map facts, not saved
+var held: Dictionary = {}  # holder id -> title ids
+## Wars, armies, schemes and other plain records, all saved as they are.
+var store: Dictionary = {"wars": {}, "armies": {}, "truces": {}, "allies": {}, "modifiers": [], "council": {},
+	"factions": {}, "schemes": {}, "secrets": {}, "hooks": {}, "artifacts": {}, "occupied": {}, "building": [],
+	"cooldowns": {}, "pending": [], "ai_notes": {}, "houses": {}, "faiths": {}, "cultures": {}, "court": {},
+	"positions": {}, "obligations": {}, "hostages": {}, "county_faith": {}, "county_culture": {}, "arms": {}}
+var cache: Dictionary = {}  # derived from titles, not saved
 var entries: Array[String] = []
 
 func _init(seed: int = 0) -> void:
@@ -26,6 +35,10 @@ func load_content() -> void:
 	traits = Content.load_json("res://content/traits.json")
 	config = Content.load_json("res://content/life.json")
 	names = Content.load_json("res://content/names.json")
+	config.economy = Content.load_json("res://content/economy.json")
+	for part: String in ["court", "intrigue", "beliefs", "legacy"]:
+		config[part] = Content.load_json("res://content/%s.json" % part)
+	config.events = Content.load_json("res://content/events.json").events
 
 func _take_id() -> int:
 	next_id += 1
@@ -61,7 +74,15 @@ func add_dynasty(dynasty_name: String) -> int:
 	return id
 
 func set_holder(t: Title, holder: int) -> void:
+	if held.has(t.holder):
+		held[t.holder].erase(t.id)
+	if not held.has(holder):
+		held[holder] = []
+	if not held[holder].has(t.id):
+		held[holder].append(t.id)
+		held[holder].sort()
 	t.holder = holder
+	touch()
 	t.regent = 0
 	t.nomination = 0
 	t.history.append([today, holder])
@@ -69,11 +90,13 @@ func set_holder(t: Title, holder: int) -> void:
 	c.landed = true
 	c.claims.erase(t.id)
 
+func touch() -> void:
+	cache = {}
+
 func titles_of(holder: int) -> Array[Title]:
 	var out: Array[Title] = []
-	for t: Title in titles.values():
-		if t.holder == holder:
-			out.append(t)
+	for id: int in held.get(holder, []):
+		out.append(titles[id])
 	return out
 
 func age(c: Character) -> int:
@@ -107,7 +130,20 @@ func kill(id: int, cause: String) -> void:
 		c.former_spouses.append(c.spouse)
 		c.spouse = 0
 	note("%s dies of %s, aged %d." % [full_name(id), cause, age(c)])
+	var top := Realm.primary(self, id)
 	Succession.resolve(self, id)
+	var heir: int = top.holder if top != null else 0
+	if heir != 0:
+		for claim: int in c.claims:
+			if titles[claim].holder != heir and not characters[heir].claims.has(claim):
+				characters[heir].claims.append(claim)
+	War.inherit(self, id, heir)
+	Legacy.inherit(self, id, heir if heir != 0 else c.spouse)
+	store.schemes.erase(id)
+	store.pending = store.pending.filter(func(p: Dictionary) -> bool: return p.ruler != id)
+	for near: int in [c.father, c.mother] + c.children + c.former_spouses:
+		if near != 0 and characters[near].is_alive():
+			Legacy.add_stress(self, near, 40)
 	Succession.replace_regent(self, id)
 	if id == player:
 		_pass_play(c)
@@ -143,7 +179,45 @@ func to_dict() -> Dictionary:
 		lands.append(t.to_dict())
 	return {"today": today, "seed": rng.seed_value, "rng": rng.states,
 		"schedule": scheduler.heap, "sequence": scheduler.sequence, "next_id": next_id,
-		"characters": people, "titles": lands, "player": player, "game_over": game_over, "dynasties": dynasties}
+		"characters": people, "titles": lands, "player": player, "game_over": game_over, "store": store, "dynasties": dynasties}
 
 func state_hash() -> String:
 	return JSON.stringify(to_dict(), "", true).sha256_text()
+
+func new_id() -> int:
+	return _take_id()
+
+## Rebuilds a world from to_dict(). The scenario supplies the fixed map facts.
+static func from_dict(d: Dictionary, path: String) -> World:
+	var w := World.new(d.seed)
+	w.load_content()
+	w.scenario_path = path
+	if path != "":
+		var data := Content.load_json(path)
+		w.provinces = data.get("provinces", [])
+		w.config.merge(data.get("config", {}), true)
+	w.today = d.today
+	w.rng.states = d.rng.duplicate(true)
+	w.scheduler.heap = d.schedule.duplicate(true)
+	w.scheduler.sequence = d.sequence
+	w.next_id = d.next_id
+	w.player = d.player
+	w.game_over = d.game_over
+	w.dynasties = d.dynasties.duplicate(true)
+	w.store.merge(d.store.duplicate(true), true)
+	for entry: Dictionary in d.characters:
+		var c := Character.new()
+		for field: String in entry:
+			c.set(field, entry[field].duplicate(true) if entry[field] is Array or entry[field] is Dictionary else entry[field])
+		w.characters[c.id] = c
+		if c.is_alive():
+			w.living[c.id] = true
+	for entry: Dictionary in d.titles:
+		var t := Title.new()
+		for field: String in entry:
+			t.set(field, entry[field].duplicate(true) if entry[field] is Array else entry[field])
+		w.titles[t.id] = t
+		if not w.held.has(t.holder):
+			w.held[t.holder] = []
+		w.held[t.holder].append(t.id)
+	return w

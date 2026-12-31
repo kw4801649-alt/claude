@@ -1,0 +1,11 @@
+{
+  "seats": {"envoy": "diplomacy", "marshal": "war", "treasurer": "stewardship", "spymaster": "intrigue", "chaplain": "learning"},
+  "seat_names": {"envoy": "Envoy", "marshal": "War leader", "treasurer": "Treasurer", "spymaster": "Spymaster", "chaplain": "Religious counsellor"},
+  "positions": {
+    "physician": {"name": "Physician", "skill": "learning", "cost": 3, "does": "Cures sickness at court more often."},
+    "tutor": {"name": "Tutor", "skill": "learning", "cost": 2, "does": "Your children learn more."},
+    "champion": {"name": "Champion", "skill": "war", "cost": 4, "does": "Fights at the head of your army."}
+  },
+  "courtiers_wanted": 3,
+  "knights": 4
+}

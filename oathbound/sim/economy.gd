@@ -1,0 +1,113 @@
+class_name Economy
+extends RefCounted
+## Monthly money, levies, prestige and piety. Gold is stored in tenths.
+
+static func county_tax(w: World, t: Title) -> int:
+	var cfg: Dictionary = w.config.economy
+	var tax: int = t.development * cfg.tax_per_development
+	for b: String in t.buildings:
+		tax += cfg.buildings[b].get("tax", 0)
+	if not w.provinces.is_empty():
+		tax += tax * Beliefs.bonus(w, Beliefs.county_culture(w, t.province), "tax_percent") / 100
+	return tax
+
+static func report(w: World, id: int) -> Dictionary:
+	var cfg: Dictionary = w.config.economy
+	var c: Character = w.characters[id]
+	var lands := Realm.domain(w, id)
+	var limit := Realm.domain_limit(w, id)
+	var base := 0
+	for t in lands:
+		base += county_tax(w, t)
+	var income: Array = [["Your counties", base]]
+	var bonus: int = base * cfg.stewardship_percent * c.skills.stewardship / 100
+	income.append(["Stewardship %d" % c.skills.stewardship, bonus])
+	var seat := Court.seat(w, id, "treasurer")
+	if seat != 0:
+		income.append(["Treasurer", base * w.characters[seat].skills.stewardship / 100])
+	if c.perks.has("stewardship_1"):
+		income.append(["Careful accounts", base / 10])
+	if Legacy.has(w, c.dynasty, "coffers"):
+		income.append(["Old money", base / 10])
+	if lands.size() > limit:
+		var subtotal := 0
+		for line: Array in income:
+			subtotal += line[1]
+		income.append(["Over land limit (%d of %d)" % [lands.size(), limit], -(subtotal - subtotal * limit / lands.size())])
+	var tribute := 0
+	for v in Realm.vassals(w, id):
+		var theirs := 0
+		for t in Realm.domain(w, v):
+			theirs += county_tax(w, t)
+		var rate: int = {"light": 5, "heavy": 25}.get(w.store.obligations.get(v, "normal"), cfg.vassal_tax_percent)
+		tribute += theirs * rate * Opinion.cooperation(w, v, id) / 10000
+	if tribute != 0:
+		income.append(["Vassal taxes", tribute])
+	var expense: Array = []
+	var arms: Dictionary = w.store.arms.get(id, {})
+	for kind: String in arms:
+		expense.append([cfg.units[kind].name, -cfg.units[kind].upkeep * arms[kind]])
+	for post: String in w.store.positions.get(id, {}):
+		if Court.position(w, id, post) != 0:
+			expense.append([w.config.court.positions[post].name, -w.config.court.positions[post].cost])
+	for army: Dictionary in w.store.armies.values():
+		if army.owner == id:
+			expense.append(["Army in the field", -army.men / 100])
+	if c.gold < 0:
+		expense.append(["Interest on debt", c.gold / 100])
+	var net := 0
+	for line: Array in income + expense:
+		net += line[1]
+	return {"income": income, "expense": expense, "net": net, "held": lands.size(), "limit": limit}
+
+static func levies(w: World, id: int) -> Dictionary:
+	var cfg: Dictionary = w.config.economy
+	var c: Character = w.characters[id]
+	var lands := Realm.domain(w, id)
+	var limit := Realm.domain_limit(w, id)
+	var own := 0
+	for t in lands:
+		own += t.development * cfg.levies_per_development
+		for b: String in t.buildings:
+			own += cfg.buildings[b].get("levies", 0)
+	if lands.size() > limit:
+		own = own * limit / lands.size()
+	own += own * Beliefs.bonus(w, c.culture, "levy_percent") / 100
+	var lines: Array = [["Your counties", own]]
+	var from_vassals := 0
+	for v in Realm.vassals(w, id):
+		var theirs := 0
+		for t in Realm.counties(w, v):
+			theirs += t.development * cfg.levies_per_development
+		from_vassals += theirs * cfg.vassal_levy_percent * Opinion.cooperation(w, v, id) / 10000
+	if from_vassals != 0:
+		lines.append(["Vassals", from_vassals])
+	var seat := Court.seat(w, id, "marshal")
+	if seat != 0:
+		lines.append(["War leader", (own + from_vassals) * w.characters[seat].skills.war / 100])
+	if c.gold < 0:
+		lines.append(["Debt", -(own + from_vassals) / 4])
+	var total := 0
+	for line: Array in lines:
+		total += line[1]
+	return {"lines": lines, "total": total}
+
+static func monthly(w: World) -> void:
+	for id in Realm.rulers(w):
+		var c: Character = w.characters[id]
+		c.gold += report(w, id).net
+		c.prestige += 2 * Realm.primary(w, id).tier
+		var piety: int = 1 + c.skills.learning / 5
+		for t in Realm.domain(w, id):
+			for b: String in t.buildings:
+				piety += w.config.economy.buildings[b].get("piety", 0)
+		var seat := Court.seat(w, id, "chaplain")
+		if seat != 0:
+			piety += w.characters[seat].skills.learning / 4
+		c.piety += piety
+
+static func finish_buildings(w: World) -> void:
+	for job: Dictionary in w.store.building.duplicate():
+		if job.done <= w.today:
+			w.titles[job.title].buildings.append(job.what)
+			w.store.building.erase(job)

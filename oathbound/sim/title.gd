@@ -8,7 +8,7 @@ const KINGDOM := 3
 const EMPIRE := 4
 
 const FIELDS: Array[String] = ["id", "name", "tier", "holder", "dejure_parent", "liege", "law",
-	"history", "regent", "nomination", "province", "colour", "playable"]
+	"history", "regent", "nomination", "province", "colour", "playable", "development", "buildings"]
 
 var id: int = 0
 var name: String = ""
@@ -23,6 +23,8 @@ var nomination: int = 0
 var province: int = 0
 var colour: String = ""
 var playable: bool = false
+var development: int = 0
+var buildings: Array = []
 
 func to_dict() -> Dictionary:
 	var out: Dictionary = {}

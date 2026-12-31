@@ -5,6 +5,7 @@ extends RefCounted
 static func new_game(seed: int, path: String = "res://content/scenarios/test_realm.json") -> World:
 	var data := Content.load_json(path)
 	var world := World.new(seed)
+	world.scenario_path = path
 	world.load_content()
 	world.today = Calendar.day(data.start[0], data.start[1], data.start[2])
 	world.config.merge(data.get("config", {}), true)
@@ -75,6 +76,13 @@ static func _historical(world: World, data: Dictionary) -> void:
 		t.colour = entry.get("colour", "")
 		t.playable = entry.get("playable", false)
 		made[entry.key] = world.add_title(t).id
+	for p: Dictionary in data.people:
+		for key: String in p.get("claims", []):
+			world.characters[ids[p.key]].claims.append(made[key])
+	world.provinces = data.provinces
+	for t: Title in world.titles.values():
+		if t.province != 0:
+			t.development = data.provinces[t.province - 1].development
 	for t: Title in world.titles.values():
 		if world.age(world.characters[t.holder]) < world.config.adult_age:
 			Succession.appoint_regent(world, t)

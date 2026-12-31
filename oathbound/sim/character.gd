@@ -5,7 +5,7 @@ const SKILLS: Array[String] = ["diplomacy", "war", "stewardship", "intrigue", "l
 const FIELDS: Array[String] = ["id", "name", "epithet", "sex", "birth", "death", "father",
 	"mother", "spouse", "former_spouses", "children", "dynasty", "house", "culture", "faith",
 	"traits", "skills", "health", "fertility", "stress", "gold", "prestige", "piety", "claims",
-	"provenance", "friend", "ill", "adult", "landed", "pregnant"]
+	"provenance", "friend", "ill", "adult", "landed", "pregnant", "focus", "xp", "perks", "court", "renown"]
 
 var id: int = 0
 var name: String = ""
@@ -37,6 +37,11 @@ var ill: bool = false
 var adult: bool = false
 var landed: bool = false
 var pregnant: bool = false
+var focus: String = ""
+var xp: int = 0
+var perks: Array = []
+var court: int = 0
+var renown: int = 0
 
 func is_alive() -> bool:
 	return death == 0

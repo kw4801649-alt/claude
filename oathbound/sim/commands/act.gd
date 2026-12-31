@@ -1,0 +1,131 @@
+class_name Act
+extends RefCounted
+## Commands for money and war.
+
+class Build extends Command:
+	var actor: int
+	var title: int
+	var what: String
+	func _init(by: int, county: int, building: String) -> void:
+		actor = by
+		title = county
+		what = building
+	func validate(w: World) -> String:
+		if not w.titles.has(title) or w.titles[title].holder != actor or w.titles[title].province == 0:
+			return "you can only build in your own county"
+		if not w.config.economy.buildings.has(what):
+			return "no such building"
+		if w.titles[title].buildings.has(what) or w.store.building.any(
+				func(j: Dictionary) -> bool: return j.title == title and j.what == what):
+			return "already built or being built"
+		if w.characters[actor].gold < _cost(w):
+			return "not enough gold"
+		return ""
+	func execute(w: World) -> void:
+		var spec: Dictionary = w.config.economy.buildings[what]
+		w.characters[actor].gold -= _cost(w)
+		w.store.building.append({"title": title, "what": what, "done": w.today + spec.days})
+	func _cost(w: World) -> int:
+		var cost: int = w.config.economy.buildings[what].cost
+		return cost * 3 / 4 if w.characters[actor].perks.has("stewardship_2") else cost
+
+class Hire extends Command:
+	var actor: int
+	var kind: String
+	func _init(by: int, unit: String) -> void:
+		actor = by
+		kind = unit
+	func validate(w: World) -> String:
+		if Realm.primary(w, actor) == null or not w.config.economy.units.has(kind):
+			return "no such troops to hire"
+		var unit: Dictionary = w.config.economy.units[kind]
+		if unit.has("needs") and not w.characters[actor].perks.has(unit.needs):
+			return "needs a war lifestyle perk"
+		if w.characters[actor].gold < unit.cost:
+			return "not enough gold"
+		return ""
+	func execute(w: World) -> void:
+		w.characters[actor].gold -= w.config.economy.units[kind].cost
+		if not w.store.arms.has(actor):
+			w.store.arms[actor] = {}
+		w.store.arms[actor][kind] = w.store.arms[actor].get(kind, 0) + 1
+
+class DeclareWar extends Command:
+	var actor: int
+	var title: int
+	var cb: String
+	func _init(by: int, target: int, justification: String) -> void:
+		actor = by
+		title = target
+		cb = justification
+	func validate(w: World) -> String:
+		if not w.titles.has(title) or not w.characters[actor].is_alive():
+			return "no such target"
+		return War.objection(w, actor, w.titles[title], cb)
+	func execute(w: World) -> void:
+		War.declare(w, actor, w.titles[title], cb)
+
+class RaiseArmy extends Command:
+	var actor: int
+	func _init(by: int) -> void:
+		actor = by
+	func validate(w: World) -> String:
+		if War.of(w, actor).is_empty():
+			return "armies are only raised in war"
+		if not War.army_of(w, actor).is_empty():
+			return "your army is already in the field"
+		if Realm.capital(w, actor) == null:
+			return "you hold no land"
+		return ""
+	func execute(w: World) -> void:
+		War.raise(w, actor)
+
+class Disband extends Command:
+	var actor: int
+	func _init(by: int) -> void:
+		actor = by
+	func validate(w: World) -> String:
+		return "" if not War.army_of(w, actor).is_empty() else "you have no army"
+	func execute(w: World) -> void:
+		w.store.armies.erase(War.army_of(w, actor).id)
+
+class MoveArmy extends Command:
+	var actor: int
+	var army: int
+	var to: int
+	func _init(by: int, army_id: int, province: int) -> void:
+		actor = by
+		army = army_id
+		to = province
+	func validate(w: World) -> String:
+		if not w.store.armies.has(army) or w.store.armies[army].owner != actor:
+			return "that is not your army"
+		if to < 1 or to > w.provinces.size():
+			return "no such place"
+		if to != w.store.armies[army].at and War.path(w, w.store.armies[army].at, to).is_empty():
+			return "there is no way there"
+		return ""
+	func execute(w: World) -> void:
+		var a: Dictionary = w.store.armies[army]
+		a.path = War.path(w, a.at, to)
+		a.left = War.days_to(w, a.at, a.path[0]) if not a.path.is_empty() else 0
+		a.siege = 0
+
+class OfferPeace extends Command:
+	var actor: int
+	var war: int
+	func _init(by: int, war_id: int) -> void:
+		actor = by
+		war = war_id
+	func validate(w: World) -> String:
+		if not w.store.wars.has(war):
+			return "that war is over"
+		var x: Dictionary = w.store.wars[war]
+		if actor != x.attacker and actor != x.defender:
+			return "only the war leaders can make peace"
+		var their_score: int = -x.score if actor == x.attacker else x.score
+		if their_score > 15 and w.today - x.started < 720:
+			return "they are winning and will not stop"
+		return ""
+	func execute(w: World) -> void:
+		War.finish(w, w.store.wars[war], "")

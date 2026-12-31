@@ -1,0 +1,39 @@
+{
+  "perks": {
+    "diplomacy_1": ["Gracious", "Everyone thinks a little better of you."],
+    "diplomacy_2": ["Open hand", "Gifts please much more."],
+    "diplomacy_3": ["Peacemaker", "Peace can be offered even while losing badly."],
+    "war_1": ["Drillmaster", "Your armies fight a tenth harder."],
+    "war_2": ["Shield wall", "You may hire spearmen."],
+    "war_3": ["Siegecraft", "You may hire engineers."],
+    "stewardship_1": ["Careful accounts", "A tenth more from your counties."],
+    "stewardship_2": ["Master builder", "Buildings cost a quarter less."],
+    "stewardship_3": ["Great estate", "Hold two more counties."],
+    "intrigue_1": ["Web of friends", "Your schemes move faster."],
+    "intrigue_2": ["Soft steps", "Your schemes are found out half as often."],
+    "intrigue_3": ["Silver tongue", "Blackmail gives a hook that lasts twice as long."],
+    "learning_1": ["Herb lore", "Sturdier health."],
+    "learning_2": ["Devout study", "More piety each month."],
+    "learning_3": ["Sage", "Stress fades twice as fast."]
+  },
+  "perk_cost": [40, 100, 200],
+  "coping": {
+    "drinker": "Finds calm in the cup, at the cost of health.",
+    "recluse": "Withdraws from company.",
+    "devout": "Turns to prayer.",
+    "irritable": "Snaps at those nearby."
+  },
+  "activities": {
+    "feast": {"name": "Hold a feast", "cost": 600, "cooldown": 360, "stress": -60},
+    "hunt": {"name": "Go hunting", "cost": 200, "cooldown": 240, "stress": -45},
+    "pilgrimage": {"name": "Make a pilgrimage", "cost": 900, "cooldown": 1800, "stress": -100}
+  },
+  "legacies": {
+    "blood": {"name": "Strong blood", "cost": 300, "does": "Children of your dynasty are born healthier."},
+    "arms": {"name": "A line of captains", "cost": 300, "does": "Your dynasty's armies fight a tenth harder."},
+    "coffers": {"name": "Old money", "cost": 300, "does": "Your dynasty's rulers earn a tenth more."},
+    "name": {"name": "A name to conjure with", "cost": 500, "does": "Your dynasty's rulers are thought better of."}
+  },
+  "artifacts": ["Silver drinking horn", "Gospel book", "Pattern-welded sword", "Gilt reliquary", "Ivory chess set",
+    "Embroidered banner", "Gold arm ring", "Carved throne", "Astronomer's sphere", "Jewelled cup"]
+}
