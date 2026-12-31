@@ -4,6 +4,16 @@ Status: **draft, awaiting approval**. One milestone at a time. Each ends with: t
 commit, push, "how to try it", stop. A milestone is done only when every box is true and
 I have shown the output. Boxes marked (tablet) need your report.
 
+| Phase | Milestones | What you have at the end |
+|---|---|---|
+| **1. The game** | M1 to M7 | A complete, saveable game, playable in the British Isles and France |
+| **2. Depth and the world** | M8 to M13 | Richer characters, court, faith and dynasty play, then the rest of the world |
+
+Phase 2 starts only after you have played Phase 1 and said go. Its criteria are outlines
+and will be sharpened, and approved by you, before each milestone starts.
+
+# Phase 1: the game
+
 ## M1. Headless characters, births, deaths, succession
 Builds: toolchain, GUT, World/RNG/scheduler/Command core, characters, dynasties, titles,
 mortality, pregnancy, inheritance of traits, succession, text log, small test APK.
@@ -46,12 +56,17 @@ try M1, and it finds signing and install problems early.
 - [ ] War needs a justification; levies and men-at-arms; pathfinding with supply and
       attrition; battles (numbers, quality, commander, terrain, seeded variance); sieges;
       war score; peace terms. Each has tests.
+- [ ] A limit on land held directly, set by stewardship, title rank and laws; going over it
+      costs income and levies, and the screen shows why. AI and player obey the same rule.
 - [ ] Army and war screens; save format v1 with a round-trip test.
 - [ ] (tablet) You can declare, fight and end a war.
 
 ## M5. Opinion, vassals, factions, AI
 - [ ] Opinion is a sum of named modifiers, clamped to -100..100, inspectable in the UI.
 - [ ] Obligations, factions, ultimatums, revolts; risk follows opinion and strength.
+- [ ] A council of five seats (envoy, war leader, treasurer, spymaster, religious
+      counsellor): skill sets each effect, powerful vassals expect a seat and resent being
+      left out; exceeding the land limit also costs vassal opinion.
 - [ ] AI uses only Commands, is spread over days within a frame budget, and has a debug
       view showing each score's parts.
 - [ ] 200-year AI-only run: no crash, orphan title or runaway population.
@@ -60,17 +75,46 @@ try M1, and it finds signing and install problems early.
 ## M6. Marriage, schemes, events, faith
 - [ ] Marriage, alliances, truces, gifts, hostages; schemes with agents, secrecy,
       discovery and consequences; piety, religious heads, holy war, conversion.
-- [ ] Safe event interpreter; bad content fails validation; at least 40 original events
-      here and 80 by release.
+- [ ] Safe event interpreter; bad content fails validation; at least 40 original events.
 - [ ] Game over when the dynasty has no playable heir.
 
 ## M7. UI polish, saves, tutorial, performance
 - [ ] Character screen with family tree; title, realm, war and diplomacy screens; event
       popups, alerts, search, long-press explanations, tutorial, text size.
+- [ ] At least 80 original events in total.
 - [ ] Autosave, atomic writes, migrations tested from every earlier format.
 - [ ] (tablet) One game year under 30 s at top speed; APK plus data under 500 MB;
       all other budgets met.
 
-## M8. Expand region by region
-Each region is its own mini-milestone: curated data, validator clean, AI-only run clean,
-credits updated, tablet budgets still met. Order to be chosen when we get there.
+# Phase 2: depth and the world
+
+Every milestone here also keeps the earlier tests green, loads Phase 1 saves through a
+migration, keeps the AI using the new features, and stays within the tablet budgets.
+
+## M8. Character depth
+- [ ] Lifestyle paths with unlockable perks, one path family per skill.
+- [ ] Stress thresholds that trigger breakdowns and lasting coping habits.
+- [ ] Original layered 2D portraits that show age, family likeness and rank.
+
+## M9. Secrets and hooks
+- [ ] Secrets arise from play, can be discovered, exposed or kept.
+- [ ] Hooks bind a character to a favour, with expiry and limits; schemes use them.
+
+## M10. Court and war
+- [ ] Courtiers who arrive, serve, plot and leave; court positions.
+- [ ] Knights who fight, win renown and die.
+- [ ] More troop types with counters, and more justifications and war goals.
+
+## M11. Faith and culture
+- [ ] Reforming or founding a faith, built from neutral, inspectable tenets.
+- [ ] Cultural innovations, and cultures that split or merge.
+
+## M12. Life and legacy
+- [ ] Feasts, hunts and pilgrimages with their own events, costs and risks.
+- [ ] Artifacts that are made, inherited, stolen and lost.
+- [ ] Dynasty renown and permanent legacies.
+- [ ] At least 200 original events in total.
+
+## M13. The world, region by region
+Each region is its own step: curated data, a finer province pass, validator clean, AI-only
+run clean, credits updated, tablet budgets met. Order chosen when we get there.

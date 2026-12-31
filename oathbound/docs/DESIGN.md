@@ -11,6 +11,16 @@ Non-goals: multiplayer, online services, ads, analytics, store release (not rule
 Anti-goals: copying any existing game; presenting guessed history as fact; numbers the
 player cannot inspect.
 
+Scope comes in two phases (see `PLAN.md`). Phase 1 is the brief plus a limit on land held
+directly (without it there is little reason to have vassals) and a small council. Phase 2
+adds lifestyles and coping, portraits, secrets and hooks, courtiers and knights, more troops
+and war goals, faith and culture change, activities, artifacts, dynasty legacies, and the
+rest of the world. All are our own designs, names and text.
+
+Portraits are layered 2D art of our own, not 3D: 3D faces would cost far more work and
+strain the 500 MB budget. Characters, saves and content files are built from Phase 1 so
+that Phase 2 systems can be added by migration rather than rewrite.
+
 ## 2. Target device and workflow
 | | |
 |---|---|
