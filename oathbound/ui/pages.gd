@@ -8,11 +8,11 @@ const TITLES := {"Realm": "Your realm", "War": "War", "Court": "Your court", "Ot
 	"Life": "Life and dynasty", "Faith": "Faith and culture", "Ledger": "Great realms", "Decide": "Ambitions", "Find": "Find"}
 
 const LESSONS: Array = [
-	["Welcome to Oathbound 1066", "You lead a family, not a country. Drag to move the map, pinch to zoom, and tap a county to meet whoever holds it."],
+	["Welcome to Oathbound 1066", "You lead a family, not a country. Drag or flick to move the map, pinch or double-tap to zoom."],
 	["Choosing a ruler", "Open a ruler and press Play as. William of Normandy is a good first choice: he has a claim on England."],
-	["Time", "Nothing happens while paused. Press I to V at the top right to let days pass; V is fastest."],
-	["The map", "Hold a finger on a county to sum it up. The buttons at the bottom right change what the colours mean."],
-	["Money and war", "The Realm page shows your income and buildings. The War page declares war, raises your army and moves it: press Move army, then tap a county."],
+	["Time", "Nothing happens while paused. At the bottom right, Next month steps forward and the arrow lets time run. I to V at the top set the speed."],
+	["The map", "Tap a county and what you can do there appears below it. Map colours, at the bottom left, changes what the colours mean."],
+	["Money and war", "To march, raise your army, then tap a county and choose March here. The route and the days show on the map."],
 	["People", "Marry well, fill your council on the Court page, and watch your vassals on the Others page. Unhappy vassals band together."],
 	["The end", "When you die you carry on as your heir. If your family holds nothing, the game is over. Hold a finger on a number to see where it comes from."],
 ]
@@ -61,6 +61,8 @@ static func menu(game: Control) -> void:
 	game._button(box, "Smaller text", func() -> void:
 		game.set_text_scale(game.text_scale - 0.1)
 		menu(game))
+	game._label(box, "%d fps · %d MB · loaded in %.1f s" % [Engine.get_frames_per_second(),
+		OS.get_static_memory_usage() / 1048576, game._load_ms / 1000.0], 12, "#8d8062")
 	game._button(box, "Credits", func() -> void: game.message("Credits", """People and family links: Wikidata (CC0).
 Coasts, rivers, lakes and places: Natural Earth (public domain).
 Land colour: Natural Earth II (public domain).
@@ -202,9 +204,9 @@ static func _war(game: Control) -> void:
 		else:
 			_text(game, "Your army: %d men at %s%s" % [army.men, w.provinces[army.at - 1].name,
 				", marching to %s" % w.provinces[army.path.back() - 1].name if not army.path.is_empty() else ""])
-			var b: Button = game._button(game.panel_box, "Move army (then tap a county)", func() -> void:
-				game.moving_army = true
-				game.message("Move army", "Tap the county your army should march to."))
+			var b: Button = game._button(game.panel_box, "Move army on the map", func() -> void:
+				game.toggle_panel()
+				game.begin_march())
 			b.mouse_filter = Control.MOUSE_FILTER_PASS
 			_act(game, "Send the army home", Act.Disband.new(me))
 	var who := _subject(game)

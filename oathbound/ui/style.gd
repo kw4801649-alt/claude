@@ -29,6 +29,7 @@ const ICONS := {
 	"gold": "<ellipse cx='16' cy='9' rx='10' ry='4'/><path d='M6 9v7c0 5 20 5 20 0V9 M6 16v7c0 5 20 5 20 0v-7'/>",
 	"prestige": "<path d='M16 29C6 26 3 16 6 5 M16 29c10-3 13-13 10-24 M7 11l5 3 M7 18l6 2 M25 11l-5 3 M25 18l-6 2'/>",
 	"piety": "<path d='M16 3v26 M8 11h16 M10 29h12'/><circle cx='16' cy='11' r='6'/>",
+	"play": "<path d='M9 5l18 11-18 11z'/>",
 	"levies": "<path d='M16 2l5 8-5 5-5-5z M16 15v15 M8 30h16'/>",
 	"land": "<path d='M5 29V4 M5 5h21l-5 6 5 6H5'/>",
 	"Duchy": "<path d='M8 3h16v18l-8 8-8-8z M8 11h16'/>",

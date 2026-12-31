@@ -22,7 +22,6 @@ var panel: PanelContainer
 var panel_box: VBoxContainer
 var date_label: Label
 var player_label: Label
-var stats_label: Label
 var medallion: Button
 var hud_arms: TextureRect
 var resources: Dictionary = {}
@@ -40,6 +39,12 @@ var tabs: Dictionary = {}
 var alert_box: VBoxContainer
 var card: PanelContainer
 var moving_army: bool = false
+var bar: CountyBar
+var mode_plaque: Control
+var play_button: Button
+var month_button: Button
+var _last_speed: int = 2
+var _one_month: bool = false
 var text_scale: float = 1.0
 var autosave_path: String = "user://autosave.oath"
 var _year: int = 0
@@ -151,20 +156,36 @@ func _build(map_info: Dictionary) -> void:
 	map.set_anchors_preset(Control.PRESET_FULL_RECT)
 	map.offset_left = PANEL_WIDTH
 	map.province_tapped.connect(_on_province)
-	map.province_held.connect(_on_province_held)
 	add_child(map)
 	_build_panel()
 	_build_hud()
 	_build_rail()
 
-	var bottom := _plaque(Vector2(-8, -8), true, true)
-	for m in MODES:
-		mode_buttons.append(_icon_button(bottom, m, set_mode.bind(m), "Tab", 62, m))
+	bar = CountyBar.new(self)
+	add_child(bar)
+	bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bar.offset_bottom = -92
+	bar.offset_top = -92
+	bar.offset_right = -96
 
+	var modes := _plaque(Vector2(PANEL_WIDTH + 8, -92), false, true)
+	mode_plaque = modes.get_parent()
+	mode_plaque.visible = false
+	for m in MODES:
+		mode_buttons.append(_icon_button(modes, m, _pick_mode.bind(m), "Tab", 68, m))
+
+	# Time under the right thumb, the map's own tools under the left.
 	var tools := _plaque(Vector2(PANEL_WIDTH + 8, -8), false, true)
-	_button(tools, "My ruler", _show_player, 100)
-	_button(tools, "Panel", toggle_panel, 70)
-	stats_label = _label(tools, "", 11, "#8f8771")
+	tools.get_parent().name = "Tools"
+	_button(tools, "Map colours", _toggle_modes, 130).custom_minimum_size.y = 66
+	_button(tools, "My realm", _show_player, 120).custom_minimum_size.y = 66
+
+	var time := _plaque(Vector2(-96, -8), true, true)
+	month_button = _button(time, "Next month", next_month, 130)
+	month_button.custom_minimum_size.y = 66
+	play_button = _icon_button(time, "play", toggle_play, "Tab", 90)
+	play_button.custom_minimum_size.y = 66
 
 	alert_box = VBoxContainer.new()
 	alert_box.position = Vector2(PANEL_WIDTH + 8, HUD_HEIGHT + 4)
@@ -267,13 +288,30 @@ func _build_rail() -> void:
 	rail.add_theme_constant_override("separation", 3)
 	holder.add_child(rail)
 	for name: String in Pages.NAMES:
-		tabs[name] = _icon_button(rail, name, open_page.bind(name), "Rail", 66, Pages.CAPTIONS.get(name, name))
+		tabs[name] = _icon_button(rail, name, _tap_tab.bind(name), "Rail", 66, Pages.CAPTIONS.get(name, name))
+		tabs[name].toggle_mode = true
 	_icon_button(rail, "Menu", func() -> void: Pages.menu(self), "Rail", 66, "Menu")
 
 func toggle_panel() -> void:
 	panel.visible = not panel.visible
-	map.offset_left = PANEL_WIDTH if panel.visible else 0
+	var left := PANEL_WIDTH if panel.visible else 0
+	map.offset_left = left
+	bar.offset_left = left + 8
+	mode_plaque.offset_left = left + 8
+	mode_plaque.offset_right = left + 8
+	var tools: Control = get_node_or_null("Tools")
+	if tools != null:
+		tools.offset_left = left + 8
+		tools.offset_right = left + 8
+	_mark_tab()
 	_update_alerts()
+
+## A rail button opens its page, and closes the panel if that page is already showing.
+func _tap_tab(name: String) -> void:
+	if panel.visible and page == name:
+		toggle_panel()
+	else:
+		open_page(name)
 
 func open_page(name: String) -> void:
 	page = name
@@ -292,7 +330,7 @@ func refresh_page() -> void:
 
 func _mark_tab() -> void:
 	for name: String in tabs:
-		tabs[name].disabled = name == page
+		tabs[name].set_pressed_no_signal(panel.visible and name == page)
 
 ## The panel's heading, with the arms of whoever it concerns.
 func _head(text: String, who: int) -> void:
@@ -360,8 +398,7 @@ func _adopt(other: World) -> void:
 	_year = Calendar.ymd(world.today)[0]
 	Portrait.cache.clear()
 	_news_seen = world.store.get("news", []).size()
-	tapped_province = 0
-	moving_army = false
+	deselect()
 	if world.player != 0:
 		selected = world.player
 	elif not world.characters.has(selected):
@@ -392,6 +429,8 @@ func _notification(what: int) -> void:
 	if world != null and world.player != 0 and what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST,
 			NOTIFICATION_WM_GO_BACK_REQUEST]:
 		save_game()
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and world != null:
+		back()
 
 # --- alerts and questions ---------------------------------------------------
 
@@ -462,6 +501,11 @@ func answer(question: int, choice: int) -> void:
 
 func set_speed(value: int) -> void:
 	speed = 0 if world.game_over else value
+	_one_month = false
+	if speed > 0:
+		_last_speed = mini(speed, 4)
+	if play_button != null:
+		(play_button.get_child(0).get_child(0) as TextureRect).texture = Style.icon("pause" if speed > 0 else "play", 30)
 	for i in speed_buttons.size():
 		speed_buttons[i].disabled = i == speed
 	_update_top()
@@ -473,8 +517,6 @@ func set_mode(value: String) -> void:
 	_refresh_map()
 
 func _process(delta: float) -> void:
-	stats_label.text = "%d fps\n%d MB\nload %.1f s" % [Engine.get_frames_per_second(),
-		OS.get_static_memory_usage() / 1048576, _load_ms / 1000.0]
 	if speed == 0:
 		return
 	_days_owed = minf(_days_owed + delta * SPEEDS[speed], 60.0)
@@ -485,6 +527,8 @@ func _process(delta: float) -> void:
 		Simulation.advance(world, 1, agents)
 		if Calendar.ymd(world.today)[2] == 1:
 			new_month = true
+			if _one_month:
+				set_speed(0)
 		if world.player != _last_player:
 			_on_succession()
 		if not world.store.pending.is_empty() and card == null:
@@ -496,12 +540,96 @@ func _process(delta: float) -> void:
 		_update_hud()
 		_refresh_map()
 		_update_alerts()
+		_update_armies()
+		_refresh_bar()
 		if speed <= 2:
 			refresh_page()
 		var year: int = Calendar.ymd(world.today)[0]
 		if year != _year and world.player != 0:
 			_year = year
 			save_game()
+
+# --- the map's bar, marching and time ---------------------------------------
+
+func open_ruler(id: int) -> void:
+	if not panel.visible:
+		toggle_panel()
+	show_character(id)
+
+## Opens a page about a particular person.
+func open_about(name: String, who: int) -> void:
+	selected = who
+	open_page(name)
+
+func deselect() -> void:
+	moving_army = false
+	tapped_province = 0
+	map.set_selected(0)
+	bar.visible = false
+
+func begin_march() -> void:
+	moving_army = true
+	mode_plaque.visible = false
+	bar.show_march()
+
+func cancel_march() -> void:
+	moving_army = false
+	_refresh_bar()
+
+func march_to(id: int) -> void:
+	moving_army = false
+	var army := War.army_of(world, world.player)
+	if not army.is_empty():
+		order(Act.MoveArmy.new(world.player, army.id, id))
+	_refresh_bar()
+
+## A command given from the map.
+func order(command: Command) -> void:
+	do(command)
+	_update_armies()
+	_refresh_bar()
+
+func _refresh_bar() -> void:
+	if moving_army:
+		bar.show_march()
+	elif tapped_province > 0 and not mode_plaque.visible:
+		bar.show_county(tapped_province)
+	else:
+		bar.visible = false
+
+func _toggle_modes() -> void:
+	mode_plaque.visible = not mode_plaque.visible
+	moving_army = false
+	_refresh_bar()
+
+func _pick_mode(m: String) -> void:
+	set_mode(m)
+	_toggle_modes()
+
+func toggle_play() -> void:
+	set_speed(0 if speed > 0 else _last_speed)
+
+## Runs to the first of next month and stops.
+func next_month() -> void:
+	set_speed(4)
+	_one_month = speed > 0
+
+## The back button closes one thing at a time.
+func back() -> void:
+	if popup.visible:
+		popup.hide()
+	elif moving_army:
+		cancel_march()
+	elif mode_plaque.visible:
+		_toggle_modes()
+	elif bar.visible:
+		deselect()
+	elif panel.visible and page != "Menu":
+		toggle_panel()
+	elif page != "Menu" or not panel.visible:
+		Pages.menu(self)
+	else:
+		get_tree().quit()
 
 func _on_succession() -> void:
 	_last_player = world.player
@@ -597,6 +725,16 @@ func _update_armies() -> void:
 			colour = Color(title.colour)
 		out.append([army.at, "%d" % army.men, colour, army.owner == world.player])
 	map.armies = out
+	var routes: Array = []
+	for army: Dictionary in world.store.armies.values():
+		var mine: bool = army.owner == world.player
+		if army.path.is_empty() or not (mine or not War.between(world, world.player, army.owner).is_empty()):
+			continue
+		var days: int = army.left
+		for i in range(1, army.path.size()):
+			days += War.days_to(world, army.path[i - 1], army.path[i])
+		routes.append([[army.at] + army.path, days, mine])
+	map.routes = routes
 	map.queue_overlay()
 
 func _rank_of(id: int) -> int:
@@ -605,37 +743,24 @@ func _rank_of(id: int) -> int:
 		best = maxi(best, t.tier)
 	return best
 
-## Holding a finger on a county sums it up.
-func _on_province_held(id: int) -> void:
-	var t := Realm.county(world, id)
-	if t == null:
-		return
-	var p: Dictionary = world.provinces[id - 1]
-	var lines: Array[String] = ["Held by %s" % world.full_name(t.holder)]
-	var top: Title = _chain(t).back()
-	if top != t:
-		lines.append("Part of %s" % top.name)
-	lines.append("%s · %s" % [Beliefs.county_culture(world, id), Beliefs.county_faith(world, id)])
-	lines.append("%s · wealth %d%s" % [p.terrain.capitalize(), t.development, " · on the coast" if p.coastal else ""])
-	if not t.buildings.is_empty():
-		lines.append("Built: " + ", ".join(t.buildings.map(func(b: String) -> String: return world.config.economy.buildings[b].name)))
-	message(t.name, "\n".join(lines))
-
 func _on_province(id: int) -> void:
 	if moving_army:
-		moving_army = false
-		var army := War.army_of(world, world.player)
-		if not army.is_empty():
-			do(Act.MoveArmy.new(world.player, army.id, id))
+		march_to(id)
+		return
+	var t := Realm.county(world, id)
+	if t == null:
+		deselect()
 		return
 	tapped_province = id
 	map.set_selected(id)
-	for t: Title in world.titles.values():
-		if t.province == id:
-			selected = t.holder
-			page = "Person" if page != "Realm" else "Realm"
-			open_page(page)
-			return
+	selected = t.holder
+	mode_plaque.visible = false
+	bar.show_county(id)
+	# An open panel follows the map.
+	if panel.visible:
+		if page == "Menu":
+			page = "Person"
+		refresh_page()
 
 # --- character panel -------------------------------------------------------
 
@@ -779,10 +904,14 @@ func play_selected() -> void:
 	_update_alerts()
 	save_game()
 	show_character(selected)
+	# The game is played on the map: the panel comes back when asked for.
+	if panel.visible:
+		toggle_panel()
+	deselect()
 
 func _show_player() -> void:
 	if world.player != 0:
-		show_character(world.player)
+		selected = world.player
 	for t in world.titles_of(selected):
 		if t.province != 0:
 			map.focus(t.province)

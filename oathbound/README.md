@@ -5,9 +5,11 @@ decisions are in `docs/`.
 
 ## Playing
 Open a ruler and press **Play as**. Drag and pinch the map, tap a county to meet its holder, and
-press I to V to let time pass. The round buttons down the right cover your realm, war, court, people,
-plots, life, faith, the great realms, your ambitions and search. Hold a finger on a county or a number
-to learn about it. **Menu** holds saves, the tutorial and text size.
+tap **Next month** or the play button at the bottom right to let time pass (I to V at the top set the
+speed). Tap a county and what you can do there appears along the bottom. To march, raise your army,
+tap a county and choose **March here**. The round buttons down the right open your realm, war, court,
+people, plots, life, faith, the great realms, your ambitions and search; tap one again to close it.
+Drag or flick to move, pinch or double-tap to zoom. Android's back button closes one thing at a time.
 
 ## Building
     GODOT=/path/to/godot ./run_tests.sh

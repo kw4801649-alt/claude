@@ -32,3 +32,4 @@
 | 2026-12-31 | App size target about 100 MB | Owner | asked by owner |
 | 2026-12-31 | Tax and levies per county lowered, land limit raised | More, smaller counties | made |
 | 2026-12-31 | Historical events never act for the player | The player decides their own wars | made |
+| 2026-12-31 | Controls are map-first: county bar, orders on the map, one time button, back closes one thing. Ideas taken from the Age of History games; no art, text or layout files copied | Owner found the controls awkward | made |

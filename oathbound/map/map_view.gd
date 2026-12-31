@@ -3,7 +3,6 @@ extends Control
 ## Drag, pinch and tap. Draws the terrain, the province colours and the town plates.
 
 signal province_tapped(id: int)
-signal province_held(id: int)
 
 const MAX_ZOOM := 3.0
 const TAP_SLOP := 16.0
@@ -14,6 +13,7 @@ var provinces: Array = []
 var plates: Dictionary = {}  # id -> {"text", "colour", "rank"}
 var realm_names: Array = []  # [text, map position, size]
 var armies: Array = []  # [province, label, colour, mine]
+var routes: Array = []  # [[province ids from the army to its goal], days, mine]
 
 var _layer: Control
 var _detail: TextureRect
@@ -30,7 +30,10 @@ var _span := Vector2.ZERO  # size of the whole world in map units
 var _fingers: Dictionary = {}
 var _travel: float = 0.0
 var _pinched := false
-var _press := 0
+var _fling := Vector2.ZERO  # screen pixels a second, after a flick
+var _trail: Array = []  # [msec, position] of the finger over the last tenth of a second
+var _last_tap := 0
+var _last_tap_at := Vector2.ZERO
 var _europe: Dictionary = {}
 
 func setup(info: Dictionary) -> void:
@@ -169,9 +172,42 @@ func pan(by: Vector2) -> void:
 	_apply()
 
 func tap(at: Vector2) -> void:
-	var id := province_at(at)
+	# An army's marker floats above its county, so it is looked for first.
+	var id := 0
+	for army: Array in armies:
+		if at.distance_to(screen_of(army[0]) + Vector2(0, -34)) < 28.0:
+			id = army[0]
+	if id == 0:
+		id = province_at(at)
 	if id > 0:
 		province_tapped.emit(id)
+
+## A tap, or the second of two quick ones, which zooms in instead.
+func _finger_tap(at: Vector2) -> void:
+	var now := Time.get_ticks_msec()
+	if now - _last_tap < 300 and at.distance_to(_last_tap_at) < 40.0:
+		_last_tap = 0
+		zoom_at(at, 1.8)
+		return
+	_last_tap = now
+	_last_tap_at = at
+	tap(at)
+
+## How fast the finger was going as it left, or nothing if it had stopped first.
+func _flick_speed() -> Vector2:
+	if _trail.size() < 2 or Time.get_ticks_msec() - _trail[-1][0] > 80:
+		return Vector2.ZERO
+	var seconds: float = maxf(0.016, (_trail[-1][0] - _trail[0][0]) / 1000.0)
+	return ((_trail[-1][1] - _trail[0][1]) / seconds).limit_length(5000.0)
+
+## The map coasts on after a flick and settles.
+func _process(delta: float) -> void:
+	if _fling == Vector2.ZERO or not _fingers.is_empty():
+		return
+	pan(_fling * delta)
+	_fling *= exp(-5.0 * delta)
+	if _fling.length() < 25.0:
+		_fling = Vector2.ZERO
 
 func _apply() -> void:
 	if _ids == null or size.x < 1:
@@ -262,13 +298,18 @@ func _gui_input(event: InputEvent) -> void:
 			if _fingers.is_empty():
 				_travel = 0.0
 				_pinched = false
+				# A touch on a coasting map only stops it.
+				if _fling.length() > 80.0:
+					_travel = TAP_SLOP
+				_fling = Vector2.ZERO
+				_trail = [[Time.get_ticks_msec(), event.position]]
 			_fingers[event.index] = event.position
-			_watch_for_hold(event.position)
 		else:
-			_press += 1
 			_fingers.erase(event.index)
-			if _fingers.is_empty() and not _pinched and _travel < TAP_SLOP:
-				tap(event.position)
+			if _fingers.is_empty():
+				_fling = Vector2.ZERO if _pinched or _travel < TAP_SLOP else _flick_speed()
+				if not _pinched and _travel < TAP_SLOP:
+					_finger_tap(event.position)
 	elif event is InputEventScreenDrag and _fingers.has(event.index):
 		var before: Array = _fingers.values()
 		_fingers[event.index] = event.position
@@ -284,6 +325,9 @@ func _gui_input(event: InputEvent) -> void:
 		else:
 			_travel += event.relative.length()
 			pan(event.relative)
+			_trail.append([Time.get_ticks_msec(), event.position])
+			while _trail.size() > 2 and _trail[-1][0] - _trail[1][0] > 100:
+				_trail.pop_front()
 	elif event is InputEventMagnifyGesture:
 		zoom_at(event.position, event.factor)
 	elif event is InputEventMouseButton and event.pressed:
@@ -292,17 +336,22 @@ func _gui_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			zoom_at(event.position, 1.0 / 1.15)
 
-func _watch_for_hold(at: Vector2) -> void:
-	_press += 1
-	var mine := _press
-	if not is_inside_tree():
-		return
-	get_tree().create_timer(0.5).timeout.connect(func() -> void:
-		if mine == _press and _fingers.size() == 1 and not _pinched and _travel < TAP_SLOP:
-			var id := province_at(at)
-			if id > 0:
-				_pinched = true  # so lifting the finger is not also a tap
-				province_held.emit(id))
+func _draw_route(route: Array, font: Font) -> void:
+	var colour := Color("#ffd860") if route[2] else Color("#c8402c")
+	var around := _span.x * zoom
+	var from := screen_of(route[0][0])
+	for i in range(1, route[0].size()):
+		var to := screen_of(route[0][i])
+		if absf(to.x - from.x) < around / 2.0:  # not the long way round the world
+			_overlay.draw_line(from, to, Color("#140d04"), 7.0, true)
+			_overlay.draw_line(from, to, colour, 3.5, true)
+		from = to
+	_overlay.draw_circle(from, 7, Color("#140d04"))
+	_overlay.draw_circle(from, 4.5, colour)
+	if route[2]:
+		var text := "%d days" % route[1]
+		_overlay.draw_string_outline(font, from + Vector2(-40, 36), text, HORIZONTAL_ALIGNMENT_CENTER, 80, 16, 6, Color.BLACK)
+		_overlay.draw_string(font, from + Vector2(-40, 36), text, HORIZONTAL_ALIGNMENT_CENTER, 80, 16, Color("#ffe8a0"))
 
 func _draw_keep(at: Vector2, scale_: float) -> void:
 	var wall := PackedVector2Array()
@@ -355,6 +404,8 @@ func _draw_plates() -> void:
 				continue
 		if zoom >= 0.55:
 			_draw_keep(centre, clampf(zoom * 0.7, 0.6, 1.1))
+	for route: Array in routes:
+		_draw_route(route, font)
 	for army: Array in armies:
 		var at := screen_of(army[0]) + Vector2(0, -34)
 		if view.has_point(at):
