@@ -6,10 +6,12 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 from concurrent.futures import ThreadPoolExecutor
 from fetch_people import CACHE, HERE, rulers, world
+import paint
 Image.MAX_IMAGE_PIXELS = None
 from validate import validate
 
 ROOT = HERE.parent
+SPACING = 34  # closest two county seats may be, in map units
 START = datetime.date(1066, 1, 12).toordinal() + 1721425   # 6 January 1066 Julian
 Z, LON0, LON1, LAT0, LAT1, WIDTH = 7, -11.5, 15.0, 40.3, 60.8, 4096
 
@@ -97,90 +99,51 @@ def land_mask(proj=None, width=WIDTH, height=HEIGHT):
         draw.polygon(p, fill=0)
     return np.asarray(image) > 127
 
-def terrain(land, elev, proj=None, fine=1.0):
-    """The painted ground. fine is 1 for the detailed region and 0.5 for the world grid."""
-    height, width = land.shape
-    def grain(cell, seed):
-        return noise(max(2, int(cell * fine)), seed, width, height)
-    stops = [(-50, (112, 128, 76)), (60, (108, 126, 70)), (200, (126, 132, 76)), (420, (142, 126, 80)),
-             (900, (128, 108, 82)), (1800, (150, 140, 128)), (3000, (232, 232, 236))]
-    colour = np.stack([np.interp(elev, [s[0] for s in stops], [s[1][i] for s in stops]).astype(np.float32)
-                       for i in range(3)], -1)
-    n1, n3 = grain(110, 1), grain(5, 3)
-    colour *= (1 + (n1 - .5) * .22 + (grain(26, 2) - .5) * .12 + (n3 - .5) * .10)[..., None]
-    gy, gx = np.gradient(ndimage.gaussian_filter(elev, 1.2 * fine))
-    colour *= np.clip(1 + (gx + gy) * 0.011 * fine, 0.55, 1.45).astype(np.float32)[..., None]
-    del gx, gy
-    # Tundra and desert, by latitude: rows are Mercator, so work back from the row.
-    if proj is not None:
-        rows = (np.arange(height) + WY0) * 2 / (256 * 2 ** Z)
-        lat = np.degrees(np.arctan(np.sinh(np.pi * (1 - 2 * rows)))).astype(np.float32)
-        lon = (np.arange(width) / width * 360 - 180).astype(np.float32)
-        cold = np.clip((np.abs(lat) - 60) / 8, 0, 1)[:, None, None].astype(np.float32)
-        colour = colour * (1 - cold * .55) + np.array([188, 190, 178], np.float32) * cold * .55
-        dry = np.zeros((height, width), np.float32)
-        for west, east, south, north in ((-15, 35, 15, 31), (35, 60, 15, 33), (50, 75, 27, 40), (85, 112, 38, 47),
-                                         (12, 25, -28, -18), (-76, -69, -28, -6), (-115, -102, 24, 37)):
-            dry = np.maximum(dry, np.clip(1 - np.abs(lon - (west + east) / 2) / ((east - west) / 2 + 4), 0, 1)[None, :]
-                             .__mul__(np.clip(1 - np.abs(lat - (south + north) / 2) / ((north - south) / 2 + 3), 0, 1)[:, None]))
-        dry = np.clip(dry * 3, 0, 1) * np.clip(1.6 - elev / 1800, 0, 1)
-        sand = np.array([186, 160, 108], np.float32)
-        colour = colour * (1 - dry[..., None] * .75) + sand * dry[..., None] * .75
-        green = land & (elev < 900) & (dry < .2) & (np.abs(lat) < 62)[:, None]
-        del dry
-    else:
-        green = land & (elev < 900)
-    forest = (grain(56, 7) * .65 + grain(11, 8) * .35 > .60) & green
-    colour[forest] *= np.array([.72, .82, .70], np.float32)
-    del forest, green
-    distance = ndimage.distance_transform_edt(~land).astype(np.float32) / fine
-    sea = np.stack([np.interp(distance, [0, 10, 55, 260], stops_).astype(np.float32) for stops_ in
-                    ((112, 66, 44, 30), (150, 104, 76, 52), (156, 122, 98, 76))], -1)
-    del distance
-    sea *= (1 + (n1 - .5) * .14 + (n3 - .5) * .05)[..., None]
-    colour = np.where(land[..., None], colour, sea)
-    del sea, n1, n3
-    image = Image.fromarray(np.clip(colour, 0, 255).astype(np.uint8))
-    del colour
-    draw = ImageDraw.Draw(image)
-    mask = Image.fromarray(land)
-    rivers = Image.new("L", (width, height))
-    river_draw = ImageDraw.Draw(rivers)
-    for name, wide in (("ne_10m_rivers_lake_centerlines", 4), ("ne_10m_rivers_europe", 2)):
-        if proj is not None and name.endswith("europe"):
-            continue
-        for p in shapes(name, proj, proj is not None):
-            river_draw.line(p, fill=255, width=max(1, int(wide * fine)), joint="curve")
-    image.paste((84, 128, 150), mask=Image.fromarray((np.asarray(rivers) > 0) & land))
-    out = np.array(image)
-    del image, rivers
-    coast = np.zeros(land.shape, bool)
-    coast[:-1] |= land[:-1] != land[1:]
-    coast[:, :-1] |= land[:, :-1] != land[:, 1:]
-    if fine == 1.0:
-        coast = ndimage.binary_dilation(coast)
-    out[coast] = (out[coast] * .4 + np.array([222, 208, 170]) * .5).astype(np.uint8)
-    return out
-
 def save_ids(ids, path):
     Image.fromarray(np.stack([ids % 256, ids // 256, np.zeros_like(ids)], -1).astype(np.uint8)).save(path, optimize=True)
 
-def world_tiles(picture, ids):
-    """Tiles with a few pixels of their neighbours round the edge, and a small overview of the whole."""
-    folder = ROOT / "map" / "world"
-    folder.mkdir(exist_ok=True)
-    for old in folder.glob("*"):
-        old.unlink()
+def paint_world(ids):
+    """The sharp level (painted), the middle level and the overview (both shrunk from it)."""
+    for folder in ("world", "hi"):
+        clear(ROOT / "map" / folder)
+    work = CACHE / "painted"
+    sharp = paint.blocks(work / "world", 0, WY0 * 2, WW * 2, WH * 2, 1.0, 7, TILE, PAD)
+    middle = np.zeros((WH, WW, 3), np.uint8)
+    half = TILE // 2
+    for (col, row), (path, land) in sharp.items():
+        block = np.load(path)
+        if land > 0.002:
+            Image.fromarray(block).save(ROOT / "map" / "hi" / f"{col}_{row}.jpg", quality=92)
+        inner = Image.fromarray(block[PAD:-PAD, PAD:-PAD]).resize((half, half), Image.LANCZOS)
+        middle[row * half:(row + 1) * half, col * half:(col + 1) * half] = np.asarray(inner)
     for row in range(WH // TILE):
         rows = np.clip(np.arange(row * TILE - PAD, (row + 1) * TILE + PAD), 0, WH - 1)
         for col in range(WW // TILE):
             cols = np.arange(col * TILE - PAD, (col + 1) * TILE + PAD) % WW
             window = np.ix_(rows, cols)
-            Image.fromarray(picture[window]).save(folder / f"t_{col}_{row}.jpg", quality=80)
+            Image.fromarray(middle[window]).save(ROOT / "map" / "world" / f"t_{col}_{row}.jpg", quality=92)
             if ids[window].any():
-                save_ids(ids[window], folder / f"i_{col}_{row}.png")
-    Image.fromarray(picture).resize((WW // 4, WH // 4), Image.LANCZOS).save(folder / "overview.jpg", quality=85)
-    save_ids(ids[2::4, 2::4], folder / "overview_ids.png")
+                save_ids(ids[window], ROOT / "map" / "world" / f"i_{col}_{row}.png")
+    Image.fromarray(middle).resize((WW // 4, WH // 4), Image.LANCZOS).save(ROOT / "map" / "world" / "overview.jpg", quality=92)
+    save_ids(ids[2::4, 2::4], ROOT / "map" / "world" / "overview_ids.png")
+
+def clear(folder):
+    folder.mkdir(exist_ok=True)
+    for old in folder.glob("*"):
+        old.unlink()
+
+def paint_europe():
+    clear(ROOT / "map" / "europe")
+    width, height = WIDTH * 2, HEIGHT * 2
+    sharp = paint.blocks(CACHE / "painted" / "europe", X0, Y0, width, height, SCALE * 2, 8, TILE, PAD)
+    middle = Image.new("RGB", (WIDTH, HEIGHT))
+    half = TILE // 2
+    for (col, row), (path, land) in sharp.items():
+        block = np.load(path)
+        if land > 0.002:
+            Image.fromarray(block).save(ROOT / "map" / "europe" / f"{col}_{row}.jpg", quality=92)
+        middle.paste(Image.fromarray(block[PAD:-PAD, PAD:-PAD]).resize((half, half), Image.LANCZOS), (col * half, row * half))
+    middle.save(ROOT / "map" / "terrain.jpg", quality=92)
 
 def province_map(land, seeds):
     """Grows provinces from their centres without crossing the sea."""
@@ -455,13 +418,35 @@ def main():
     ids, points = province_map(land, seeds)
 
     # Towns beyond the first region, leaving out any that sit on top of one already placed.
-    extra = []
+    extra, late, points_late = [], [], []
     for spec in beyond:
         owner = spec["liege"] if spec["tier"] == 0 else spec["key"]
         for name, lon, lat in spec["towns"]:
             x, y = project(lon, lat)
-            if all(math.hypot(x - a, y - b) > 60 for a, b in points):
+            if all(math.hypot(x - a, y - b) > SPACING for a, b in points):
                 extra.append({"name": name, "lon": lon, "lat": lat, "owner": owner})
+    used_names = {s["name"] for s in seeds} | {t[0] for spec in beyond for t in spec["towns"]}
+    for line in (HERE / "towns.tsv").read_text().splitlines():
+        if not line or line.startswith("#"):
+            continue
+        name, lon, lat, owner, wikidata = line.split("\t")
+        lon, lat = float(lon), float(lat)
+        if name in used_names:
+            continue
+        x, y = project(lon, lat)
+        if any(math.hypot(x - a, y - b) <= SPACING for a, b in points):
+            continue
+        used_names.add(name)
+        if LON0 < lon < LON1 and LAT0 < lat < LAT1:
+            late.append({"name": name, "lon": lon, "lat": lat, "owner": owner})
+            points_late.append((x, y))
+        else:
+            extra.append({"name": name, "lon": lon, "lat": lat, "owner": owner})
+    if late:
+        seeds += late
+        ids, points = province_map(land, seeds)
+    # Anything listed for the wider world that now sits on a new town gives way.
+    extra = [e for e in extra if all(math.hypot(*np.subtract(project(e["lon"], e["lat"]), q)) > SPACING for q in points)]
     print("world land and height")
     wland = land_mask(project_world, WW, WH)
     welev = elevation_world()
@@ -520,18 +505,20 @@ def main():
     origin = to_units(0, 0)
     data = {"start": [1066, 1, 6], "people": list(people.values()), "titles": titles, "provinces": provinces,
             "map": {"width": WIDTH, "height": HEIGHT, "world": {"x": round(origin[0]), "y": round(origin[1]), "unit_millionths": round(WPX * 1e6),
-                    "width": WW, "height": WH, "tile": TILE, "pad": PAD}},
+                    "width": WW, "height": WH, "tile": TILE, "pad": PAD},
+                    "europe": {"cols": math.ceil(WIDTH * 2 / TILE), "rows": math.ceil(HEIGHT * 2 / TILE)}},
             "config": {"population_cap": 3000}}
     errors = validate(data)
     if errors:
         print("\n".join(errors))
         sys.exit(1)
     (ROOT / "data" / "scenario_1066.json").write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False, sort_keys=True))
-    Image.fromarray(terrain(land, elev)).save(ROOT / "map" / "terrain.jpg", quality=88)
     save_ids(ids, ROOT / "map" / "ids.png")
-    del elev
+    del elev, welev
+    print("painting western Europe")
+    paint_europe()
     print("painting the world")
-    world_tiles(terrain(wland, welev, project_world, 0.5), wids)
+    paint_world(wids)
     living = sum(not p["death"] for p in people.values())
     print(f"{len(people)} people ({living} living), {len(provinces)} provinces, {len(titles)} titles")
     named = sorted((s["name"], people[raw["rulers"][s["key"]]]) for s in beyond if s["tier"] > 0 and s["key"] in holds)

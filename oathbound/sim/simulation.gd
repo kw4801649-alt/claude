@@ -14,6 +14,7 @@ static func advance(world: World, days: int, agents: Array = []) -> void:
 					Life.deliver(world, data.mother, data.father)
 		War.day(world)
 		if not world.provinces.is_empty():
+			History.day(world)
 			_systems(world, Calendar.ymd(world.today)[2])
 		# Agents run every day and each spreads its own work.
 		for agent: RefCounted in agents:

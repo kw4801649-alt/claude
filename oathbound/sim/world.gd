@@ -39,6 +39,8 @@ func load_content() -> void:
 	for part: String in ["court", "intrigue", "beliefs", "legacy"]:
 		config[part] = Content.load_json("res://content/%s.json" % part)
 	config.events = Content.load_json("res://content/events.json").events
+	config.history = Content.load_json("res://content/history.json").entries
+	config.decisions = Content.load_json("res://content/decisions.json").entries
 
 func _take_id() -> int:
 	next_id += 1

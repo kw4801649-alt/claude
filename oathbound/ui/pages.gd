@@ -2,12 +2,16 @@ class_name Pages
 extends RefCounted
 ## The side panel's pages, the menu, the tutorial and the question card.
 
-const NAMES: Array[String] = ["Person", "Realm", "War", "Court", "Others", "Plots", "Life", "Faith", "Find"]
+const NAMES: Array[String] = ["Person", "Realm", "War", "Court", "Others", "Plots", "Life", "Faith", "Ledger", "Decide", "Find"]
+const CAPTIONS := {"Person": "Ruler", "Others": "People", "Decide": "Ambition"}
+const TITLES := {"Realm": "Your realm", "War": "War", "Court": "Your court", "Others": "People", "Plots": "Plots",
+	"Life": "Life and dynasty", "Faith": "Faith and culture", "Ledger": "Great realms", "Decide": "Ambitions", "Find": "Find"}
 
 const LESSONS: Array = [
 	["Welcome to Oathbound 1066", "You lead a family, not a country. Drag to move the map, pinch to zoom, and tap a county to meet whoever holds it."],
 	["Choosing a ruler", "Open a ruler and press Play as. William of Normandy is a good first choice: he has a claim on England."],
-	["Time", "Nothing happens while paused. Press 1 to 5 at the top right to let days pass; 5 is fastest."],
+	["Time", "Nothing happens while paused. Press I to V at the top right to let days pass; V is fastest."],
+	["The map", "Hold a finger on a county to sum it up. The buttons at the bottom right change what the colours mean."],
 	["Money and war", "The Realm page shows your income and buildings. The War page declares war, raises your army and moves it: press Move army, then tap a county."],
 	["People", "Marry well, fill your council on the Court page, and watch your vassals on the Others page. Unhappy vassals band together."],
 	["The end", "When you die you carry on as your heir. If your family holds nothing, the game is over. Hold a finger on a number to see where it comes from."],
@@ -39,10 +43,9 @@ static func menu(game: Control) -> void:
 	game.page = "Menu"
 	if not game.panel.visible:
 		game.toggle_panel()
-	for name: String in game.tabs:
-		game.tabs[name].disabled = false
+	game._mark_tab()
 	game._clear_panel()
-	_head(game, "Menu")
+	game._head("Menu", 0)
 	var box: Node = game.panel_box
 	if FileAccess.file_exists(game.autosave_path):
 		game._button(box, "Continue saved game", func() -> void: game.load_game())
@@ -88,11 +91,13 @@ static func alerts(w: World) -> Array:
 		out.append(["Empty council seats", "Court"])
 	return out.slice(0, 5)
 
+## A heading inside a page.
 static func _head(game: Control, text: String) -> void:
-	game._label(game.panel_box, text, 22, "#f4e6c0")
+	game._label(game.panel_box, text, 22, "#f2e4bd")
 
 static func _sub(game: Control, text: String) -> void:
-	game._label(game.panel_box, text.to_upper(), 13, "#c3a866")
+	var l: Label = game._label(game.panel_box, text, 17, "#d9b96c")
+	l.add_theme_font_override("font", Style.font(true))
 
 static func _text(game: Control, text: String, colour: String = "#eadfc4") -> Label:
 	return game._label(game.panel_box, text, 15, colour)
@@ -129,12 +134,14 @@ static func build(game: Control, page: String) -> void:
 	if page == "Find":
 		_find(game)
 		return
-	if w.player == 0:
-		_head(game, page)
-		_text(game, "Choose a ruler on the Person page and press Play as.")
+	if page == "Ledger":
+		_ledger(game)
 		return
-	_head(game, page)
+	if w.player == 0:
+		_text(game, "Choose a ruler on the Ruler page and press Play as.")
+		return
 	match page:
+		"Decide": _decide(game)
 		"Realm": _realm(game)
 		"War": _war(game)
 		"Court": _court(game)
@@ -407,7 +414,6 @@ static func _faith(game: Control) -> void:
 
 static func _find(game: Control) -> void:
 	var w: World = game.world
-	_head(game, "Find")
 	var box := LineEdit.new()
 	box.placeholder_text = "Type a person or a place"
 	box.custom_minimum_size = Vector2(48, 48)
@@ -425,6 +431,73 @@ static func _find(game: Control) -> void:
 					game.map.set_selected(hit[2])
 				game.show_character(hit[1]))
 			b.clip_text = true)
+
+## The largest independent realms, so you know who to fear.
+static func _ledger(game: Control) -> void:
+	var w: World = game.world
+	var realms: Array = []
+	for id: int in Realm.rulers(w):
+		if Realm.liege_of(w, id) == 0 and not Realm.counties(w, id).is_empty():
+			realms.append([Realm.counties(w, id).size(), id])
+	realms.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var rank := 0
+	for entry: Array in realms:
+		rank += 1
+		if rank > 20 and entry[1] != w.player:
+			continue
+		var id: int = entry[1]
+		var title := Realm.primary(w, id)
+		var row := HBoxContainer.new()
+		game.panel_box.add_child(row)
+		var arms := TextureRect.new()
+		arms.texture = Arms.of(title.id, title.colour)
+		arms.custom_minimum_size = Vector2(36, 44)
+		arms.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		arms.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(arms)
+		var b: Button = game._button(row, "%d. %s\n%d counties · %d men · %s" % [rank, title.name, entry[0],
+			Economy.levies(w, id).total, w.full_name(id)], func() -> void:
+				var seat := Realm.capital(w, id)
+				if seat != null:
+					game.map.focus(seat.province, 0.45)
+				game.show_character(id))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.mouse_filter = Control.MOUSE_FILTER_PASS
+		b.clip_text = true
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if id == w.player:
+			b.add_theme_color_override("font_color", Style.LEAF)
+
+static func _decide(game: Control) -> void:
+	var w: World = game.world
+	_text(game, "Great deeds your house can claim, each once.", "#a9a08a")
+	for d: Dictionary in w.config.decisions:
+		var gains: Array[String] = []
+		for key: String in ["gold", "prestige", "piety", "renown"]:
+			if d.has(key):
+				gains.append("%s %s" % [money(d[key]) if key != "renown" else str(d[key]), key])
+		_sub(game, d.name)
+		_text(game, d.text)
+		_text(game, "Brings " + ", ".join(gains), "#8fbf8a")
+		_act(game, "Claim it" if not d.has("cost") else "Do it for %s gold" % money(d.cost), Deeds.Decide.new(w.player, d.id))
+
+## A vellum card in the middle of the screen.
+static func parchment(game: Control, title: String, text: String) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.theme_type_variation = "Parchment"
+	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	card.custom_minimum_size = Vector2(560, 0)
+	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	card.grow_vertical = Control.GROW_DIRECTION_BOTH
+	game.add_child(card)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	card.add_child(box)
+	var head: Label = game._label(box, title, 26, "#6e1f16")
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var body: Label = game._label(box, text, 19, "#2b2012")
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return card
 
 ## [label, person, province] for names that contain the text.
 static func search(w: World, text: String) -> Array:
@@ -457,16 +530,8 @@ static func question(game: Control, q: Dictionary) -> PanelContainer:
 		title = e.title
 		text = e.text
 		choices = e.options.map(func(o: Dictionary) -> String: return o.label)
-	var card := PanelContainer.new()
-	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	card.custom_minimum_size = Vector2(520, 0)
-	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	card.grow_vertical = Control.GROW_DIRECTION_BOTH
-	game.add_child(card)
-	var box := VBoxContainer.new()
-	card.add_child(box)
-	game._label(box, title, 22, "#f4e6c0")
-	game._label(box, text, 17)
+	var card := parchment(game, title, text)
+	var box: Node = card.get_child(0)
 	for i in 2:
 		var hint := ""
 		if q.kind == "event":

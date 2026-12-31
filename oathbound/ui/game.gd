@@ -2,9 +2,10 @@ extends Control
 ## The playable screen: map, character panel and clock.
 
 const SCENARIO := "res://data/scenario_1066.json"
-const PANEL_WIDTH := 450
+const PANEL_WIDTH := 460
+const HUD_HEIGHT := 94
 const SPEEDS: Array[float] = [0.0, 2.0, 8.0, 30.0, 120.0, 365.0]  # days per second
-const MODES: Array[String] = ["Realm", "Duchy", "Culture", "Faith", "Terrain"]
+const MODES: Array[String] = ["Realm", "Duchy", "Culture", "Faith", "Opinion", "Wealth", "Terrain"]
 const CULTURE_COLOURS := {"English": "c9a23c", "Norman": "b23a30", "French": "3a57a8", "Occitan": "b06a32",
 	"Breton": "d0ccc0", "Flemish": "c8bc44", "Scottish": "4d7fb0", "Welsh": "4e8f5a", "Irish": "3f7a46",
 	"German": "6e6e78", "Norse": "8a5a4a", "Castilian": "9a7a3a", "Greek": "704070", "Turkish": "406060"}
@@ -22,6 +23,15 @@ var panel_box: VBoxContainer
 var date_label: Label
 var player_label: Label
 var stats_label: Label
+var medallion: Button
+var hud_arms: TextureRect
+var resources: Dictionary = {}
+var panel_title: Label
+var panel_arms: TextureRect
+var panel_scroll: ScrollContainer
+var rail: VBoxContainer
+var news_card: PanelContainer
+var _news_seen: int = 0
 var speed_buttons: Array[Button] = []
 var mode_buttons: Array[Button] = []
 var popup: AcceptDialog
@@ -44,7 +54,7 @@ func _ready() -> void:
 	window.content_scale_factor = maxf(1.0, window.size.y / 1000.0)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_load_settings()
-	theme = _theme()
+	theme = Style.theme(text_scale)
 	world = Scenario.new_game(1, SCENARIO)
 	var data := Content.load_json(SCENARIO)
 	_build(data.map)
@@ -68,26 +78,6 @@ func _frame_normandy() -> void:
 		if t.name == "County of Caen":
 			map.focus(t.province, 0.55)
 
-func _theme() -> Theme:
-	var t := Theme.new()
-	t.default_font_size = int(16 * text_scale)
-	for state in [["normal", "#3a2f22"], ["hover", "#4a3c2a"], ["pressed", "#80602a"], ["disabled", "#27211b"], ["focus", "#00000000"]]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color(state[1])
-		box.border_color = Color("#8a7345")
-		box.set_border_width_all(1)
-		box.set_corner_radius_all(6)
-		box.set_content_margin_all(8)
-		t.set_stylebox(state[0], "Button", box)
-	var back := StyleBoxFlat.new()
-	back.bg_color = Color("#1c1712f2")
-	back.border_color = Color("#a98a48")
-	back.set_border_width_all(2)
-	back.set_content_margin_all(10)
-	t.set_stylebox("panel", "PanelContainer", back)
-	t.set_color("font_color", "Label", Color("#eadfc4"))
-	return t
-
 func _button(parent: Node, text: String, action: Callable, width: int = 48) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -96,23 +86,61 @@ func _button(parent: Node, text: String, action: Callable, width: int = 48) -> B
 	parent.add_child(b)
 	return b
 
-func _label(parent: Node, text: String, font_size: int = 16, colour: String = "#eadfc4") -> Label:
+## A button that is mostly a picture, with its name underneath.
+func _icon_button(parent: Node, name: String, action: Callable, variant: String = "Rail", size_: int = 62, caption: String = "") -> Button:
+	var b := Button.new()
+	b.theme_type_variation = variant
+	b.custom_minimum_size = Vector2(size_, size_)
+	b.pressed.connect(action)
+	b.focus_mode = Control.FOCUS_NONE
+	parent.add_child(b)
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 1)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(box)
+	var picture := TextureRect.new()
+	picture.texture = Style.icon(name, 26 if caption != "" else 30)
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(picture)
+	if caption != "":
+		var l := _label(box, caption, 11, "#d8ccaa")
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return b
+
+func _label(parent: Node, text: String, font_size: int = 17, colour: String = "#ece0c2") -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", int(font_size * text_scale))
 	l.add_theme_color_override("font_color", Color(colour))
+	if font_size >= 20:
+		l.add_theme_font_override("font", Style.font(false, true))
+		l.add_theme_font_size_override("font_size", int((font_size - 2) * text_scale))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if parent is VBoxContainer else TextServer.AUTOWRAP_OFF
 	l.mouse_filter = Control.MOUSE_FILTER_PASS
 	parent.add_child(l)
 	return l
 
-func _bar(preset: Control.LayoutPreset) -> HBoxContainer:
+func _plaque(at: Vector2, grow_left: bool = false, grow_up: bool = false) -> HBoxContainer:
 	var holder := PanelContainer.new()
+	holder.theme_type_variation = "Plaque"
 	add_child(holder)
-	holder.set_anchors_and_offsets_preset(preset, Control.PRESET_MODE_MINSIZE, 8)
-	holder.grow_horizontal = Control.GROW_DIRECTION_BEGIN if preset in [Control.PRESET_TOP_RIGHT, Control.PRESET_BOTTOM_RIGHT] else Control.GROW_DIRECTION_END
-	holder.grow_vertical = Control.GROW_DIRECTION_BEGIN if preset in [Control.PRESET_BOTTOM_LEFT, Control.PRESET_BOTTOM_RIGHT] else Control.GROW_DIRECTION_END
+	holder.anchor_left = 1.0 if grow_left else 0.0
+	holder.anchor_right = holder.anchor_left
+	holder.anchor_top = 1.0 if grow_up else 0.0
+	holder.anchor_bottom = holder.anchor_top
+	holder.grow_horizontal = Control.GROW_DIRECTION_BEGIN if grow_left else Control.GROW_DIRECTION_END
+	holder.grow_vertical = Control.GROW_DIRECTION_BEGIN if grow_up else Control.GROW_DIRECTION_END
+	holder.offset_left = at.x
+	holder.offset_right = at.x
+	holder.offset_top = at.y
+	holder.offset_bottom = at.y
 	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
 	holder.add_child(row)
 	return row
 
@@ -122,58 +150,129 @@ func _build(map_info: Dictionary) -> void:
 	map.set_anchors_preset(Control.PRESET_FULL_RECT)
 	map.offset_left = PANEL_WIDTH
 	map.province_tapped.connect(_on_province)
+	map.province_held.connect(_on_province_held)
 	add_child(map)
+	_build_panel()
+	_build_hud()
+	_build_rail()
+
+	var bottom := _plaque(Vector2(-8, -8), true, true)
+	for m in MODES:
+		mode_buttons.append(_icon_button(bottom, m, set_mode.bind(m), "Tab", 62, m))
+
+	var tools := _plaque(Vector2(PANEL_WIDTH + 8, -8), false, true)
+	_button(tools, "My ruler", _show_player, 100)
+	_button(tools, "Panel", toggle_panel, 70)
+	stats_label = _label(tools, "", 11, "#8f8771")
+
+	alert_box = VBoxContainer.new()
+	alert_box.position = Vector2(PANEL_WIDTH + 8, HUD_HEIGHT + 4)
+	add_child(alert_box)
+
+	popup = AcceptDialog.new()
+	popup.min_size = Vector2i(620, 220)
+	popup.ok_button_text = "Close"
+	popup.get_ok_button().custom_minimum_size = Vector2(140, 48)
+	add_child(popup)
+	set_speed(0)
+
+func _build_panel() -> void:
 	panel = PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	panel.offset_top = HUD_HEIGHT
 	panel.offset_right = PANEL_WIDTH
 	add_child(panel)
 	var column := VBoxContainer.new()
 	panel.add_child(column)
-	var flow := HFlowContainer.new()
-	column.add_child(flow)
-	for name: String in Pages.NAMES:
-		tabs[name] = _button(flow, name, open_page.bind(name), 80)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	column.add_child(scroll)
+	var head := HBoxContainer.new()
+	column.add_child(head)
+	panel_arms = TextureRect.new()
+	panel_arms.custom_minimum_size = Vector2(34, 40)
+	panel_arms.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	panel_arms.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	head.add_child(panel_arms)
+	panel_title = _label(head, "", 24, "#d9b96c")
+	panel_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel_title.clip_text = true
+	_icon_button(head, "close", toggle_panel, "Tab", 48)
+	var rule := ColorRect.new()
+	rule.color = Color("#8a6f3a")
+	rule.custom_minimum_size.y = 2
+	column.add_child(rule)
+	panel_scroll = ScrollContainer.new()
+	panel_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	panel_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(panel_scroll)
 	panel_box = VBoxContainer.new()
 	panel_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(panel_box)
+	panel_box.add_theme_constant_override("separation", 7)
+	panel_scroll.add_child(panel_box)
 
-	var top := _bar(Control.PRESET_TOP_RIGHT)
-	player_label = _label(top, "")
-	date_label = _label(top, "", 19)
+func _build_hud() -> void:
+	var left := _plaque(Vector2(6, 6))
+	medallion = _icon_button(left, "Person", _show_player, "Rail", 70)
+	hud_arms = TextureRect.new()
+	hud_arms.custom_minimum_size = Vector2(46, 54)
+	hud_arms.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	hud_arms.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	left.add_child(hud_arms)
+	var words := VBoxContainer.new()
+	words.custom_minimum_size.x = 430
+	left.add_child(words)
+	player_label = _label(words, "", 21, "#f2e4bd")
+	player_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	words.add_child(row)
+	for key: String in ["gold", "prestige", "piety", "levies", "land"]:
+		var picture := TextureRect.new()
+		picture.texture = Style.icon(key, 20)
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		row.add_child(picture)
+		var value := _label(row, "", 17)
+		value.custom_minimum_size.x = 56
+		resources[key] = value
+	explain(resources.gold, "Gold", "Your treasury, and what it gains or loses each month.")
+	explain(resources.prestige, "Prestige", "The name your deeds have earned. Wars of conquest and some ambitions need it.")
+	explain(resources.piety, "Piety", "Standing with your faith. Holy wars and reforms need it.")
+	explain(resources.levies, "Levies", "Men you can call to arms.")
+	explain(resources.land, "Land", "Counties you hold yourself, against the most you can govern well.")
+
+	var clock := _plaque(Vector2(-6, 6), true)
+	date_label = _label(clock, "", 21, "#f2e4bd")
+	date_label.custom_minimum_size.x = 190
+	date_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	for i in SPEEDS.size():
-		speed_buttons.append(_button(top, "❚❚" if i == 0 else str(i), set_speed.bind(i)))
+		if i == 0:
+			speed_buttons.append(_icon_button(clock, "pause", set_speed.bind(0), "Tab", 50))
+		else:
+			var b := _button(clock, "I".repeat(i) if i < 4 else ["IV", "V"][i - 4], set_speed.bind(i), 50)
+			b.theme_type_variation = "Tab"
+			b.add_theme_font_override("font", Style.font(false, true))
+			speed_buttons.append(b)
+	_icon_button(clock, "Chronicle", _show_chronicle, "Tab", 50)
 
-	var bottom := _bar(Control.PRESET_BOTTOM_RIGHT)
-	_button(bottom, "Menu", func() -> void: Pages.menu(self), 70)
-	_button(bottom, "Panel", toggle_panel, 70)
-	_button(bottom, "My ruler", _show_player, 90)
-	_button(bottom, "Chronicle", _show_chronicle, 100)
-	stats_label = _label(bottom, "", 12, "#a99a78")
-
-	var modes := _bar(Control.PRESET_BOTTOM_LEFT)
-	modes.get_parent().offset_left = PANEL_WIDTH + 8
-	for m in MODES:
-		mode_buttons.append(_button(modes, m, set_mode.bind(m), 72))
-
-	alert_box = VBoxContainer.new()
-	alert_box.position = Vector2(PANEL_WIDTH + 8, 8)
-	add_child(alert_box)
-
-	popup = AcceptDialog.new()
-	popup.min_size = Vector2i(620, 200)
-	popup.ok_button_text = "Close"
-	popup.get_ok_button().custom_minimum_size = Vector2(120, 48)
-	add_child(popup)
-	set_speed(0)
+func _build_rail() -> void:
+	var holder := PanelContainer.new()
+	holder.theme_type_variation = "Plaque"
+	add_child(holder)
+	holder.anchor_left = 1.0
+	holder.anchor_right = 1.0
+	holder.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	holder.offset_left = -6
+	holder.offset_right = -6
+	holder.offset_top = 82
+	rail = VBoxContainer.new()
+	rail.add_theme_constant_override("separation", 3)
+	holder.add_child(rail)
+	for name: String in Pages.NAMES:
+		tabs[name] = _icon_button(rail, name, open_page.bind(name), "Rail", 66, Pages.CAPTIONS.get(name, name))
+	_icon_button(rail, "Menu", func() -> void: Pages.menu(self), "Rail", 66, "Menu")
 
 func toggle_panel() -> void:
 	panel.visible = not panel.visible
 	map.offset_left = PANEL_WIDTH if panel.visible else 0
-	mode_buttons[0].get_parent().get_parent().offset_left = (PANEL_WIDTH if panel.visible else 0) + 8
+	_update_alerts()
 
 func open_page(name: String) -> void:
 	page = name
@@ -182,13 +281,27 @@ func open_page(name: String) -> void:
 	refresh_page()
 
 func refresh_page() -> void:
-	for name: String in tabs:
-		tabs[name].disabled = name == page
+	_mark_tab()
 	if page == "Person":
 		show_character(selected)
 	else:
 		_clear_panel()
+		_head(Pages.TITLES.get(page, page), world.player)
 		Pages.build(self, page)
+
+func _mark_tab() -> void:
+	for name: String in tabs:
+		tabs[name].disabled = name == page
+
+## The panel's heading, with the arms of whoever it concerns.
+func _head(text: String, who: int) -> void:
+	panel_title.text = text
+	var title: Title = null
+	if who != 0 and world.characters.has(who):
+		title = Realm.primary(world, who)
+	panel_arms.visible = title != null
+	if title != null:
+		panel_arms.texture = Arms.of(title.id, title.colour)
 
 func _clear_panel() -> void:
 	for child in panel_box.get_children():
@@ -209,6 +322,8 @@ func do(command: Command) -> bool:
 func message(title: String, text: String) -> void:
 	popup.title = title
 	popup.dialog_text = text
+	popup.dialog_autowrap = true
+	popup.reset_size()
 	popup.popup_centered()
 
 ## Holding a finger on a number explains it.
@@ -243,6 +358,7 @@ func _adopt(other: World) -> void:
 	_last_player = world.player
 	_year = Calendar.ymd(world.today)[0]
 	Portrait.cache.clear()
+	_news_seen = world.store.get("news", []).size()
 	tapped_province = 0
 	moving_army = false
 	if world.player != 0:
@@ -260,7 +376,7 @@ func _offer_continue() -> void:
 
 func set_text_scale(value: float) -> void:
 	text_scale = clampf(value, 0.85, 1.4)
-	theme = _theme()
+	theme = Style.theme(text_scale)
 	var file := ConfigFile.new()
 	file.set_value("ui", "text_scale", text_scale)
 	file.save("user://settings.cfg")
@@ -283,6 +399,7 @@ func _update_alerts() -> void:
 		alert_box.remove_child(child)
 		child.queue_free()
 	alert_box.position.x = (PANEL_WIDTH if panel.visible else 0) + 8
+	_update_hud()
 	for alert: Array in Pages.alerts(world):
 		_button(alert_box, alert[0], open_page.bind(alert[1]), 220)
 
@@ -295,6 +412,48 @@ func _show_question() -> void:
 			set_speed(0)
 			card = Pages.question(self, q)
 			return
+
+## Great events pause the game so they are not missed.
+func _show_news() -> void:
+	var news: Array = world.store.get("news", [])
+	if news.size() <= _news_seen or news_card != null:
+		return
+	var item: Dictionary = news[_news_seen]
+	_news_seen += 1
+	set_speed(0)
+	news_card = Pages.parchment(self, item.title, "%s\n\n%s" % [Calendar.text(item.date), item.text])
+	_button(news_card.get_child(0), "Continue", func() -> void:
+		news_card.queue_free()
+		news_card = null
+		_show_news.call_deferred(), 160)
+
+func _update_hud() -> void:
+	if date_label == null:
+		return
+	var id := world.player
+	var shown := id if id != 0 else selected
+	var picture := (medallion.get_child(0).get_child(0) as TextureRect)
+	if shown != 0 and world.characters.has(shown):
+		picture.texture = Portrait.of(world, shown)
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.custom_minimum_size = Vector2(52, 60)
+	var title: Title = Realm.primary(world, shown) if shown != 0 else null
+	hud_arms.visible = title != null
+	if title != null:
+		hud_arms.texture = Arms.of(title.id, title.colour)
+	if id == 0:
+		for key: String in resources:
+			resources[key].text = "-"
+		return
+	var c: Character = world.characters[id]
+	var report := Economy.report(world, id)
+	resources.gold.text = "%d %+d" % [c.gold / 10, report.net / 10]
+	resources.prestige.text = str(c.prestige / 10)
+	resources.piety.text = str(c.piety / 10)
+	resources.levies.text = str(Economy.levies(world, id).total)
+	resources.land.text = "%d/%d" % [report.held, report.limit]
+	resources.land.add_theme_color_override("font_color", Style.RUBRIC if report.held > report.limit else Style.VELLUM)
 
 func answer(question: int, choice: int) -> void:
 	do(Deeds.Answer.new(world.player, question, choice))
@@ -329,8 +488,11 @@ func _process(delta: float) -> void:
 			_on_succession()
 		if not world.store.pending.is_empty() and card == null:
 			_show_question()
+		if world.store.get("news", []).size() > _news_seen:
+			_show_news()
 	_update_top()
 	if new_month:
+		_update_hud()
 		_refresh_map()
 		_update_alerts()
 		if speed <= 2:
@@ -353,8 +515,8 @@ func _on_succession() -> void:
 func _update_top() -> void:
 	if date_label == null:
 		return
-	date_label.text = "  %s  " % Calendar.text(world.today)
-	player_label.text = "Watching" if world.player == 0 else "You: " + world.full_name(world.player)
+	date_label.text = Calendar.text(world.today)
+	player_label.text = "Choose your ruler" if world.player == 0 else world.full_name(world.player)
 
 # --- map -------------------------------------------------------------------
 
@@ -388,6 +550,16 @@ func _refresh_map() -> void:
 			var faith_name := Beliefs.county_faith(world, t.province)
 			colour = Color({"Catholic": "c2a24a", "Orthodox": "8a4a8a", "Sunni": "3a8a5a", "Shia": "2a7a7a",
 				"Jewish": "4a6ad0", "Hindu": "d07a3a", "Buddhist": "c0503a", "Old ways": "7a6a5a"}.get(faith_name, "d040a0"))
+		elif mode == "Opinion":
+			var viewer := world.player if world.player != 0 else selected
+			var other: int = chain.back().holder
+			var value := 100 if other == viewer else Opinion.total(world, other, viewer)
+			colour = Color("#8f3a2c").lerp(Color("#b9a35a"), clampf((value + 60) / 60.0, 0, 1)).lerp(
+				Color("#3f8a52"), clampf(value / 60.0, 0, 1))
+			alpha = 0.62
+		elif mode == "Wealth":
+			colour = Color("#3b3550").lerp(Color("#e8c04a"), clampf(t.development / 12.0, 0, 1))
+			alpha = 0.66
 		elif mode == "Terrain":
 			alpha = 0.0
 		colour.a = alpha
@@ -403,7 +575,8 @@ func _refresh_map() -> void:
 			if held.province != 0:
 				rank = 2 if held.id == t.id and _rank_of(t.holder) >= Title.DUCHY else 1
 				break
-		plates[t.province] = {"text": p.name, "colour": Color(shown.colour) if shown.colour != "" else Color.GRAY,
+		var banner: Title = chain.back()
+		plates[t.province] = {"text": p.name, "arms": Arms.of(banner.id, banner.colour),
 			"rank": rank if holder.is_alive() else 1}
 	map.plates = plates
 	map.realm_names = []
@@ -430,6 +603,22 @@ func _rank_of(id: int) -> int:
 	for t in world.titles_of(id):
 		best = maxi(best, t.tier)
 	return best
+
+## Holding a finger on a county sums it up.
+func _on_province_held(id: int) -> void:
+	var t := Realm.county(world, id)
+	if t == null:
+		return
+	var p: Dictionary = world.provinces[id - 1]
+	var lines: Array[String] = ["Held by %s" % world.full_name(t.holder)]
+	var top: Title = _chain(t).back()
+	if top != t:
+		lines.append("Part of %s" % top.name)
+	lines.append("%s · %s" % [Beliefs.county_culture(world, id), Beliefs.county_faith(world, id)])
+	lines.append("%s · wealth %d%s" % [p.terrain.capitalize(), t.development, " · on the coast" if p.coastal else ""])
+	if not t.buildings.is_empty():
+		lines.append("Built: " + ", ".join(t.buildings.map(func(b: String) -> String: return world.config.economy.buildings[b].name)))
+	message(t.name, "\n".join(lines))
 
 func _on_province(id: int) -> void:
 	if moving_army:
@@ -490,9 +679,10 @@ func _family(heading: String, ids: Array) -> void:
 func show_character(id: int) -> void:
 	selected = id
 	page = "Person"
-	for name: String in tabs:
-		tabs[name].disabled = name == page
+	_mark_tab()
 	_clear_panel()
+	_head(world.full_name(id), id)
+	panel_scroll.scroll_vertical = 0
 	var c: Character = world.characters[id]
 	var head := HBoxContainer.new()
 	panel_box.add_child(head)
@@ -501,7 +691,8 @@ func show_character(id: int) -> void:
 		_person_card(head, c.spouse, "spouse")
 	var held := world.titles_of(id)
 	held.sort_custom(func(a: Title, b: Title) -> bool: return a.tier > b.tier or (a.tier == b.tier and a.id < b.id))
-	_label(panel_box, ("%s  (%s)" % [c.name, held[0].name]) if not held.is_empty() else c.name, 22, "#f4e6c0")
+	if not held.is_empty():
+		_label(panel_box, held[0].name, 22, "#f2e4bd")
 	var facts: Array[String] = ["aged %d" % world.age(c) if c.is_alive() else "died %s" % Calendar.text(c.death)]
 	if c.dynasty != 0:
 		facts.append(world.dynasties[c.dynasty])

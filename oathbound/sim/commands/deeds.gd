@@ -393,3 +393,54 @@ class Answer extends Command:
 			return q.id == question and q.ruler == actor) else "nothing to answer"
 	func execute(w: World) -> void:
 		Events.answer(w, question, choice)
+
+## A great ambition: once per ruling house.
+class Decide extends Command:
+	var actor: int
+	var id: String
+	func _init(by: int, decision: String) -> void:
+		actor = by
+		id = decision
+	func entry(w: World) -> Dictionary:
+		for d: Dictionary in w.config.decisions:
+			if d.id == id:
+				return d
+		return {}
+	func key(w: World) -> String:
+		var house: int = w.characters[actor].dynasty
+		return "%s/%d" % [id, house if house != 0 else -actor]
+	func validate(w: World) -> String:
+		var d := entry(w)
+		if d.is_empty() or Realm.primary(w, actor) == null:
+			return "only a ruler can do this"
+		if w.store.get("decided", {}).has(key(w)):
+			return "your house has done this"
+		var held: Dictionary = {}
+		for t: Title in Realm.counties(w, actor):
+			held[t.id] = true
+			held[t.name] = true
+		for place: String in d.get("hold", []):
+			if not held.has("County of " + place):
+				return "you do not hold " + place
+		if d.has("realm"):
+			for title: Title in w.titles.values():
+				if title.name == d.realm:
+					var missing: int = Realm.index(w).under.get(title.id, []).filter(
+						func(t: Title) -> bool: return not held.has(t.id)).size()
+					if missing > 0:
+						return "%d counties still to win" % missing
+		if w.characters[actor].gold < d.get("cost", 0):
+			return "not enough gold"
+		return ""
+	func execute(w: World) -> void:
+		var d := entry(w)
+		var c: Character = w.characters[actor]
+		c.gold += d.get("gold", 0) - d.get("cost", 0)
+		c.prestige += d.get("prestige", 0)
+		c.piety += d.get("piety", 0)
+		if c.dynasty != 0:
+			Legacy.house(w, c.dynasty).renown += d.get("renown", 0)
+		if not w.store.has("decided"):
+			w.store.decided = {}
+		w.store.decided[key(w)] = w.today
+		w.note("%s: %s." % [w.full_name(actor), d.name])

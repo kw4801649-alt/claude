@@ -1,0 +1,17 @@
+{"entries": [
+{"id": "england", "name": "Master of England", "text": "Hold every county of England, yourself or through your vassals.", "realm": "Kingdom of England", "prestige": 3000, "piety": 500, "renown": 200},
+{"id": "france", "name": "Make the crown of France real", "text": "Hold every county of France. No Capetian yet has.", "realm": "Kingdom of France", "prestige": 4000, "renown": 250},
+{"id": "britain", "name": "Lord of all Britain", "text": "Hold London, Edinburgh, Dublin and Aberffraw.", "hold": ["London","Edinburgh","Dublin","Aberffraw"], "prestige": 4000, "renown": 300},
+{"id": "northsea", "name": "The North Sea empire", "text": "Rebuild Cnut's realm: hold London, Roskilde and Nidaros.", "hold": ["London","Roskilde","Nidaros"], "prestige": 3500, "renown": 300},
+{"id": "charlemagne", "name": "Heir of Charlemagne", "text": "Hold Aachen, Paris, Rome and Pavia.", "hold": ["Aachen","Paris","Rome","Pavia"], "prestige": 6000, "piety": 2000, "renown": 500},
+{"id": "toledo", "name": "Restore the old Spain", "text": "Hold Toledo, Seville, Cordoba and Granada.", "hold": ["Toledo","Seville","Cordoba","Granada"], "prestige": 3000, "piety": 1500, "renown": 250},
+{"id": "rome", "name": "Guardian of Rome", "text": "Hold the city of Rome.", "hold": ["Rome"], "prestige": 1500, "piety": 1500, "renown": 150},
+{"id": "constantinople", "name": "The Queen of Cities", "text": "Hold Constantinople.", "hold": ["Constantinople"], "prestige": 4000, "renown": 300},
+{"id": "jerusalem", "name": "Keeper of the Holy City", "text": "Hold Jerusalem.", "hold": ["Jerusalem"], "piety": 3000, "prestige": 1000, "renown": 250},
+{"id": "nile", "name": "Lord of the Nile", "text": "Hold Cairo, Alexandria and Aswan.", "hold": ["Cairo","Alexandria","Aswan"], "prestige": 3000, "gold": 2000, "renown": 250},
+{"id": "silk", "name": "Master of the Silk Road", "text": "Hold Merv, Bukhara, Samarkand and Kashgar.", "hold": ["Merv","Bukhara","Samarkand","Kashgar"], "prestige": 3000, "gold": 3000, "renown": 250},
+{"id": "india", "name": "Conqueror of the quarters", "text": "Hold Kannauj, Kalyani and Thanjavur.", "hold": ["Kannauj","Kalyani","Thanjavur"], "prestige": 5000, "renown": 400},
+{"id": "heaven", "name": "All under heaven", "text": "Hold Kaifeng, Youzhou and Chengdu.", "hold": ["Kaifeng","Youzhou","Chengdu"], "prestige": 6000, "renown": 500},
+{"id": "church", "name": "Raise a great house of worship", "text": "Stone, glass and twenty years of masons.", "cost": 3000, "piety": 2500, "prestige": 500, "renown": 100},
+{"id": "annals", "name": "Have your family's deeds written", "text": "A patient scholar, much vellum, and only the flattering parts.", "cost": 1000, "prestige": 300, "renown": 150}
+]}
