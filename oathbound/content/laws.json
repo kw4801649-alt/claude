@@ -1,0 +1,13 @@
+{
+  "male_only_primogeniture": {"type": "primogeniture", "gender": "male_only"},
+  "male_preference_primogeniture": {"type": "primogeniture", "gender": "male_preference"},
+  "equal_primogeniture": {"type": "primogeniture", "gender": "equal"},
+  "female_preference_primogeniture": {"type": "primogeniture", "gender": "female_preference"},
+  "female_only_primogeniture": {"type": "primogeniture", "gender": "female_only"},
+  "male_only_partition": {"type": "partition", "gender": "male_only"},
+  "male_preference_partition": {"type": "partition", "gender": "male_preference"},
+  "equal_partition": {"type": "partition", "gender": "equal"},
+  "male_only_elective": {"type": "elective", "gender": "male_only"},
+  "male_preference_elective": {"type": "elective", "gender": "male_preference"},
+  "equal_elective": {"type": "elective", "gender": "equal"}
+}

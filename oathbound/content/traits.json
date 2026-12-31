@@ -1,0 +1,20 @@
+{
+  "keen_mind": {"kind": "congenital", "inherit": 250, "mutate": 8, "opposite": "slow_wit",
+    "skills": {"diplomacy": 2, "war": 2, "stewardship": 2, "intrigue": 2, "learning": 2}},
+  "slow_wit": {"kind": "congenital", "inherit": 250, "mutate": 8, "opposite": "keen_mind",
+    "skills": {"diplomacy": -2, "war": -2, "stewardship": -2, "intrigue": -2, "learning": -2}},
+  "hardy": {"kind": "congenital", "inherit": 300, "mutate": 10, "opposite": "frail", "health": 200},
+  "frail": {"kind": "congenital", "inherit": 300, "mutate": 10, "opposite": "hardy", "health": -200},
+  "fruitful": {"kind": "congenital", "inherit": 200, "mutate": 6, "fertility": 300},
+  "bold": {"kind": "personality", "inherit": 200, "opposite": "cautious", "skills": {"war": 2}},
+  "cautious": {"kind": "personality", "inherit": 200, "opposite": "bold", "skills": {"intrigue": 1}},
+  "gregarious": {"kind": "personality", "inherit": 200, "opposite": "reserved", "skills": {"diplomacy": 2}},
+  "reserved": {"kind": "personality", "inherit": 200, "opposite": "gregarious", "skills": {"learning": 1}},
+  "diligent": {"kind": "personality", "inherit": 200, "opposite": "idle", "skills": {"stewardship": 2}},
+  "idle": {"kind": "personality", "inherit": 200, "opposite": "diligent", "skills": {"stewardship": -2}},
+  "envoy_schooled": {"kind": "education", "skills": {"diplomacy": 4}},
+  "arms_schooled": {"kind": "education", "skills": {"war": 4}},
+  "steward_schooled": {"kind": "education", "skills": {"stewardship": 4}},
+  "court_schooled": {"kind": "education", "skills": {"intrigue": 4}},
+  "cloister_schooled": {"kind": "education", "skills": {"learning": 4}}
+}

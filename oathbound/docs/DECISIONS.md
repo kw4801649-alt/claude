@@ -12,3 +12,8 @@
 | 2026-12-31 | Two phases: the game, then depth and the world | Owner asked | made |
 | 2026-12-31 | Phase 2 does depth before world expansion | New systems need data each region would otherwise be revisited for | proposed |
 | 2026-12-31 | 2D portraits, not 3D | Effort and size budget | proposed |
+| 2026-12-31 | Godot 4.8 with GUT 9.7.1 | Tests run on 4.8, so no fallback | made |
+| 2026-12-31 | Marriage is man and woman, both 16+, no close kin | Period setting; revisit with faith rules at M6 | made |
+| 2026-12-31 | A plain `Matchmaker` arranges marriages | Population needs it before the M5 AI | made |
+| 2026-12-31 | Soft population cap in `content/life.json` | Keeps long runs bounded on a small test realm | made |
+| 2026-12-31 | Command log, change records and tunable schema checks deferred | Nothing consumes them until saves and UI (M3/M4) | made |

@@ -1,0 +1,19 @@
+{
+  "adult_age": 16,
+  "education_age": 6,
+  "mortality_yearly_per_100k": [[0, 12000], [1, 2500], [5, 500], [16, 800], [31, 1300],
+    [46, 2600], [56, 5000], [66, 10000], [76, 20000], [86, 40000]],
+  "illness_monthly_per_100k": 600,
+  "recovery_monthly_per_1000": 350,
+  "illness_death_multiplier": 5,
+  "injury_monthly_per_100k": 60,
+  "injury_health_loss": 100,
+  "conception_monthly_per_1000": 35,
+  "fertile_from": 16,
+  "fertile_to": 45,
+  "large_family": 5,
+  "gestation_days": 270,
+  "gestation_spread": 15,
+  "maternal_death_per_1000": 12,
+  "population_cap": 600
+}

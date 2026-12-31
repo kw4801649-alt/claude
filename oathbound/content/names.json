@@ -1,0 +1,9 @@
+{
+  "m": ["Aldric", "Bertram", "Cedany", "Drogo", "Edwin", "Fulk", "Gerold", "Hamelin", "Ivo",
+    "Leofric", "Odo", "Ranulf", "Siward", "Theobald", "Walter", "Ymbert"],
+  "f": ["Adela", "Beatrix", "Cecily", "Edith", "Emma", "Gisela", "Hawise", "Isolde", "Judith",
+    "Matilda", "Oda", "Rohese", "Sibyl", "Ysolt"],
+  "house": ["Ambergate", "Brackenholt", "Coldmere", "Dunwold", "Elmstrand", "Fallowby",
+    "Greyford", "Harrowick", "Ivymoor", "Kestrel Down", "Larchwell", "Mossgarth", "Netherby",
+    "Osierholm", "Pinfold", "Ravenscar", "Saltmarsh", "Thornwick", "Underhay", "Wychcombe"]
+}

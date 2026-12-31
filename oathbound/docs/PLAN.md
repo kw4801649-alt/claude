@@ -18,15 +18,15 @@ and will be sharpened, and approved by you, before each milestone starts.
 Builds: toolchain, GUT, World/RNG/scheduler/Command core, characters, dynasties, titles,
 mortality, pregnancy, inheritance of traits, succession, text log, small test APK.
 
-- [ ] Godot and GUT versions pinned; one command runs all tests headless.
-- [ ] Tests cover primogeniture, partition, elective, male preference and the other gender
+- [x] Godot and GUT versions pinned; one command runs all tests headless.
+- [x] Tests cover primogeniture, partition, elective, male preference and the other gender
       rules, grandchildren by a dead heir, siblings, wider kin, child heir with regency,
       claimants, and no heir.
-- [ ] Invalid commands are rejected with a reason and leave the state hash unchanged.
-- [ ] Same seed and commands give the same hash in two separate processes.
-- [ ] A 200-year run on an invented test dynasty set has no crash, no holderless title and
-      a population that stays within a stated band.
-- [ ] `sim/` imports no Node or UI class (tested).
+- [x] Invalid commands are rejected with a reason and leave the state hash unchanged.
+- [x] Same seed and commands give the same hash in two separate processes.
+- [x] A 200-year run on an invented test dynasty set has no crash, no holderless title and
+      a population that stays within a stated band (20 to 900 living).
+- [x] `sim/` imports no Node or UI class (tested).
 - [ ] (tablet) A minimal APK installs, runs a chosen seed and shows the log in landscape.
 
 The APK is an addition to your brief (first APK was at M3): with no computer it is how you

@@ -1,0 +1,277 @@
+{
+ "start": [
+  1066,
+  1,
+  6
+ ],
+ "provenance": "generated",
+ "people": [
+  {
+   "key": "lord0",
+   "name": "Aldric",
+   "sex": "m",
+   "age": 44,
+   "dynasty": "Aldermarch"
+  },
+  {
+   "key": "wife0",
+   "name": "Adela",
+   "sex": "f",
+   "age": 38,
+   "spouse": "lord0"
+  },
+  {
+   "key": "son0",
+   "name": "Edwin",
+   "sex": "m",
+   "age": 17,
+   "father": "lord0",
+   "mother": "wife0"
+  },
+  {
+   "key": "dau0",
+   "name": "Isolde",
+   "sex": "f",
+   "age": 14,
+   "father": "lord0",
+   "mother": "wife0"
+  },
+  {
+   "key": "lord1",
+   "name": "Bertram",
+   "sex": "m",
+   "age": 38,
+   "dynasty": "Brackenholt"
+  },
+  {
+   "key": "wife1",
+   "name": "Beatrix",
+   "sex": "f",
+   "age": 32,
+   "spouse": "lord1"
+  },
+  {
+   "key": "son1",
+   "name": "Ranulf",
+   "sex": "m",
+   "age": 11,
+   "father": "lord1",
+   "mother": "wife1"
+  },
+  {
+   "key": "dau1",
+   "name": "Judith",
+   "sex": "f",
+   "age": 8,
+   "father": "lord1",
+   "mother": "wife1"
+  },
+  {
+   "key": "lord2",
+   "name": "Drogo",
+   "sex": "m",
+   "age": 41,
+   "dynasty": "Coldmere"
+  },
+  {
+   "key": "wife2",
+   "name": "Cecily",
+   "sex": "f",
+   "age": 35,
+   "spouse": "lord2"
+  },
+  {
+   "key": "son2",
+   "name": "Siward",
+   "sex": "m",
+   "age": 14,
+   "father": "lord2",
+   "mother": "wife2"
+  },
+  {
+   "key": "dau2",
+   "name": "Matilda",
+   "sex": "f",
+   "age": 11,
+   "father": "lord2",
+   "mother": "wife2"
+  },
+  {
+   "key": "lord3",
+   "name": "Fulk",
+   "sex": "m",
+   "age": 35,
+   "dynasty": "Dunwold"
+  },
+  {
+   "key": "wife3",
+   "name": "Edith",
+   "sex": "f",
+   "age": 29,
+   "spouse": "lord3"
+  },
+  {
+   "key": "son3",
+   "name": "Walter",
+   "sex": "m",
+   "age": 8,
+   "father": "lord3",
+   "mother": "wife3"
+  },
+  {
+   "key": "dau3",
+   "name": "Oda",
+   "sex": "f",
+   "age": 5,
+   "father": "lord3",
+   "mother": "wife3"
+  },
+  {
+   "key": "lord4",
+   "name": "Gerold",
+   "sex": "m",
+   "age": 50,
+   "dynasty": "Elmstrand"
+  },
+  {
+   "key": "wife4",
+   "name": "Emma",
+   "sex": "f",
+   "age": 44,
+   "spouse": "lord4"
+  },
+  {
+   "key": "son4",
+   "name": "Leofric",
+   "sex": "m",
+   "age": 23,
+   "father": "lord4",
+   "mother": "wife4"
+  },
+  {
+   "key": "dau4",
+   "name": "Rohese",
+   "sex": "f",
+   "age": 20,
+   "father": "lord4",
+   "mother": "wife4"
+  },
+  {
+   "key": "lord5",
+   "name": "Ivo",
+   "sex": "m",
+   "age": 29,
+   "dynasty": "Fallowby"
+  },
+  {
+   "key": "wife5",
+   "name": "Gisela",
+   "sex": "f",
+   "age": 23,
+   "spouse": "lord5"
+  },
+  {
+   "key": "dau5",
+   "name": "Sibyl",
+   "sex": "f",
+   "age": 1,
+   "father": "lord5",
+   "mother": "wife5"
+  },
+  {
+   "key": "lord6",
+   "name": "Odo",
+   "sex": "m",
+   "age": 33,
+   "dynasty": "Greyford"
+  },
+  {
+   "key": "wife6",
+   "name": "Hawise",
+   "sex": "f",
+   "age": 27,
+   "spouse": "lord6"
+  },
+  {
+   "key": "son6",
+   "name": "Theobald",
+   "sex": "m",
+   "age": 6,
+   "father": "lord6",
+   "mother": "wife6"
+  },
+  {
+   "key": "dau6",
+   "name": "Ysolt",
+   "sex": "f",
+   "age": 3,
+   "father": "lord6",
+   "mother": "wife6"
+  }
+ ],
+ "titles": [
+  {
+   "key": "crown",
+   "name": "the Crown of Vellmark",
+   "tier": 3,
+   "holder": "lord0",
+   "law": "male_preference_elective"
+  },
+  {
+   "key": "north",
+   "name": "the Duchy of Highfell",
+   "tier": 2,
+   "holder": "lord1",
+   "law": "male_preference_primogeniture",
+   "liege": "crown"
+  },
+  {
+   "key": "south",
+   "name": "the Duchy of Lowmere",
+   "tier": 2,
+   "holder": "lord2",
+   "law": "male_preference_partition",
+   "liege": "crown"
+  },
+  {
+   "key": "c1",
+   "name": "the County of Ashby",
+   "tier": 1,
+   "holder": "lord3",
+   "law": "male_only_primogeniture",
+   "liege": "north"
+  },
+  {
+   "key": "c2",
+   "name": "the County of Birk",
+   "tier": 1,
+   "holder": "lord4",
+   "law": "equal_primogeniture",
+   "liege": "north"
+  },
+  {
+   "key": "c3",
+   "name": "the County of Croft",
+   "tier": 1,
+   "holder": "lord5",
+   "law": "male_preference_primogeniture",
+   "liege": "south"
+  },
+  {
+   "key": "c4",
+   "name": "the County of Denholm",
+   "tier": 1,
+   "holder": "lord6",
+   "law": "male_preference_partition",
+   "liege": "south"
+  },
+  {
+   "key": "c5",
+   "name": "the County of Eskdale",
+   "tier": 1,
+   "holder": "lord2",
+   "law": "male_preference_partition",
+   "liege": "south"
+  }
+ ]
+}
