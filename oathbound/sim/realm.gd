@@ -41,12 +41,16 @@ static func index(w: World) -> Dictionary:
 	rulers.sort()
 	var counties: Dictionary = {}
 	var by_province: Dictionary = {}
+	var under: Dictionary = {}  # title id -> counties below it in law
 	for t: Title in w.titles.values():
 		if t.province == 0:
 			continue
 		by_province[t.province] = t
 		var seen: Dictionary = {}
 		for link in chain(w, t):
+			if not under.has(link.id):
+				under[link.id] = []
+			under[link.id].append(t)
 			if not seen.has(link.holder):
 				seen[link.holder] = true
 				if not counties.has(link.holder):
@@ -59,7 +63,7 @@ static func index(w: World) -> Dictionary:
 			if not vassals.has(lord):
 				vassals[lord] = []
 			vassals[lord].append(id)
-	w.cache = {"rulers": rulers, "counties": counties, "vassals": vassals, "by_province": by_province}
+	w.cache = {"rulers": rulers, "counties": counties, "vassals": vassals, "by_province": by_province, "under": under}
 	return w.cache
 
 static func county(w: World, province: int) -> Title:

@@ -3,9 +3,9 @@ extends RefCounted
 ## Arranges marriages for people close to a title. Stand-in until the M5 AI.
 
 func act(world: World) -> void:
-	var month: int = Calendar.ymd(world.today)[1]
+	var turn := world.today % 360
 	for id: int in world.living.keys():
-		if (id + month) % 12 != 0 or id == world.player:
+		if id % 360 != turn or id == world.player:
 			continue
 		var c: Character = world.characters[id]
 		var years := world.age(c)
@@ -35,9 +35,12 @@ func _find(world: World, c: Character) -> int:
 		if id == world.player or other.sex == c.sex or other.spouse != 0 or (c.dynasty != 0 and other.dynasty == c.dynasty):
 			continue
 		var years := world.age(other)
-		if years >= world.config.adult_age and years <= 40 and _noble(world, other, 2) \
-				and not Kinship.close(world, c.id, id):
+		if years >= world.config.adult_age and years <= 40 and _noble(world, other, 2):
 			options.append(id)
-	if options.is_empty():
-		return 0
-	return options[world.rng.below("match", options.size())]
+	# Checking kinship is the slow part, so only test the ones actually drawn.
+	while not options.is_empty():
+		var at := world.rng.below("match", options.size())
+		if not Kinship.close(world, c.id, options[at]):
+			return options[at]
+		options.remove_at(at)
+	return 0

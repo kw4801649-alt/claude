@@ -13,17 +13,24 @@ static func advance(world: World, days: int, agents: Array = []) -> void:
 				"birth":
 					Life.deliver(world, data.mother, data.father)
 		War.day(world)
-		if Calendar.ymd(world.today)[2] == 1:
-			if not world.provinces.is_empty():
-				Economy.monthly(world)
-				Economy.finish_buildings(world)
-				War.month(world)
-				Opinion.expire(world)
-				Court.monthly(world)
-				Politics.monthly(world)
-				Intrigue.monthly(world)
-				Legacy.monthly(world)
-				Beliefs.monthly(world)
-				Events.monthly(world)
-			for agent: RefCounted in agents:
-				agent.act(world)
+		if not world.provinces.is_empty():
+			_systems(world, Calendar.ymd(world.today)[2])
+		# Agents run every day and each spreads its own work.
+		for agent: RefCounted in agents:
+			agent.act(world)
+
+## Each monthly system has its own day, so no single day carries them all.
+static func _systems(world: World, day: int) -> void:
+	match day:
+		1: Economy.monthly(world)
+		3:
+			Economy.finish_buildings(world)
+			War.month(world)
+		6:
+			Opinion.expire(world)
+			Court.monthly(world)
+		9: Politics.monthly(world)
+		12: Intrigue.monthly(world)
+		15: Legacy.monthly(world)
+		18: Beliefs.monthly(world)
+		21: Events.monthly(world)

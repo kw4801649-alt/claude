@@ -1,18 +1,18 @@
 class_name RulerAI
 extends RefCounted
-## Every computer ruler thinks once a quarter and leads armies monthly. It only uses Commands.
+## Every computer ruler thinks once a quarter and leads armies monthly, each on their own day.
+## It only uses Commands.
 ## score = gain * ambition - risk * caution + relationship + noise
 
 func act(w: World) -> void:
-	var month: int = Calendar.ymd(w.today)[1]
-	for id in Realm.rulers(w).duplicate():
-		if id == w.player or not w.characters[id].is_alive():
+	for id: int in Realm.rulers(w).duplicate():
+		if id == w.player or not w.characters[id].is_alive() or (w.today + id) % 30 != 0:
 			continue
 		if not War.of(w, id).is_empty():
 			_campaign(w, id)
 		elif not War.army_of(w, id).is_empty():
 			w.apply(Act.Disband.new(id))
-		if (id + month) % 3 == 0 and w.age(w.characters[id]) >= w.config.adult_age:
+		if (w.today + id) % 90 == 0 and w.age(w.characters[id]) >= w.config.adult_age:
 			_think(w, id)
 
 func _think(w: World, id: int) -> void:

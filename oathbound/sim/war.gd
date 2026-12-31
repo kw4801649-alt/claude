@@ -23,12 +23,8 @@ static func defender_for(w: World, attacker: int, title: Title) -> int:
 	var top := Realm.top_liege(w, holder)
 	return holder if top == Realm.top_liege(w, attacker) else top
 
-static func target_counties(w: World, title: Title) -> Array[Title]:
-	var out: Array[Title] = []
-	for t: Title in w.titles.values():
-		if t.province != 0 and Realm.chain(w, t).has(title):
-			out.append(t)
-	return out
+static func target_counties(w: World, title: Title) -> Array:
+	return Realm.index(w).under.get(title.id, [])
 
 ## Why this war may not be declared, or "".
 static func objection(w: World, attacker: int, title: Title, cb: String) -> String:
