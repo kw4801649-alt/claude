@@ -64,6 +64,7 @@ func _ready() -> void:
 			selected = t.holder
 	set_mode(mode)
 	show_character(selected)
+	_update_alerts()
 	_frame_normandy.call_deferred()
 	_load_ms = Time.get_ticks_msec() - started
 	_year = Calendar.ymd(world.today)[0]

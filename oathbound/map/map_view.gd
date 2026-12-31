@@ -353,8 +353,8 @@ func _draw_plates() -> void:
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#f0e4c2"))
 				_overlay.draw_texture_rect(plate.arms, Rect2(centre + Vector2(-12, -23), Vector2(24, 27)), false)
 				continue
-		if zoom >= 0.36:
-			_draw_keep(centre, clampf(zoom, 0.7, 1.3))
+		if zoom >= 0.55:
+			_draw_keep(centre, clampf(zoom * 0.7, 0.6, 1.1))
 	for army: Array in armies:
 		var at := screen_of(army[0]) + Vector2(0, -34)
 		if view.has_point(at):

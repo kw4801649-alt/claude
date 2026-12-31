@@ -132,11 +132,12 @@ def draw_layer(draw, name, x0, y0, w, h, scale, **line):
             draw.polygon(local, fill=255 if name != "ne_10m_lakes" else 0)
 
 def land_mask(x0, y0, w, h, scale):
-    image = Image.new("L", (w, h), 0)
+    """How much of each pixel is land, 0 to 1: drawn at twice the size so coasts come out smooth."""
+    image = Image.new("L", (w * 2, h * 2), 0)
     draw = ImageDraw.Draw(image)
-    draw_layer(draw, "ne_10m_land", x0, y0, w, h, scale)
-    draw_layer(draw, "ne_10m_lakes", x0, y0, w, h, scale)
-    return np.asarray(image) > 127
+    draw_layer(draw, "ne_10m_land", x0, y0, w * 2, h * 2, scale * 2)
+    draw_layer(draw, "ne_10m_lakes", x0, y0, w * 2, h * 2, scale * 2)
+    return np.asarray(image.resize((w, h), Image.BOX), np.float32) / 255.0
 
 def tree_stamps(size):
     """A few small painted trees: shadow, crown, lit side."""
@@ -162,7 +163,8 @@ def paint(x0, y0, w, h, scale, dem_zoom, margin=24):
     """An RGB block and its land mask."""
     W, H = w + 2 * margin, h + 2 * margin
     ox, oy = x0 - margin / scale, y0 - margin / scale
-    land = land_mask(ox, oy, W, H, scale)
+    cover = land_mask(ox, oy, W, H, scale)
+    land = cover > .5
     elev = elevation(dem_zoom, ox, oy, W, H, scale)
     colour, lat = land_colour(ox, oy, W, H, scale)
     def grain(cell, shift=0):
@@ -193,16 +195,17 @@ def paint(x0, y0, w, h, scale, dem_zoom, margin=24):
     sea *= (1 + (grain(70, 6) - .5) * .10 + (grain(12, 7) - .5) * .06 + (grain(2.0, 8) - .5) * .05)[..., None]
     surf = np.clip(1 - np.abs(offshore - 5.5) / .7, 0, 1) * (grain(3, 9) > .45)
     sea += surf[..., None] * 24
-    out = np.where(land[..., None], ground, sea)
+    out = ground * cover[..., None] + sea * (1 - cover[..., None])
     image = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
     del out, ground, sea
     # Rivers, wider for greater ones.
-    water = Image.new("L", (W, H), 0)
+    water = Image.new("L", (W * 2, H * 2), 0)
     draw = ImageDraw.Draw(water)
     for name, wide in (("ne_10m_rivers_lake_centerlines", 1.5), ("ne_10m_rivers_europe", .7)):
-        draw_layer(draw, name, ox, oy, W, H, scale, fill=255, width=max(1, round(wide * scale)))
-    water = np.asarray(water) > 0
-    image.paste((62, 108, 132), mask=Image.fromarray(water & land))
+        draw_layer(draw, name, ox, oy, W * 2, H * 2, scale * 2, fill=255, width=max(2, round(wide * scale * 2)))
+    water = np.asarray(water.resize((W, H), Image.BOX))
+    image.paste((62, 108, 132), mask=Image.fromarray((water * cover).astype(np.uint8)))
+    water = water > 60
     # Forests: painted trees on green lowland, thicker in some places than others.
     greenness = colour[..., 1] - (colour[..., 0] + colour[..., 2]) / 2
     wood = land & ~water & (greenness > 2) & (elev < 1900) & (np.abs(lat)[:, None] < 68) \
@@ -225,7 +228,7 @@ def paint(x0, y0, w, h, scale, dem_zoom, margin=24):
     edge[:-1] |= land[:-1] != land[1:]
     edge[:, :-1] |= land[:, :-1] != land[:, 1:]
     array = np.array(image)
-    array[edge] = (array[edge] * .25 + np.array([214, 200, 160]) * .75).astype(np.uint8)
+    array[edge] = (array[edge] * .5 + np.array([214, 200, 160]) * .5).astype(np.uint8)
     return array[margin:margin + h, margin:margin + w], land[margin:margin + h, margin:margin + w]
 
 # --- whole levels ----------------------------------------------------------

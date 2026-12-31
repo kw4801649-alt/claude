@@ -9,7 +9,7 @@
 {"date": [1085,3,1], "title": "Toledo", "text": "The old Visigothic capital is within Castile's reach.", "attacker": "Kingdom of Castile", "target": "County of Toledo"},
 {"date": [1086,8,1], "title": "The great survey", "text": "England's king has every hide, plough and pig written down, so that none may dispute what he is owed."},
 {"date": [1095,11,27], "title": "Deus vult", "text": "At Clermont the pope calls the knights of the west to march on Jerusalem. Thousands sew crosses to their cloaks."},
-{"date": [1096,8,15], "title": "The armies set out", "text": "The first great host of the crusade takes the road east.", "attacker": "Duchy of Toulouse", "target": "County of Jerusalem"},
+{"date": [1096,8,15], "title": "The armies set out", "text": "The first great host of the crusade takes the road east.", "attacker": "County of Toulouse", "target": "County of Jerusalem"},
 {"date": [1096,9,1], "title": "The Normans take the cross", "text": "Another army sails to join the march on the Holy City.", "attacker": "Duchy of Normandy", "target": "County of Jerusalem"},
 {"date": [1122,9,23], "title": "A bargain at Worms", "text": "Emperor and pope divide between them the making of bishops, and a generation's quarrel ends."},
 {"date": [1187,7,1], "title": "The call for Jerusalem", "text": "Egypt's armies gather to take back the Holy City.", "attacker": "Fatimid Caliphate", "target": "County of Jerusalem"},

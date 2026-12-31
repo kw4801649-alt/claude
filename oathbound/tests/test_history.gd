@@ -17,8 +17,8 @@ func _attackers(on: String) -> Array:
 
 func test_the_two_invasions_of_1066_happen() -> void:
 	var norway := _title("Kingdom of Norway").holder
-	var normandy := _title("Duchy of Normandy").holder
 	Simulation.advance(w, 290)  # into late October
+	var normandy := _title("Duchy of Normandy").holder  # an heir, if William did not live to sail
 	assert_has(_attackers("Kingdom of England"), norway)
 	assert_has(_attackers("Kingdom of England"), normandy)
 	assert_gt(w.store.news.size(), 1)

@@ -17,10 +17,12 @@ static func day(w: World) -> void:
 	w.store.history_next = next
 
 static func _find(w: World, title_name: String) -> Title:
+	var best: Title = null
+	# A realm and its chief county can share a name: the realm is meant.
 	for t: Title in w.titles.values():
-		if t.name == title_name:
-			return t
-	return null
+		if t.name == title_name and (best == null or t.tier > best.tier):
+			best = t
+	return best
 
 static func _happen(w: World, entry: Dictionary) -> void:
 	if entry.has("attacker"):

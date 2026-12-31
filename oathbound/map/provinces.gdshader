@@ -64,12 +64,12 @@ void fragment() {
 			int far = id_at(ivec2(round(t + dir * max(reach * 5.0, 1.5))), size);
 			if (far > 0 && distance(colour_of(far).rgb, mine.rgb) > 0.02) near_realm = true;
 		}
-		base.rgb = mix(base.rgb, base.rgb * mine.rgb * 2.1, mine.a * 0.55);
-		base.rgb = mix(base.rgb, mine.rgb, clamp(mine.a * (near_realm ? 1.15 : 0.55), 0.0, 0.8));
+		base.rgb = mix(base.rgb, base.rgb * mine.rgb * 1.75, mine.a * 0.6);
+		base.rgb = mix(base.rgb, mine.rgb, clamp(mine.a * (near_realm ? 1.1 : 0.4), 0.0, 0.8));
 		if (realm) {
 			base.rgb = mix(base.rgb, vec3(0.10, 0.07, 0.04), 1.0 - smoothstep(1.6, 2.8, edge));
 		} else if (county) {
-			base.rgb = mix(base.rgb, vec3(0.13, 0.09, 0.05), 0.55 * (1.0 - smoothstep(0.4, 1.4, edge)));
+			base.rgb = mix(base.rgb, vec3(0.13, 0.09, 0.05), 0.42 * (1.0 - smoothstep(0.3, 1.2, edge)));
 		}
 		if (id == selected) {
 			float rim = county ? 1.0 - smoothstep(1.5, 3.0, edge) : 0.0;
