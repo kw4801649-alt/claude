@@ -7,7 +7,10 @@ Rebuild: `python3 pipeline/fetch_people.py && python3 pipeline/build.py && pytho
 |---|---|---|---|
 | People, family links, dynasties, marriage dates | https://query.wikidata.org | CC0 | 2026-12-31 |
 | Land, lakes, rivers (10m) | https://naciscdn.org/naturalearth/10m/physical/ | Public domain | 2026-12-31 |
-| Elevation (terrarium tiles, zoom 7 for western Europe, zoom 6 for the world) | https://s3.amazonaws.com/elevation-tiles-prod/terrarium/ | Attribution to Tilezen and source agencies (credits screen); see https://github.com/tilezen/joerd/blob/master/docs/attribution.md | 2026-12-31 |
+| Elevation (terrarium tiles: zoom 8 western Europe, zoom 7 world painting; zoom 6 and 7 for terrain types) | https://s3.amazonaws.com/elevation-tiles-prod/terrarium/ | Attribution to Tilezen and source agencies (credits screen); see https://github.com/tilezen/joerd/blob/master/docs/attribution.md | 2026-12-31 |
+| Land colour (Natural Earth II, 10m, `NE2_HR_LC_SR_W`) | https://naciscdn.org/naturalearth/10m/raster/ | Public domain | 2026-12-31 |
+| Town positions for `pipeline/towns.tsv` (candidates are ours, `find_towns.py` keeps those Wikidata knows nearby) | https://query.wikidata.org | CC0 | 2026-12-31 |
+| Fonts Alegreya and Cinzel (`ui/fonts/`, with their licences) | npm `@fontsource/alegreya`, `@fontsource/cinzel` | SIL OFL 1.1 | 2026-12-31 |
 | GUT 9.7.1 (`addons/gut`, tests only, not in the APK) | https://github.com/bitwes/Gut (branch godot_4_7) | MIT (`addons/gut/LICENSE.md`) | 2026-12-31 |
 | Godot 4.8 editor and Android templates | https://downloads.godotengine.org | MIT | 2026-12-31 |
 

@@ -66,10 +66,13 @@ void fragment() {
 		}
 		base.rgb = mix(base.rgb, base.rgb * mine.rgb * 1.75, mine.a * 0.6);
 		base.rgb = mix(base.rgb, mine.rgb, clamp(mine.a * (near_realm ? 1.1 : 0.4), 0.0, 0.8));
+		// Far out, county lines fade away and realm lines thin, or they would crowd into a mesh.
+		float close_up = smoothstep(0.35, 1.1, per_texel);
 		if (realm) {
-			base.rgb = mix(base.rgb, vec3(0.10, 0.07, 0.04), 1.0 - smoothstep(1.6, 2.8, edge));
+			float thick = mix(0.9, 2.8, close_up);
+			base.rgb = mix(base.rgb, vec3(0.10, 0.07, 0.04), (1.0 - smoothstep(thick * 0.55, thick, edge)) * mix(0.6, 1.0, close_up));
 		} else if (county) {
-			base.rgb = mix(base.rgb, vec3(0.13, 0.09, 0.05), 0.42 * (1.0 - smoothstep(0.3, 1.2, edge)));
+			base.rgb = mix(base.rgb, vec3(0.13, 0.09, 0.05), 0.42 * close_up * (1.0 - smoothstep(0.3, 1.2, edge)));
 		}
 		if (id == selected) {
 			float rim = county ? 1.0 - smoothstep(1.5, 3.0, edge) : 0.0;

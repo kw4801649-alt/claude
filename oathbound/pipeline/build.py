@@ -113,7 +113,7 @@ def paint_world(ids):
     for (col, row), (path, land) in sharp.items():
         block = np.load(path)
         if land > 0.002:
-            Image.fromarray(block).save(ROOT / "map" / "hi" / f"{col}_{row}.jpg", quality=92)
+            Image.fromarray(block).save(ROOT / "map" / "hi" / f"{col}_{row}.jpg", quality=84)
         inner = Image.fromarray(block[PAD:-PAD, PAD:-PAD]).resize((half, half), Image.LANCZOS)
         middle[row * half:(row + 1) * half, col * half:(col + 1) * half] = np.asarray(inner)
     for row in range(WH // TILE):
@@ -121,10 +121,10 @@ def paint_world(ids):
         for col in range(WW // TILE):
             cols = np.arange(col * TILE - PAD, (col + 1) * TILE + PAD) % WW
             window = np.ix_(rows, cols)
-            Image.fromarray(middle[window]).save(ROOT / "map" / "world" / f"t_{col}_{row}.jpg", quality=92)
+            Image.fromarray(middle[window]).save(ROOT / "map" / "world" / f"t_{col}_{row}.jpg", quality=84)
             if ids[window].any():
                 save_ids(ids[window], ROOT / "map" / "world" / f"i_{col}_{row}.png")
-    Image.fromarray(middle).resize((WW // 4, WH // 4), Image.LANCZOS).save(ROOT / "map" / "world" / "overview.jpg", quality=92)
+    Image.fromarray(middle).resize((WW // 4, WH // 4), Image.LANCZOS).save(ROOT / "map" / "world" / "overview.jpg", quality=84)
     save_ids(ids[2::4, 2::4], ROOT / "map" / "world" / "overview_ids.png")
 
 def clear(folder):
@@ -141,9 +141,9 @@ def paint_europe():
     for (col, row), (path, land) in sharp.items():
         block = np.load(path)
         if land > 0.002:
-            Image.fromarray(block).save(ROOT / "map" / "europe" / f"{col}_{row}.jpg", quality=92)
+            Image.fromarray(block).save(ROOT / "map" / "europe" / f"{col}_{row}.jpg", quality=84)
         middle.paste(Image.fromarray(block[PAD:-PAD, PAD:-PAD]).resize((half, half), Image.LANCZOS), (col * half, row * half))
-    middle.save(ROOT / "map" / "terrain.jpg", quality=92)
+    middle.save(ROOT / "map" / "terrain.jpg", quality=84)
 
 def province_map(land, seeds):
     """Grows provinces from their centres without crossing the sea."""

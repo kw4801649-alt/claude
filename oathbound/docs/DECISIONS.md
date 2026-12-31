@@ -27,3 +27,8 @@
 | 2026-12-31 | World map drawn at half the detail of western Europe, in tiles | Memory and download size | made |
 | 2026-12-31 | Monthly systems run on different days | Keeps single days within the frame budget | made |
 | 2026-12-31 | Hold a number to explain it; tap the Menu button for tutorial and saves | Touch has no hover | made |
+| 2026-12-31 | 1,170 provinces; new county seats must be confirmed by Wikidata | Owner asked for smaller provinces with a real basis | made |
+| 2026-12-31 | Map painted by us from public-domain land colour and height data, three detail levels | Owner asked for higher quality | made |
+| 2026-12-31 | App size target about 100 MB | Owner | asked by owner |
+| 2026-12-31 | Tax and levies per county lowered, land limit raised | More, smaller counties | made |
+| 2026-12-31 | Historical events never act for the player | The player decides their own wars | made |

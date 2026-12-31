@@ -63,6 +63,9 @@ static func menu(game: Control) -> void:
 		menu(game))
 	game._button(box, "Credits", func() -> void: game.message("Credits", """People and family links: Wikidata (CC0).
 Coasts, rivers, lakes and places: Natural Earth (public domain).
+Land colour: Natural Earth II (public domain).
+Lettering: Alegreya and Cinzel (SIL Open Font Licence).
+Town positions checked against Wikidata.
 Elevation: Terrain Tiles on AWS, from Mapzen / Tilezen. Contains SRTM and GMTED2010
 data courtesy of the U.S. Geological Survey, and ETOPO1 from NOAA.
 Borders, town positions and starting ownership: drawn by us, approximate.
@@ -475,7 +478,7 @@ static func _decide(game: Control) -> void:
 		var gains: Array[String] = []
 		for key: String in ["gold", "prestige", "piety", "renown"]:
 			if d.has(key):
-				gains.append("%s %s" % [money(d[key]) if key != "renown" else str(d[key]), key])
+				gains.append("%d %s" % [d[key] / 10 if key != "renown" else d[key], key])
 		_sub(game, d.name)
 		_text(game, d.text)
 		_text(game, "Brings " + ", ".join(gains), "#8fbf8a")

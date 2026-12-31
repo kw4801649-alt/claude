@@ -5,9 +5,9 @@ decisions are in `docs/`.
 
 ## Playing
 Open a ruler and press **Play as**. Drag and pinch the map, tap a county to meet its holder, and
-press 1 to 5 to let time pass. The pages at the top of the side panel cover your realm, war, court,
-other rulers, plots, life and faith. Hold a finger on a number to see where it comes from.
-**Menu** holds saves, the tutorial and text size.
+press I to V to let time pass. The round buttons down the right cover your realm, war, court, people,
+plots, life, faith, the great realms, your ambitions and search. Hold a finger on a county or a number
+to learn about it. **Menu** holds saves, the tutorial and text size.
 
 ## Building
     GODOT=/path/to/godot ./run_tests.sh
@@ -15,6 +15,9 @@ other rulers, plots, life and faith. Hold a finger on a number to see where it c
     ANDROID_HOME=... JAVA_HOME=... ./build_apk.sh             # build/oathbound.apk
 
 Data: `python3 pipeline/fetch_people.py && python3 pipeline/build.py && python3 pipeline/build_events.py`.
+The map painting also needs `NE2_HR_LC_SR_W.tif` (see `docs/SOURCES.md`) unzipped into
+`pipeline/cache/`, about 1 GB of height tiles that it downloads itself, and some 15 minutes.
+The interface textures come from `python3 pipeline/ui_art.py`.
 
 `android/debug.keystore` is a throwaway debug key (password `android`), committed on purpose so new
 builds install over old ones. Never use it to publish a release.

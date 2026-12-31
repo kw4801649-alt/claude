@@ -107,14 +107,18 @@ func _consider_war(w: World, id: int) -> void:
 				break
 	var best: Array = []
 	var best_score := 0
+	# One enemy often holds several targets; weigh each enemy once.
+	var weighed: Dictionary = {}
 	for target: Array in targets:
 		var title: Title = w.titles[target[0]]
 		if War.objection(w, id, title, target[1]) != "":
 			continue
 		var foe := War.defender_for(w, id, title)
 		var gain: int = War.target_counties(w, title).size() * 12 + 20
-		var risk: int = _might(w, foe) * 100 / maxi(1, mine)
-		var relationship := -Opinion.total(w, id, foe) / 4
+		if not weighed.has(foe):
+			weighed[foe] = [_might(w, foe), Opinion.total(w, id, foe)]
+		var risk: int = weighed[foe][0] * 100 / maxi(1, mine)
+		var relationship: int = -weighed[foe][1] / 4
 		var noise: int = w.rng.below("ai", 21)
 		var score: int = gain * ambition / 100 - risk * caution / 200 + relationship + noise
 		if not Realm.touches(w, id, War.target_counties(w, title)):

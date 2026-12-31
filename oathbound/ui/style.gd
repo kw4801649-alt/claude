@@ -100,7 +100,9 @@ static func theme(scale: float) -> Theme:
 	t.set_type_variation("Parchment", "PanelContainer")
 	t.set_stylebox("panel", "Parchment", box("parchment", 26, 16))
 	for type in ["AcceptDialog", "ConfirmationDialog"]:
-		t.set_stylebox("panel", type, box("panel", 18, 16))
+		var inside := StyleBoxEmpty.new()
+		inside.set_content_margin_all(18)
+		t.set_stylebox("panel", type, inside)
 	var frame := box("panel", 0, 16)
 	frame.set_expand_margin_all(8)
 	frame.expand_margin_top = 44
