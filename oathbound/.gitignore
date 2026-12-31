@@ -1,3 +1,4 @@
 .godot/
 build/
 pipeline/cache/
+__pycache__/
