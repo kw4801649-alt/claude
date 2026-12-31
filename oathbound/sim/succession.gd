@@ -80,12 +80,12 @@ static func _sorted_children(world: World, id: int, gender: String) -> Array:
 static func _line(world: World, id: int, gender: String, out: Array[int], seen: Dictionary) -> void:
 	for child: int in _sorted_children(world, id, gender):
 		var c: Character = world.characters[child]
-		if not _eligible(c, gender):
+		# A branch already walked is skipped: intermarried families share many of them.
+		if not _eligible(c, gender) or seen.has(child):
 			continue
-		if not seen.has(child):
-			seen[child] = true
-			if c.is_alive():
-				out.append(child)
+		seen[child] = true
+		if c.is_alive():
+			out.append(child)
 		_line(world, child, gender, out, seen)
 
 ## Passes on every title of a person who has just died.
@@ -106,6 +106,7 @@ static func resolve(world: World, dead: int) -> void:
 	for law: String in by_law:
 		shares.merge(_partition_heirs(world, dead, by_law[law]))
 	var primary: Title = null
+	var lines: Dictionary = {}  # law -> order of succession, the same for every title under it
 	for t in held:
 		var heir := 0
 		if shares.has(t.id):
@@ -113,7 +114,9 @@ static func resolve(world: World, dead: int) -> void:
 		elif world.laws[t.law].type == "elective":
 			heir = _elect(world, dead, t)
 		else:
-			var line := order(world, dead, t.law)
+			if not lines.has(t.law):
+				lines[t.law] = order(world, dead, t.law)
+			var line: Array = lines[t.law]
 			heir = line[0] if not line.is_empty() else 0
 		if heir == 0:
 			heir = _fallback(world, dead, t)
