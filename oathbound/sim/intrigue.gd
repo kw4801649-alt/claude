@@ -52,6 +52,8 @@ static func odds(w: World, s: Dictionary) -> Dictionary:
 
 static func monthly(w: World) -> void:
 	for owner: int in w.store.schemes.keys():
+		if not w.store.schemes.has(owner):
+			continue  # ended earlier this month, by a death
 		var s: Dictionary = w.store.schemes[owner]
 		if not w.characters[owner].is_alive() or not w.characters[s.target].is_alive():
 			w.store.schemes.erase(owner)

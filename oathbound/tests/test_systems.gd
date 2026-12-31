@@ -106,3 +106,24 @@ func test_thirty_years_of_computer_rule() -> void:
 		w.living.size(), w.store.secrets.size()])
 	assert_gt(seen.size(), 0)
 	assert_lt(w.living.size(), 2500)
+
+func test_a_victim_who_was_also_plotting() -> void:
+	w.apply(Deeds.StartScheme.new(william, "sway", philip))
+	# Listed after the murderer's, so the month reaches it once its owner is dead.
+	w.store.schemes[philip] = {"owner": philip, "kind": "sway", "target": william, "title": 0, "progress": 0, "agents": []}
+	w.store.schemes[william].kind = "murder"
+	w.store.schemes[william].progress = 100000
+	w.characters[william].skills.intrigue = 100
+	for i in 30:
+		if w.characters[philip].is_alive():
+			Intrigue.monthly(w)
+	assert_false(w.characters[philip].is_alive())
+	assert_false(w.store.schemes.has(philip))
+
+func test_ultimatum_to_someone_who_lost_their_titles() -> void:
+	var members: Array = Realm.vassals(w, philip).duplicate()
+	for t in w.titles_of(philip):
+		w.set_holder(t, william)
+	Politics.answer(w, philip, {"members": members, "claimant": 0}, false)
+	Politics.monthly(w)
+	pass_test("no crash")

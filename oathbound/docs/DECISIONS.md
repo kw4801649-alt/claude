@@ -22,3 +22,8 @@
 | 2026-12-31 | Cliopatria not used yet; borders grown from our own town list | Needed county-level shapes it does not have | made |
 | 2026-12-31 | Map covers western Europe only, no wrap yet | Whole world is still owed under M3 | made |
 | 2026-12-31 | Unknown birth years are estimated and marked inferred | Needed for play | made |
+| 2026-12-31 | Build M2 to M13 in one run, without stopping per milestone | Owner asked for everything | approved by owner |
+| 2026-12-31 | All realms playable, not only Britain and France | M13 opens the world | made |
+| 2026-12-31 | World map drawn at half the detail of western Europe, in tiles | Memory and download size | made |
+| 2026-12-31 | Monthly systems run on different days | Keeps single days within the frame budget | made |
+| 2026-12-31 | Hold a number to explain it; tap the Menu button for tutorial and saves | Touch has no hover | made |

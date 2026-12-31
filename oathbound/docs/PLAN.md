@@ -1,8 +1,18 @@
 # Oathbound 1066: plan
 
-Status: **draft, awaiting approval**. One milestone at a time. Each ends with: tests run,
-commit, push, "how to try it", stop. A milestone is done only when every box is true and
-I have shown the output. Boxes marked (tablet) need your report.
+Status: **approved; all milestones have a first version** (31 December 2026). The owner asked for
+everything after M2 to be built in one run. The boxes below are the original criteria; what is still
+short of them is listed here, and nothing marked (tablet) has been checked.
+
+Short of the criteria:
+- About 690 provinces, not 1,500. Borders are grown from town points, not traced.
+- No separate sea zones; sea crossings are links between coasts. No hand-correction of borders.
+- Development map mode is missing; "Duchy" stands in for de jure.
+- Depth is thin in places: schemes have automatic agents, courtiers have few behaviours, hostages
+  and positions are simple, faith and culture changes have few consequences.
+- No long-press on the map; no screen for the AI debug scores (they are kept in the save).
+- Portraits are simple drawings and family likeness is not inherited.
+- Skills and traits of real people are random.
 
 | Phase | Milestones | What you have at the end |
 |---|---|---|

@@ -42,6 +42,8 @@ static func monthly(w: World) -> void:
 		var f: Dictionary = w.store.factions.get(lord, {"lord": lord, "anger": 0, "claimant": 0})
 		f.members = members
 		var title := Realm.primary(w, lord)
+		if title == null:
+			continue
 		f.claimant = 0
 		for v: int in members:
 			if w.characters[v].claims.has(title.id):
