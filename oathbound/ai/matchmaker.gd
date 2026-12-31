@@ -5,7 +5,7 @@ extends RefCounted
 func act(world: World) -> void:
 	var month: int = Calendar.ymd(world.today)[1]
 	for id: int in world.living.keys():
-		if (id + month) % 12 != 0:
+		if (id + month) % 12 != 0 or id == world.player:
 			continue
 		var c: Character = world.characters[id]
 		var years := world.age(c)
@@ -32,7 +32,7 @@ func _find(world: World, c: Character) -> int:
 	var options: Array[int] = []
 	for id: int in world.living:
 		var other: Character = world.characters[id]
-		if other.sex == c.sex or other.spouse != 0 or (c.dynasty != 0 and other.dynasty == c.dynasty):
+		if id == world.player or other.sex == c.sex or other.spouse != 0 or (c.dynasty != 0 and other.dynasty == c.dynasty):
 			continue
 		var years := world.age(other)
 		if years >= world.config.adult_age and years <= 40 and _noble(world, other, 2) \

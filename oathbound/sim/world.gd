@@ -14,6 +14,8 @@ var laws: Dictionary = {}
 var traits: Dictionary = {}
 var config: Dictionary = {}
 var names: Dictionary = {}
+var player: int = 0
+var game_over: bool = false
 var entries: Array[String] = []
 
 func _init(seed: int = 0) -> void:
@@ -79,9 +81,14 @@ func age(c: Character) -> int:
 
 func full_name(id: int) -> String:
 	var c: Character = characters[id]
-	if c.dynasty == 0:
+	var house: String = dynasties.get(c.dynasty, "")
+	if house == "" or house.begins_with("Kin of "):
 		return c.name
-	return "%s of %s" % [c.name, dynasties[c.dynasty]]
+	if house.begins_with("House of "):
+		return "%s of %s" % [c.name, house.trim_prefix("House of ")]
+	if house.ends_with(" dynasty") or house.ends_with("ids"):
+		return "%s, %s" % [c.name, house]
+	return "%s of %s" % [c.name, house]
 
 func note(text: String) -> void:
 	entries.append("%s: %s" % [Calendar.text(today), text])
@@ -102,6 +109,24 @@ func kill(id: int, cause: String) -> void:
 	note("%s dies of %s, aged %d." % [full_name(id), cause, age(c)])
 	Succession.resolve(self, id)
 	Succession.replace_regent(self, id)
+	if id == player:
+		_pass_play(c)
+
+## Play moves to the heir of the highest title kept in the dynasty.
+func _pass_play(dead: Character) -> void:
+	var best: Title = null
+	for t: Title in titles.values():
+		var holder: Character = characters[t.holder]
+		if dead.dynasty != 0 and holder.dynasty == dead.dynasty and (best == null or t.tier > best.tier
+				or (t.tier == best.tier and dead.children.has(holder.id) and not dead.children.has(best.holder))):
+			best = t
+	if best == null:
+		player = 0
+		game_over = true
+		note("The line of %s ends." % dead.name)
+	else:
+		player = best.holder
+		note("You now play %s." % full_name(player))
 
 func apply(command: Command) -> String:
 	var reason := command.validate(self)
@@ -118,7 +143,7 @@ func to_dict() -> Dictionary:
 		lands.append(t.to_dict())
 	return {"today": today, "seed": rng.seed_value, "rng": rng.states,
 		"schedule": scheduler.heap, "sequence": scheduler.sequence, "next_id": next_id,
-		"characters": people, "titles": lands, "dynasties": dynasties}
+		"characters": people, "titles": lands, "player": player, "game_over": game_over, "dynasties": dynasties}
 
 func state_hash() -> String:
 	return JSON.stringify(to_dict(), "", true).sha256_text()

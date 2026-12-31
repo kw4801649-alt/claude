@@ -1,0 +1,26 @@
+# title_key	Wikidata English label or QID	title name	tier	liege	law	culture	colour
+england	Harold Godwinson	Kingdom of England	3	-	male_preference_elective	English	d4a83c
+mercia	Edwin, Earl of Mercia	Earldom of Mercia	2	england	male_preference_primogeniture	English	c98f2e
+northumbria	Q971752	Earldom of Northumbria	2	england	male_preference_primogeniture	English	e0c25a
+scotland	Malcolm III of Scotland	Kingdom of Scotland	3	-	male_preference_primogeniture	Scottish	4d7fb0
+gwynedd	Bleddyn ap Cynfyn	Kingdom of Gwynedd	2	-	male_only_partition	Welsh	4e8f5a
+deheubarth	Maredudd ab Owain ab Edwin	Kingdom of Deheubarth	2	-	male_only_partition	Welsh	7aa84e
+leinster	Diarmait mac Máel na mBó	Kingdom of Leinster	2	-	male_only_elective	Irish	3f7a46
+munster	Toirdelbach Ua Briain	Kingdom of Munster	2	-	male_only_elective	Irish	5a9a86
+connacht	Q8076538	Kingdom of Connacht	2	-	male_only_elective	Irish	89a35a
+france	Philip I of France	Kingdom of France	3	-	male_only_primogeniture	French	3a57a8
+normandy	William the Conqueror	Duchy of Normandy	2	france	male_preference_primogeniture	Norman	b23a30
+brittany	Conan II, Duke of Brittany	Duchy of Brittany	2	france	male_preference_primogeniture	Breton	c9c6bb
+flanders	Baldwin V, Count of Flanders	County of Flanders	2	france	male_preference_primogeniture	Flemish	c8bc44
+anjou	Q964335	County of Anjou	2	france	male_preference_primogeniture	French	8a4f9c
+blois	Q462881	County of Blois	2	france	male_preference_partition	French	4596a8
+aquitaine	William VIII, Duke of Aquitaine	Duchy of Aquitaine	2	france	male_preference_primogeniture	Occitan	b06a32
+toulouse	William IV, Count of Toulouse	County of Toulouse	2	france	male_preference_primogeniture	Occitan	a85070
+burgundy	Robert I, Duke of Burgundy	Duchy of Burgundy	2	france	male_preference_primogeniture	French	8c3a52
+germany	Q60094	Kingdom of Germany	3	-	male_preference_elective	German	6e6e78
+norway	Harald Hardrada	Kingdom of Norway	3	-	male_only_partition	Norse	8a5a4a
+denmark	Sweyn II of Denmark	Kingdom of Denmark	3	-	male_preference_elective	Norse	a0645a
+castile	Q317905	Kingdom of Castile	3	-	male_preference_partition	Castilian	9a7a3a
+leon	Alfonso VI of León and Castile	Kingdom of León	3	-	male_preference_partition	Castilian	7a5a8a
+byzantium	Constantine X Doukas	Byzantine Empire	4	-	male_preference_primogeniture	Greek	704070
+seljuk	Alp Arslan	Seljuk Empire	4	-	male_only_primogeniture	Turkish	406060

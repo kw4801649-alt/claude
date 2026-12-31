@@ -1,0 +1,40 @@
+{
+ "comment": "Hand corrections. Every entry is inferred or checked against the Wikidata spouse links.",
+ "spouses_at_start": {
+  "england": "Q515160",
+  "scotland": "Q2453222",
+  "norway": "Q2284422",
+  "byzantium": "Q232223",
+  "seljuk": "Q28477955"
+ },
+ "spouse_notes": {
+  "england": "Edith the Fair; Harold's marriage to Ealdgyth is dated only to the year"
+ },
+ "names": {
+  "england": "Harold",
+  "normandy": "William",
+  "france": "Philip",
+  "germany": "Henry",
+  "norway": "Harald",
+  "denmark": "Sweyn",
+  "byzantium": "Constantine",
+  "northumbria": "Morcar",
+  "mercia": "Edwin",
+  "scotland": "Malcolm",
+  "gwynedd": "Bleddyn",
+  "deheubarth": "Maredudd",
+  "leinster": "Diarmait",
+  "munster": "Toirdelbach",
+  "connacht": "Áed",
+  "brittany": "Conan",
+  "flanders": "Baldwin",
+  "anjou": "Geoffrey",
+  "blois": "Theobald",
+  "aquitaine": "William",
+  "toulouse": "William",
+  "burgundy": "Robert",
+  "castile": "Sancho",
+  "leon": "Alfonso",
+  "seljuk": "Alp Arslan"
+ }
+}

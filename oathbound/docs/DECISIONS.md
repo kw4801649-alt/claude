@@ -17,3 +17,8 @@
 | 2026-12-31 | A plain `Matchmaker` arranges marriages | Population needs it before the M5 AI | made |
 | 2026-12-31 | Soft population cap in `content/life.json` | Keeps long runs bounded on a small test realm | made |
 | 2026-12-31 | Command log, change records and tunable schema checks deferred | Nothing consumes them until saves and UI (M3/M4) | made |
+| 2026-12-31 | Playable map screen built ahead of the rest of M2 | Owner found the text log disappointing | approved by owner |
+| 2026-12-31 | Terrain Tiles for elevation instead of ETOPO 2022 | Already tiled and reachable; same kind of source | made |
+| 2026-12-31 | Cliopatria not used yet; borders grown from our own town list | Needed county-level shapes it does not have | made |
+| 2026-12-31 | Map covers western Europe only, no wrap yet | Whole world is still owed under M3 | made |
+| 2026-12-31 | Unknown birth years are estimated and marked inferred | Needed for play | made |
