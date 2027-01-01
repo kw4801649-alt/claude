@@ -30,7 +30,8 @@ static func pop(c: Control) -> void:
 static func slide(c: Control, shift: Vector2) -> void:
 	if not c.is_inside_tree():
 		return
-	var rest: Array = c.get_meta("rest", [c.offset_left, c.offset_top, c.offset_right, c.offset_bottom])
+	settle(c)
+	var rest: Array = [c.offset_left, c.offset_top, c.offset_right, c.offset_bottom]
 	c.offset_left = rest[0] + shift.x
 	c.offset_right = rest[2] + shift.x
 	c.offset_top = rest[1] + shift.y
@@ -40,6 +41,20 @@ static func slide(c: Control, shift: Vector2) -> void:
 	for pair: Array in [["offset_left", rest[0]], ["offset_top", rest[1]], ["offset_right", rest[2]], ["offset_bottom", rest[3]]]:
 		tween.tween_property(c, pair[0], pair[1], 0.24)
 	tween.tween_property(c, "modulate:a", 1.0, 0.18)
+	c.set_meta("slide", [tween, rest])
+
+## Finishes a slide at once, before anything else moves the control or starts another.
+static func settle(c: Control) -> void:
+	if not c.has_meta("slide"):
+		return
+	var running: Array = c.get_meta("slide")
+	running[0].kill()
+	c.offset_left = running[1][0]
+	c.offset_top = running[1][1]
+	c.offset_right = running[1][2]
+	c.offset_bottom = running[1][3]
+	c.modulate.a = 1.0
+	c.remove_meta("slide")
 
 ## The rows of a list arrive one after another.
 static func cascade(box: Node) -> void:

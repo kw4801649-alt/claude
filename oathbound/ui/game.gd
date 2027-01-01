@@ -311,6 +311,8 @@ func _build_rail() -> void:
 	_icon_button(rail, "Menu", func() -> void: Pages.menu(self), "Rail", 86, "Menu")
 
 func toggle_panel() -> void:
+	for moving: Control in [panel, bar, mode_plaque]:
+		Anim.settle(moving)
 	panel.visible = not panel.visible
 	var left := PANEL_WIDTH if panel.visible else 0
 	map.offset_left = left

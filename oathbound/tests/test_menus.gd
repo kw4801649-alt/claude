@@ -45,3 +45,22 @@ func test_a_great_lord_chooses_what_is_learned() -> void:
 	record.points = 1200
 	Beliefs.monthly(game.world)
 	assert_has(record.innovations, "law_codes")
+
+func test_opening_the_panel_mid_slide_keeps_the_bar_clear_of_it() -> void:
+	game.toggle_panel() if game.panel.visible else null
+	for t: Title in game.world.titles.values():
+		if t.name == "County of Paris":
+			game._on_province(t.province)
+	await wait_seconds(0.05)  # the bar is still on its way in
+	game.open_hub("Army")
+	await wait_seconds(0.5)
+	assert_eq(game.bar.offset_left, game.PANEL_WIDTH + 8.0)
+	assert_eq(game.bar.offset_bottom, -92.0)
+	assert_eq(game.panel.offset_left, 0.0)
+	game.toggle_panel()
+	game.open_hub("Army")
+	game.toggle_panel()
+	game.open_hub("Army")
+	await wait_seconds(0.5)
+	assert_eq(game.panel.offset_left, 0.0, "quick toggling must not make it drift")
+	assert_eq(game.panel.offset_right, float(game.PANEL_WIDTH))
