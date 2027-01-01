@@ -2,10 +2,24 @@ class_name Pages
 extends RefCounted
 ## The side panel's pages, the menu, the tutorial and the question card.
 
-const NAMES: Array[String] = ["Person", "Realm", "War", "Court", "Others", "Plots", "Life", "Faith", "Ledger", "Decide", "Find"]
-const CAPTIONS := {"Person": "Ruler", "Others": "People", "Decide": "Ambition"}
-const TITLES := {"Realm": "Your realm", "War": "War", "Court": "Your court", "Others": "People", "Plots": "Plots",
-	"Life": "Life and dynasty", "Faith": "Faith and culture", "Ledger": "Great realms", "Decide": "Ambitions", "Find": "Find"}
+## The rail: a few broad matters, each opening onto its own headings.
+const NAMES: Array[String] = ["Army", "Realm", "Politics", "Family", "Faith", "Learning", "Find"]
+const CAPTIONS := {}
+const TITLES := {"Army": "Army and war", "Realm": "Your realm", "Politics": "Politics", "Family": "Family",
+	"Faith": "Faith and culture", "Learning": "Learning", "Find": "Find"}
+const HUBS := {
+	"Army": [["war", "Wars and marching"], ["declare", "Declare war"], ["arms", "Men-at-arms"]],
+	"Realm": [["holdings", "Income and building"], ["ledger", "The great realms"]],
+	"Politics": [["council", "Council and court"], ["diplomacy", "Diplomacy"], ["vassals", "Vassals and factions"], ["plots", "Plots and secrets"]],
+	"Family": [["marriage", "Marriage and children"], ["lifestyle", "Your life"], ["treasures", "Treasures"], ["dynasty", "Dynasty"], ["ambitions", "Ambitions"]],
+	"Faith": [["faith", "Your faith"], ["reform", "Convert or reform"], ["culture", "Your people"]],
+	"Learning": [["pursuit", "What to learn next"], ["known", "Already learned"]],
+}
+## Where a shortcut leads: which matter, and which heading to open.
+const OPEN := {"War": ["Army", "war"], "Declare": ["Army", "declare"], "Court": ["Politics", "council"],
+	"Others": ["Politics", "diplomacy"], "Vassals": ["Politics", "vassals"], "Plots": ["Politics", "plots"],
+	"Marriage": ["Family", "marriage"], "Life": ["Family", "lifestyle"], "Decide": ["Family", "ambitions"],
+	"Ledger": ["Realm", "ledger"], "Realm": ["Realm", "holdings"], "Faith": ["Faith", "faith"]}
 
 const LESSONS: Array = [
 	["Welcome to Oathbound 1066", "You lead a family, not a country. Drag or flick to move the map, pinch or double-tap to zoom."],
@@ -13,7 +27,7 @@ const LESSONS: Array = [
 	["Time", "Nothing happens while paused. At the bottom right, Next month steps forward and the arrow lets time run. I to V at the top set the speed."],
 	["The map", "Tap a county and what you can do there appears below it. Map colours, at the bottom left, changes what the colours mean."],
 	["Money and war", "To march, raise your army, then tap a county and choose March here. The route and the days show on the map."],
-	["People", "Marry well, fill your council on the Court page, and watch your vassals on the Others page. Unhappy vassals band together."],
+	["What you can do", "The round buttons are matters: army, realm, politics, family, faith and learning. Each opens to a few headings; tap one to see its choices. A red dot means something wants you."],
 	["The end", "When you die you carry on as your heir. If your family holds nothing, the game is over. Hold a finger on a number to see where it comes from."],
 ]
 
@@ -85,11 +99,11 @@ static func alerts(w: World) -> Array:
 		if War.army_of(w, me).is_empty():
 			out.append(["Your army is not raised", "War"])
 	if c.spouse == 0 and w.age(c) >= w.config.adult_age:
-		out.append(["You are unmarried", "Person"])
+		out.append(["You are unmarried", "Marriage"])
 	if c.gold < 0:
 		out.append(["In debt", "Realm"])
 	if w.store.factions.has(me) and Politics.strength_percent(w, w.store.factions[me]) >= 60:
-		out.append(["Your vassals are plotting", "Others"])
+		out.append(["Your vassals are plotting", "Vassals"])
 	if Legacy.next_perk(w, c) != "" and c.xp >= Legacy.perk_cost(w, c):
 		out.append(["A new perk is ready", "Life"])
 	if not Realm.vassals(w, me).is_empty() and w.store.council.get(me, {}).size() < 3:
@@ -139,21 +153,286 @@ static func build(game: Control, page: String) -> void:
 	if page == "Find":
 		_find(game)
 		return
-	if page == "Ledger":
-		_ledger(game)
-		return
+	for entry: Array in HUBS.get(page, []):
+		var id: String = entry[0]
+		if w.player == 0 and id != "ledger":
+			continue
+		_section(game, id, entry[1])
 	if w.player == 0:
-		_text(game, "Choose a ruler on the Ruler page and press Play as.")
+		_text(game, "Choose a ruler on the map and press Play as.", "#a9a08a")
+
+## One heading with a line of news under it. Tapping rolls it open and closes the others.
+static func _section(game: Control, id: String, title: String) -> void:
+	var open: bool = game.section == id
+	var news := _summary(game.world, id)
+	var head := Button.new()
+	head.theme_type_variation = "Tab"
+	head.custom_minimum_size = Vector2(48, 66)
+	head.focus_mode = Control.FOCUS_NONE
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	head.name = "Section_" + id
+	head.pressed.connect(game.open_section.bind(id))
+	Anim.press(head)
+	game.panel_box.add_child(head)
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_child(row)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation", 0)
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(words)
+	var name_: Label = game._label(words, title, 20, "#f2e4bd")
+	var line: Label = game._label(words, news[0], 14, "#f0a070" if news[1] else "#b9ab86")
+	for l: Label in [name_, line]:
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		l.clip_text = true
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mark: Label = game._label(row, "–" if open else "+", 28, "#d9b96c")
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not open:
 		return
-	match page:
-		"Decide": _decide(game)
-		"Realm": _realm(game)
-		"War": _war(game)
-		"Court": _court(game)
-		"Others": _others(game)
-		"Plots": _plots(game)
-		"Life": _life(game)
-		"Faith": _faith(game)
+	var drawer := Drawer.new()
+	game.panel_box.add_child(drawer)
+	var whole: VBoxContainer = game.panel_box
+	game.panel_box = drawer.body
+	match id:
+		"war": _war(game)
+		"declare": _declare(game)
+		"arms": _arms(game)
+		"holdings": _realm(game)
+		"ledger": _ledger(game)
+		"council": _court(game)
+		"diplomacy": _others(game)
+		"vassals": _vassals(game)
+		"plots": _plots(game)
+		"marriage": _marriage(game)
+		"lifestyle": _life(game)
+		"treasures": _treasures(game)
+		"dynasty": _dynasty(game)
+		"ambitions": _decide(game)
+		"faith": _faith(game)
+		"reform": _reform(game)
+		"culture": _culture(game)
+		"pursuit": _pursuit(game)
+		"known": _known(game)
+	game.panel_box = whole
+	if game.just_opened:
+		drawer.roll_open()
+		Anim.cascade(drawer.body)
+
+## [text, needs attention]
+static func _summary(w: World, id: String) -> Array:
+	var me := w.player
+	if id == "ledger":
+		return ["Who is strongest", false]
+	var c: Character = w.characters[me]
+	match id:
+		"war":
+			var wars := War.of(w, me).size()
+			if wars == 0:
+				return ["At peace", false]
+			var army := War.army_of(w, me)
+			return ["At war · army not raised", true] if army.is_empty() else ["At war · %d men in the field" % army.men, false]
+		"declare":
+			var n := c.claims.size()
+			return ["No claims yet" if n == 0 else "%d claim%s to press" % [n, "" if n == 1 else "s"], false]
+		"arms":
+			var companies := 0
+			for kind: String in w.store.arms.get(me, {}):
+				companies += w.store.arms[me][kind]
+			return ["%d companies hired" % companies, false]
+		"holdings":
+			var report := Economy.report(w, me)
+			return ["%+.1f gold a month · land %d of %d" % [report.net / 10.0, report.held, report.limit],
+				report.net < 0 or report.held > report.limit]
+		"council":
+			var empty: int = 3 - w.store.council.get(me, {}).size()
+			return ["All seats filled" if empty <= 0 else "%d seats empty" % empty, empty > 0 and not Realm.vassals(w, me).is_empty()]
+		"diplomacy":
+			var allies := 0
+			for key: String in w.store.allies:
+				var pair: PackedStringArray = key.split(":")
+				allies += 1 if int(pair[0]) == me or int(pair[1]) == me else 0
+			return ["%d all%s" % [allies, "y" if allies == 1 else "ies"], false]
+		"vassals":
+			var n := Realm.vassals(w, me).size()
+			var plotting: bool = w.store.factions.has(me)
+			return ["%d vassals%s" % [n, " · a faction is gathering" if plotting else ""], plotting]
+		"plots":
+			var s := Intrigue.scheme_of(w, me)
+			if s.is_empty():
+				return ["No plot under way", false]
+			return ["%s: %s" % [w.config.intrigue.schemes[s.kind].name, w.characters[s.target].name], false]
+		"marriage":
+			if c.spouse == 0:
+				return ["You are unmarried", w.age(c) >= w.config.adult_age]
+			return ["Married to %s · %d children" % [w.characters[c.spouse].name, c.children.size()], false]
+		"lifestyle":
+			var ready: bool = Legacy.next_perk(w, c) != "" and c.xp >= Legacy.perk_cost(w, c)
+			return ["A new perk is ready" if ready else "Stress %d of 300" % c.stress, ready or c.stress > 200]
+		"treasures":
+			return ["%d kept" % Legacy.artifacts_of(w, me).size(), false]
+		"dynasty":
+			return ["Renown %d" % Legacy.house(w, c.dynasty).renown if c.dynasty != 0 else "No dynasty", false]
+		"ambitions":
+			return ["Great deeds to claim", false]
+		"faith":
+			return ["%s · piety %s" % [c.faith, money(c.piety)], false]
+		"reform":
+			return ["Needs 50 or 150 piety", false]
+		"culture":
+			return [c.culture, false]
+		"pursuit":
+			var record := Beliefs.culture(w, c.culture)
+			var aim := Beliefs.aim(w, c.culture)
+			if aim == "":
+				return ["Everything is learned", false]
+			var spec: Dictionary = w.config.beliefs.innovations[aim]
+			return ["%s · %d%%" % [spec.name, mini(100, record.points * 100 / spec.cost)], false]
+		"known":
+			return ["%d of %d" % [Beliefs.culture(w, c.culture).innovations.size(), w.config.beliefs.innovations.size()], false]
+	return ["", false]
+
+## Which matters on the rail want attention.
+static func wanting(w: World) -> Dictionary:
+	var out: Dictionary = {}
+	if w.player == 0:
+		return out
+	for hub: String in HUBS:
+		for entry: Array in HUBS[hub]:
+			if _summary(w, entry[0])[1]:
+				out[hub] = true
+	return out
+
+static func _marriage(game: Control) -> void:
+	var w: World = game.world
+	var c: Character = w.characters[w.player]
+	var family: Array = [w.player]
+	family.append_array(c.children)
+	for id: int in family:
+		var person: Character = w.characters[id]
+		if not person.is_alive():
+			continue
+		_person(game, id, "" if person.spouse == 0 else "  · married")
+		if person.spouse == 0 and w.age(person) >= w.config.adult_age:
+			game._button(game.panel_box, "Arrange a marriage for %s" % person.name, game._show_candidates.bind(id))
+
+static func _treasures(game: Control) -> void:
+	var w: World = game.world
+	var me := w.player
+	for a: Dictionary in Legacy.artifacts_of(w, me):
+		_text(game, "%s  (prestige %s a month)" % [a.name, money(a.prestige)])
+	_act(game, "Have a treasure made, %s gold" % money(Deeds.Commission.PRICE), Deeds.Commission.new(me))
+
+static func _dynasty(game: Control) -> void:
+	var w: World = game.world
+	var me := w.player
+	var c: Character = w.characters[me]
+	if c.dynasty == 0:
+		return
+	var record := Legacy.house(w, c.dynasty)
+	for key: String in w.config.legacy.legacies:
+		var spec: Dictionary = w.config.legacy.legacies[key]
+		if record.legacies.has(key):
+			_text(game, "%s: %s" % [spec.name, spec.does])
+		else:
+			_act(game, "%s (%d renown)" % [spec.name, spec.cost], Deeds.BuyLegacy.new(me, key)).tooltip_text = spec.does
+			_text(game, spec.does, "#a99a78")
+
+static func _vassals(game: Control) -> void:
+	var w: World = game.world
+	var me := w.player
+	if w.store.factions.has(me):
+		var f: Dictionary = w.store.factions[me]
+		_sub(game, "A faction against you")
+		_text(game, "Their strength is %d%% of yours." % Politics.strength_percent(w, f), "#d08070")
+		for id: int in f.members:
+			_person(game, id, "  %+d" % Opinion.total(w, id, me))
+	_sub(game, "Your vassals")
+	for id: int in Realm.vassals(w, me):
+		_person(game, id, "  %+d" % Opinion.total(w, id, me))
+	if Realm.vassals(w, me).is_empty():
+		_text(game, "Nobody holds land under you.", "#a9a08a")
+	_text(game, "Open a vassal, then Diplomacy, to set their dues or take a hostage.", "#a9a08a")
+
+static func _reform(game: Control) -> void:
+	var w: World = game.world
+	var me := w.player
+	var c: Character = w.characters[me]
+	_sub(game, "Turn to another faith (50 piety)")
+	for name: String in w.config.beliefs.faiths.keys() + w.store.faiths.keys():
+		if name != c.faith:
+			_act(game, name, Deeds.Convert.new(me, name))
+	_sub(game, "Lead a reform (150 piety)")
+	var picks: Array = []
+	var name_box := LineEdit.new()
+	name_box.placeholder_text = "Name of the new faith"
+	name_box.custom_minimum_size = Vector2(48, 48)
+	game.panel_box.add_child(name_box)
+	for t: String in w.config.beliefs.tenets:
+		var check := CheckBox.new()
+		check.text = w.config.beliefs.tenets[t].name
+		check.custom_minimum_size = Vector2(48, 48)
+		check.mouse_filter = Control.MOUSE_FILTER_PASS
+		check.toggled.connect(func(on: bool) -> void:
+			if on:
+				picks.append(t)
+			else:
+				picks.erase(t))
+		game.panel_box.add_child(check)
+	game._button(game.panel_box, "Proclaim it", func() -> void:
+		game.do(Deeds.FoundFaith.new(me, name_box.text.strip_edges(), picks)))
+
+static func _culture(game: Control) -> void:
+	var w: World = game.world
+	var c: Character = w.characters[w.player]
+	_text(game, "You are %s, of the %s faith." % [c.culture, c.faith])
+	_act(game, "Blend with your subjects' ways (100 prestige)", Deeds.Hybridise.new(w.player))
+
+static func _effect(spec: Dictionary) -> String:
+	var words := {"tax_percent": "%d%% more tax", "levy_percent": "%d%% more levies", "siege_percent": "sieges %d%% harder against you",
+		"limit": "hold %d more county"}
+	var out: Array[String] = []
+	for key: String in words:
+		if spec.has(key):
+			out.append(words[key] % spec[key])
+	var text := ", ".join(out)
+	return text.left(1).to_upper() + text.substr(1)
+
+static func _pursuit(game: Control) -> void:
+	var w: World = game.world
+	var me := w.player
+	var culture: String = w.characters[me].culture
+	var record := Beliefs.culture(w, culture)
+	var aim := Beliefs.aim(w, culture)
+	if not Beliefs.can_steer(w, me):
+		_text(game, "Only a duke or king can set this. You can watch.", "#a9a08a")
+	for id: String in w.config.beliefs.innovations:
+		if record.innovations.has(id):
+			continue
+		var spec: Dictionary = w.config.beliefs.innovations[id]
+		var b := _act(game, ("Learning: %s" if id == aim else "Learn %s next") % spec.name, Deeds.Pursue.new(me, id))
+		if id == aim:
+			b.text = "Learning: %s" % spec.name
+			b.disabled = true
+		_text(game, _effect(spec), "#8fbf8a")
+		var bar := ProgressBar.new()
+		bar.custom_minimum_size.y = 12
+		bar.max_value = spec.cost
+		bar.value = mini(record.points, spec.cost)
+		bar.show_percentage = false
+		game.panel_box.add_child(bar)
+
+static func _known(game: Control) -> void:
+	var w: World = game.world
+	var record := Beliefs.culture(w, w.characters[w.player].culture)
+	if record.innovations.is_empty():
+		_text(game, "Nothing yet. Knowledge grows with the wealth of your people's land.", "#a9a08a")
+	for id: String in record.innovations:
+		var spec: Dictionary = w.config.beliefs.innovations[id]
+		_text(game, "%s: %s" % [spec.name, _effect(spec)])
 
 static func _realm(game: Control) -> void:
 	var w: World = game.world
@@ -209,11 +488,16 @@ static func _war(game: Control) -> void:
 				game.begin_march())
 			b.mouse_filter = Control.MOUSE_FILTER_PASS
 			_act(game, "Send the army home", Act.Disband.new(me))
+	else:
+		_text(game, "No war. Declare one under the next heading.", "#a9a08a")
+
+static func _declare(game: Control) -> void:
+	var w: World = game.world
+	var me := w.player
 	var who := _subject(game)
-	_sub(game, "Declare war")
 	if who == 0 or Realm.primary(w, who) == null:
 		var claims: Array = w.characters[me].claims
-		_text(game, "Tap a county on the map, then come back here." if claims.is_empty() else "Your claims:")
+		_text(game, "Tap a foreign county on the map to fight its holder." if claims.is_empty() else "Your claims:")
 		for claim: int in claims:
 			_act(game, "Fight for %s" % w.titles[claim].name, Act.DeclareWar.new(me, claim, "claim"))
 	else:
@@ -233,8 +517,11 @@ static func _war(game: Control) -> void:
 		if Realm.liege_of(w, me) == who:
 			_act(game, "War of independence", Act.DeclareWar.new(me, Realm.primary(w, who).id, "independence"))
 		elif offered == 0:
-			_text(game, "You have no reason for war they would accept. Forge a claim on the Plots page.", "#c09070")
-	_sub(game, "Men-at-arms")
+			_text(game, "You have no reason for war they would accept. Forge a claim under Politics, Plots.", "#c09070")
+
+static func _arms(game: Control) -> void:
+	var w: World = game.world
+	var me := w.player
 	var arms: Dictionary = w.store.arms.get(me, {})
 	for kind: String in w.config.economy.units:
 		var unit: Dictionary = w.config.economy.units[kind]
@@ -292,20 +579,11 @@ static func _others(game: Control) -> void:
 					w.store.obligations.get(who, "normal") == level
 	else:
 		_text(game, "Open someone on the map or in a list to deal with them.")
-	if w.store.factions.has(me):
-		var f: Dictionary = w.store.factions[me]
-		_sub(game, "A faction against you")
-		_text(game, "Their strength is %d%% of yours." % Politics.strength_percent(w, f), "#d08070")
-		for id: int in f.members:
-			_person(game, id, "  %+d" % Opinion.total(w, id, me))
 	_sub(game, "Allies")
 	for key: String in w.store.allies:
 		var pair: PackedStringArray = key.split(":")
 		if int(pair[0]) == me or int(pair[1]) == me:
 			_person(game, int(pair[1]) if int(pair[0]) == me else int(pair[0]))
-	_sub(game, "Your vassals")
-	for id: int in Realm.vassals(w, me):
-		_person(game, id, "  %+d" % Opinion.total(w, id, me))
 	if Realm.liege_of(w, me) != 0:
 		_sub(game, "Your liege")
 		_person(game, Realm.liege_of(w, me))
@@ -361,61 +639,16 @@ static func _life(game: Control) -> void:
 	for kind: String in w.config.legacy.activities:
 		var spec: Dictionary = w.config.legacy.activities[kind]
 		_act(game, "%s, %s gold" % [spec.name, money(spec.cost)], Deeds.Activity.new(me, kind))
-	_sub(game, "Treasures")
-	for a: Dictionary in Legacy.artifacts_of(w, me):
-		_text(game, "%s  (prestige %s a month)" % [a.name, money(a.prestige)])
-	_act(game, "Have a treasure made, %s gold" % money(Deeds.Commission.PRICE), Deeds.Commission.new(me))
-	if c.dynasty != 0:
-		var record := Legacy.house(w, c.dynasty)
-		_sub(game, "Dynasty: renown %d" % record.renown)
-		for key: String in w.config.legacy.legacies:
-			var spec: Dictionary = w.config.legacy.legacies[key]
-			if record.legacies.has(key):
-				_text(game, "%s: %s" % [spec.name, spec.does])
-			else:
-				_act(game, "%s (%d renown)" % [spec.name, spec.cost], Deeds.BuyLegacy.new(me, key)).tooltip_text = spec.does
-				_text(game, spec.does, "#a99a78")
 
 static func _faith(game: Control) -> void:
 	var w: World = game.world
-	var me := w.player
-	var c: Character = w.characters[me]
+	var c: Character = w.characters[w.player]
 	var faith := Beliefs.faith(w, c.faith)
 	_text(game, "You follow the %s faith. Piety %s." % [c.faith, money(c.piety)])
 	if faith.head != "":
 		_text(game, "Led by %s." % faith.head, "#a99a78")
 	for t: String in faith.tenets:
 		_text(game, "%s: %s" % [w.config.beliefs.tenets[t].name, w.config.beliefs.tenets[t].does])
-	_sub(game, "Turn to another faith (50 piety)")
-	for name: String in w.config.beliefs.faiths.keys() + w.store.faiths.keys():
-		if name != c.faith:
-			_act(game, name, Deeds.Convert.new(me, name))
-	_sub(game, "Lead a reform (150 piety)")
-	var picks: Array = []
-	var name_box := LineEdit.new()
-	name_box.placeholder_text = "Name of the new faith"
-	name_box.custom_minimum_size = Vector2(48, 48)
-	game.panel_box.add_child(name_box)
-	for t: String in w.config.beliefs.tenets:
-		var check := CheckBox.new()
-		check.text = w.config.beliefs.tenets[t].name
-		check.custom_minimum_size = Vector2(48, 48)
-		check.mouse_filter = Control.MOUSE_FILTER_PASS
-		check.toggled.connect(func(on: bool) -> void:
-			if on:
-				picks.append(t)
-			else:
-				picks.erase(t))
-		game.panel_box.add_child(check)
-	game._button(game.panel_box, "Proclaim it", func() -> void:
-		game.do(Deeds.FoundFaith.new(me, name_box.text.strip_edges(), picks)))
-	var record := Beliefs.culture(w, c.culture)
-	_sub(game, "Your people: %s" % c.culture)
-	_text(game, "Knowledge %d" % record.points)
-	for id: String in w.config.beliefs.innovations:
-		var spec: Dictionary = w.config.beliefs.innovations[id]
-		_text(game, "%s  %s" % ["✔" if record.innovations.has(id) else "·", spec.name], "#eadfc4" if record.innovations.has(id) else "#8d8062")
-	_act(game, "Blend with your subjects' ways (100 prestige)", Deeds.Hybridise.new(me))
 
 static func _find(game: Control) -> void:
 	var w: World = game.world
@@ -432,7 +665,7 @@ static func _find(game: Control) -> void:
 		for hit: Array in search(w, text):
 			var b: Button = game._button(results, hit[0], func() -> void:
 				if hit[2] != 0:
-					game.map.focus(hit[2], 0.9)
+					game.map.fly_to(hit[2], 0.9)
 					game.map.set_selected(hit[2])
 				game.show_character(hit[1]))
 			b.clip_text = true)

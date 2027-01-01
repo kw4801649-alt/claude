@@ -444,3 +444,20 @@ class Decide extends Command:
 			w.store.decided = {}
 		w.store.decided[key(w)] = w.today
 		w.note("%s: %s." % [w.full_name(actor), d.name])
+
+## A great lord says what their people should learn next.
+class Pursue extends Command:
+	var actor: int
+	var what: String
+	func _init(by: int, innovation: String) -> void:
+		actor = by
+		what = innovation
+	func validate(w: World) -> String:
+		var culture: String = w.characters[actor].culture
+		if not w.config.beliefs.innovations.has(what):
+			return "no such thing"
+		if not Beliefs.can_steer(w, actor):
+			return "only a duke or king can set this"
+		return "already known" if Beliefs.culture(w, culture).innovations.has(what) else ""
+	func execute(w: World) -> void:
+		Beliefs.culture(w, w.characters[actor].culture)["focus"] = what

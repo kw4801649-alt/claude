@@ -35,6 +35,9 @@ var speed_buttons: Array[Button] = []
 var mode_buttons: Array[Button] = []
 var popup: AcceptDialog
 var page: String = "Person"
+var section: String = ""
+var just_opened: bool = false
+var dots: Dictionary = {}
 var tabs: Dictionary = {}
 var alert_box: VBoxContainer
 var card: PanelContainer
@@ -90,6 +93,7 @@ func _button(parent: Node, text: String, action: Callable, width: int = 48) -> B
 	b.custom_minimum_size = Vector2(width, 48)
 	b.pressed.connect(action)
 	parent.add_child(b)
+	Anim.press(b)
 	return b
 
 ## A button that is mostly a picture, with its name underneath.
@@ -100,6 +104,7 @@ func _icon_button(parent: Node, name: String, action: Callable, variant: String 
 	b.pressed.connect(action)
 	b.focus_mode = Control.FOCUS_NONE
 	parent.add_child(b)
+	Anim.press(b)
 	var box := VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -288,9 +293,22 @@ func _build_rail() -> void:
 	rail.add_theme_constant_override("separation", 3)
 	holder.add_child(rail)
 	for name: String in Pages.NAMES:
-		tabs[name] = _icon_button(rail, name, _tap_tab.bind(name), "Rail", 66, Pages.CAPTIONS.get(name, name))
+		tabs[name] = _icon_button(rail, name, _tap_tab.bind(name), "Rail", 86, Pages.CAPTIONS.get(name, name))
 		tabs[name].toggle_mode = true
-	_icon_button(rail, "Menu", func() -> void: Pages.menu(self), "Rail", 66, "Menu")
+		var dot := Panel.new()
+		var red := StyleBoxFlat.new()
+		red.bg_color = Color("#e0503a")
+		red.set_corner_radius_all(8)
+		red.border_color = Color("#2a0c06")
+		red.set_border_width_all(2)
+		dot.add_theme_stylebox_override("panel", red)
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dot.position = Vector2(62, 6)
+		dot.size = Vector2(16, 16)
+		dot.visible = false
+		tabs[name].add_child(dot)
+		dots[name] = dot
+	_icon_button(rail, "Menu", func() -> void: Pages.menu(self), "Rail", 86, "Menu")
 
 func toggle_panel() -> void:
 	panel.visible = not panel.visible
@@ -305,19 +323,45 @@ func toggle_panel() -> void:
 		tools.offset_right = left + 8
 	_mark_tab()
 	_update_alerts()
+	if panel.visible:
+		Anim.slide(panel, Vector2(-PANEL_WIDTH * 0.6, 0))
 
 ## A rail button opens its page, and closes the panel if that page is already showing.
 func _tap_tab(name: String) -> void:
 	if panel.visible and page == name:
 		toggle_panel()
 	else:
-		open_page(name)
+		open_hub(name)
 
-func open_page(name: String) -> void:
+## A matter from the rail, with all its headings closed.
+func open_hub(name: String) -> void:
 	page = name
+	section = ""
 	if not panel.visible:
 		toggle_panel()
 	refresh_page()
+	panel_scroll.scroll_vertical = 0
+	Anim.cascade(panel_box)
+
+## A shortcut straight to one heading, or a whole page such as Find.
+func open_page(name: String) -> void:
+	if Pages.OPEN.has(name):
+		page = Pages.OPEN[name][0]
+		section = Pages.OPEN[name][1]
+	else:
+		page = name
+		section = ""
+	if not panel.visible:
+		toggle_panel()
+	just_opened = true
+	refresh_page()
+	just_opened = false
+
+func open_section(id: String) -> void:
+	section = "" if section == id else id
+	just_opened = true
+	refresh_page()
+	just_opened = false
 
 func refresh_page() -> void:
 	_mark_tab()
@@ -329,8 +373,10 @@ func refresh_page() -> void:
 		Pages.build(self, page)
 
 func _mark_tab() -> void:
+	var wanting := Pages.wanting(world)
 	for name: String in tabs:
 		tabs[name].set_pressed_no_signal(panel.visible and name == page)
+		dots[name].visible = wanting.has(name)
 
 ## The panel's heading, with the arms of whoever it concerns.
 func _head(text: String, who: int) -> void:
@@ -440,6 +486,7 @@ func _update_alerts() -> void:
 		child.queue_free()
 	alert_box.position.x = (PANEL_WIDTH if panel.visible else 0) + 8
 	_update_hud()
+	_mark_tab()
 	for alert: Array in Pages.alerts(world):
 		_button(alert_box, alert[0], open_page.bind(alert[1]), 220)
 
@@ -451,6 +498,7 @@ func _show_question() -> void:
 		if q.ruler == world.player:
 			set_speed(0)
 			card = Pages.question(self, q)
+			Anim.pop(card)
 			return
 
 ## Great events pause the game so they are not missed.
@@ -462,6 +510,7 @@ func _show_news() -> void:
 	_news_seen += 1
 	set_speed(0)
 	news_card = Pages.parchment(self, item.title, "%s\n\n%s" % [Calendar.text(item.date), item.text])
+	Anim.pop(news_card)
 	_button(news_card.get_child(0), "Continue", func() -> void:
 		news_card.queue_free()
 		news_card = null
@@ -488,12 +537,24 @@ func _update_hud() -> void:
 		return
 	var c: Character = world.characters[id]
 	var report := Economy.report(world, id)
-	resources.gold.text = "%d %+d" % [c.gold / 10, report.net / 10]
-	resources.prestige.text = str(c.prestige / 10)
-	resources.piety.text = str(c.piety / 10)
-	resources.levies.text = str(Economy.levies(world, id).total)
+	_count(resources.gold, c.gold / 10, " %+d" % (report.net / 10))
+	_count(resources.prestige, c.prestige / 10)
+	_count(resources.piety, c.piety / 10)
+	_count(resources.levies, Economy.levies(world, id).total)
 	resources.land.text = "%d/%d" % [report.held, report.limit]
 	resources.land.add_theme_color_override("font_color", Style.RUBRIC if report.held > report.limit else Style.VELLUM)
+
+## A number that changes rolls to its new value, green for a rise and red for a fall.
+func _count(label: Label, to: int, tail: String = "") -> void:
+	var from: int = label.get_meta("value", to)
+	label.set_meta("value", to)
+	if from == to or not label.is_inside_tree():
+		label.text = str(to) + tail
+		return
+	label.modulate = Color("#9dff9d") if to > from else Color("#ff9080")
+	var tween := label.create_tween().set_parallel()
+	tween.tween_method(func(v: float) -> void: label.text = str(roundi(v)) + tail, float(from), float(to), 0.5)
+	tween.tween_property(label, "modulate", Color.WHITE, 0.9)
 
 func answer(question: int, choice: int) -> void:
 	do(Deeds.Answer.new(world.player, question, choice))
@@ -536,11 +597,11 @@ func _process(delta: float) -> void:
 		if world.store.get("news", []).size() > _news_seen:
 			_show_news()
 	_update_top()
+	_update_armies()
 	if new_month:
 		_update_hud()
 		_refresh_map()
 		_update_alerts()
-		_update_armies()
 		_refresh_bar()
 		if speed <= 2:
 			refresh_page()
@@ -599,6 +660,8 @@ func _refresh_bar() -> void:
 
 func _toggle_modes() -> void:
 	mode_plaque.visible = not mode_plaque.visible
+	if mode_plaque.visible:
+		Anim.slide(mode_plaque, Vector2(0, 40))
 	moving_army = false
 	_refresh_bar()
 
@@ -723,7 +786,12 @@ func _update_armies() -> void:
 		var title := Realm.primary(world, army.owner)
 		if title != null and title.colour != "":
 			colour = Color(title.colour)
-		out.append([army.at, "%d" % army.men, colour, army.owner == world.player])
+		var next := 0
+		var done := 0.0
+		if not army.path.is_empty():
+			next = army.path[0]
+			done = clampf(1.0 - float(army.left) / maxi(1, War.days_to(world, army.at, next)), 0.0, 1.0)
+		out.append([army.at, "%d" % army.men, colour, army.owner == world.player, next, done, army.siege > 0])
 	map.armies = out
 	var routes: Array = []
 	for army: Dictionary in world.store.armies.values():
@@ -755,7 +823,12 @@ func _on_province(id: int) -> void:
 	map.set_selected(id)
 	selected = t.holder
 	mode_plaque.visible = false
+	var fresh := not bar.visible
 	bar.show_county(id)
+	if fresh:
+		Anim.slide(bar, Vector2(0, 90))
+	else:
+		Anim.cascade(bar.get_child(0))
 	# An open panel follows the map.
 	if panel.visible:
 		if page == "Menu":
@@ -914,7 +987,7 @@ func _show_player() -> void:
 		selected = world.player
 	for t in world.titles_of(selected):
 		if t.province != 0:
-			map.focus(t.province)
+			map.fly_to(t.province)
 			map.set_selected(t.province)
 			return
 

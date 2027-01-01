@@ -1,0 +1,47 @@
+extends GutTest
+## The grouped matters: headings stay closed until tapped, and learning can be steered.
+
+var game: Control
+
+func before_each() -> void:
+	game = preload("res://ui/game.tscn").instantiate()
+	game.autosave_path = "user://menus_scratch.oath"
+	add_child_autofree(game)
+	game.size = Vector2(1500, 1000)
+	game.play_selected()
+
+func _drawers() -> int:
+	return game.panel_box.find_children("*", "Drawer", false, false).size()
+
+func test_a_matter_opens_closed_and_one_heading_at_a_time() -> void:
+	game.open_hub("Politics")
+	assert_eq(_drawers(), 0)
+	game.open_section("council")
+	assert_eq(_drawers(), 1)
+	game.open_section("plots")
+	assert_eq(_drawers(), 1)
+	assert_eq(game.section, "plots")
+	game.open_section("plots")
+	assert_eq(_drawers(), 0)
+
+func test_every_heading_builds_with_touch_sized_buttons() -> void:
+	for hub: String in Pages.HUBS:
+		for entry: Array in Pages.HUBS[hub]:
+			game.open_hub(hub)
+			game.open_section(entry[0])
+			var drawer: Drawer = game.panel_box.find_children("*", "Drawer", false, false)[0]
+			assert_gt(drawer.body.get_child_count(), 0, entry[0])
+			for b: BaseButton in drawer.body.find_children("*", "BaseButton", true, false):
+				assert_true(b.get_combined_minimum_size().y >= 48, "%s %s" % [entry[0], b.get("text")])
+
+func test_a_great_lord_chooses_what_is_learned() -> void:
+	var me: int = game.world.player
+	var culture: String = game.world.characters[me].culture
+	assert_eq(game.world.apply(Deeds.Pursue.new(me, "law_codes")), "")
+	var record := Beliefs.culture(game.world, culture)
+	record.points = 900
+	Beliefs.monthly(game.world)
+	assert_eq(record.innovations, [], "saved up for the chosen thing")
+	record.points = 1200
+	Beliefs.monthly(game.world)
+	assert_has(record.innovations, "law_codes")

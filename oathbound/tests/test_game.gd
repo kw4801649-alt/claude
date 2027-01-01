@@ -97,7 +97,7 @@ func test_every_page_builds_for_a_ruler_and_keeps_touch_size() -> void:
 		if t.name == "Kingdom of England":
 			other = t.holder
 	for who: int in [game.world.player, other]:
-		for page: String in Pages.NAMES:
+		for page: String in Pages.NAMES + Pages.OPEN.keys():
 			game.selected = who
 			game.open_page(page)
 			assert_gt(game.panel_box.get_child_count(), 0, page)

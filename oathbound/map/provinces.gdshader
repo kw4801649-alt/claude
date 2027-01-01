@@ -76,8 +76,14 @@ void fragment() {
 		}
 		if (id == selected) {
 			float rim = county ? 1.0 - smoothstep(1.5, 3.0, edge) : 0.0;
-			base.rgb = mix(base.rgb, vec3(1.0, 0.9, 0.55), max(rim, 0.22));
+			float beat = 0.5 + 0.5 * sin(TIME * 3.6);
+			base.rgb = mix(base.rgb, vec3(1.0, 0.9, 0.55), max(rim, 0.12 + 0.18 * beat));
 		}
+	}
+	else {
+		// Slow light moving on the water.
+		float wave = sin(t.x * 0.55 + TIME * 1.3 + sin(t.y * 0.21)) * sin(t.y * 0.75 - TIME * 0.9);
+		base.rgb += wave * 0.022;
 	}
 	COLOR = base;
 }

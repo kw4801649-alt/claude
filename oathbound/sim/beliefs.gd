@@ -19,6 +19,22 @@ static func culture(w: World, name: String) -> Dictionary:
 		w.store.cultures[name] = {"points": 0, "innovations": [], "parents": []}
 	return w.store.cultures[name]
 
+## What a people is working towards: the chosen thing, or else the first still unknown.
+static func aim(w: World, name: String) -> String:
+	var record := culture(w, name)
+	var chosen: String = record.get("focus", "")
+	if chosen != "" and not record.innovations.has(chosen):
+		return chosen
+	for id: String in w.config.beliefs.innovations:
+		if not record.innovations.has(id):
+			return id
+	return ""
+
+## Dukes and greater have the ear of their people.
+static func can_steer(w: World, id: int) -> bool:
+	var t := Realm.primary(w, id)
+	return t != null and t.tier > Title.COUNTY
+
 ## Sum of one kind of innovation bonus.
 static func bonus(w: World, culture_name: String, kind: String) -> int:
 	var total := 0
@@ -37,7 +53,11 @@ static func monthly(w: World) -> void:
 	for name: String in names:
 		var record := culture(w, name)
 		record.points += maxi(1, points[name] / 12)
+		# A chosen aim is saved up for; otherwise the first thing affordable is taken.
 		var ids: Array = w.config.beliefs.innovations.keys()
+		var chosen: String = record.get("focus", "")
+		if chosen != "" and not record.innovations.has(chosen):
+			ids = [chosen]
 		for id: String in ids:
 			if not record.innovations.has(id) and record.points >= w.config.beliefs.innovations[id].cost:
 				record.points -= w.config.beliefs.innovations[id].cost

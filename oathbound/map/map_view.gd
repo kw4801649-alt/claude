@@ -12,7 +12,7 @@ var offset := Vector2.ZERO  # screen position of the map's top left corner
 var provinces: Array = []
 var plates: Dictionary = {}  # id -> {"text", "colour", "rank"}
 var realm_names: Array = []  # [text, map position, size]
-var armies: Array = []  # [province, label, colour, mine]
+var armies: Array = []  # [province, label, colour, mine, next province, part of the way there, besieging]
 var routes: Array = []  # [[province ids from the army to its goal], days, mine]
 
 var _layer: Control
@@ -20,6 +20,11 @@ var _detail: TextureRect
 var _overview: Array[TextureRect] = []
 var _levels: Array[Dictionary] = []  # sharper pictures, loaded only where in view
 var _overlay: Control
+var _moving: Control  # armies and routes, redrawn every frame
+var _time := 0.0
+var _flight: Tween
+var _zoom_to := 0.0  # a zoom being eased towards, or 0
+var _zoom_point := Vector2.ZERO
 var _ids: Image
 var _tile_ids: Dictionary = {}  # Vector2i -> Image, loaded when first tapped
 var _colours: Image
@@ -72,6 +77,11 @@ func _ready() -> void:
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay.draw.connect(_draw_plates)
 	add_child(_overlay)
+	_moving = Control.new()
+	_moving.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_moving.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_moving.draw.connect(_draw_moving)
+	add_child(_moving)
 	resized.connect(_apply)
 
 func _add_level(path: String, unit: float, origin: Vector2, cols: int, rows: int, wraps: bool) -> void:
@@ -125,6 +135,25 @@ func focus(id: int, at_zoom: float = 0.0) -> void:
 	offset = size / 2.0 - _centre_of(id) * zoom
 	_apply()
 
+## Glides across to a county instead of jumping there.
+func fly_to(id: int, at_zoom: float = 0.0) -> void:
+	var goal_zoom := at_zoom if at_zoom > 0.0 else zoom
+	var goal := _centre_of(id)
+	var start := (size / 2.0 - offset) / zoom
+	start.x = goal.x + wrapf(start.x - goal.x, -_span.x / 2.0, _span.x / 2.0)  # the short way round
+	var start_zoom := zoom
+	if _flight != null:
+		_flight.kill()
+	if not is_inside_tree():
+		focus(id, at_zoom)
+		return
+	_fling = Vector2.ZERO
+	_flight = create_tween()
+	_flight.tween_method(func(t: float) -> void:
+		zoom = start_zoom * pow(goal_zoom / start_zoom, t)
+		offset = size / 2.0 - start.lerp(goal, t) * zoom
+		_apply(), 0.0, 1.0, 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+
 ## Screen position of a map point, using whichever copy of the world is nearest the middle.
 func _screen(at: Vector2) -> Vector2:
 	var out := offset + at * zoom
@@ -175,7 +204,7 @@ func tap(at: Vector2) -> void:
 	# An army's marker floats above its county, so it is looked for first.
 	var id := 0
 	for army: Array in armies:
-		if at.distance_to(screen_of(army[0]) + Vector2(0, -34)) < 28.0:
+		if at.distance_to(_army_spot(army)) < 28.0:
 			id = army[0]
 	if id == 0:
 		id = province_at(at)
@@ -187,7 +216,8 @@ func _finger_tap(at: Vector2) -> void:
 	var now := Time.get_ticks_msec()
 	if now - _last_tap < 300 and at.distance_to(_last_tap_at) < 40.0:
 		_last_tap = 0
-		zoom_at(at, 1.8)
+		_zoom_to = clampf(zoom * 1.8, least_zoom(), MAX_ZOOM)
+		_zoom_point = at
 		return
 	_last_tap = now
 	_last_tap_at = at
@@ -202,6 +232,15 @@ func _flick_speed() -> Vector2:
 
 ## The map coasts on after a flick and settles.
 func _process(delta: float) -> void:
+	_time += delta
+	if not armies.is_empty() or not routes.is_empty():
+		_moving.queue_redraw()
+	if _zoom_to > 0.0:
+		var next := lerpf(zoom, _zoom_to, 1.0 - exp(-14.0 * delta))
+		if absf(next - _zoom_to) < 0.005:
+			next = _zoom_to
+			_zoom_to = 0.0
+		zoom_at(_zoom_point, next / zoom)
 	if _fling == Vector2.ZERO or not _fingers.is_empty():
 		return
 	pan(_fling * delta)
@@ -295,6 +334,9 @@ func _tile(level: Dictionary, key: Vector2i) -> TextureRect:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed:
+			if _flight != null:
+				_flight.kill()
+			_zoom_to = 0.0
 			if _fingers.is_empty():
 				_travel = 0.0
 				_pinched = false
@@ -340,18 +382,61 @@ func _draw_route(route: Array, font: Font) -> void:
 	var colour := Color("#ffd860") if route[2] else Color("#c8402c")
 	var around := _span.x * zoom
 	var from := screen_of(route[0][0])
+	var offset_ := fmod(_time * 32.0, 24.0)  # dashes that walk towards the goal
 	for i in range(1, route[0].size()):
 		var to := screen_of(route[0][i])
 		if absf(to.x - from.x) < around / 2.0:  # not the long way round the world
-			_overlay.draw_line(from, to, Color("#140d04"), 7.0, true)
-			_overlay.draw_line(from, to, colour, 3.5, true)
+			_moving.draw_line(from, to, Color(0.08, 0.05, 0.02, 0.75), 7.0, true)
+			var length := from.distance_to(to)
+			var along := (to - from) / maxf(length, 0.001)
+			var d := offset_ - 24.0
+			while d < length:
+				if d + 14.0 > 0.0:
+					_moving.draw_line(from + along * maxf(d, 0.0), from + along * minf(d + 14.0, length), colour, 3.5, true)
+				d += 24.0
 		from = to
-	_overlay.draw_circle(from, 7, Color("#140d04"))
-	_overlay.draw_circle(from, 4.5, colour)
+	_moving.draw_circle(from, 7 + 2.0 * sin(_time * 5.0), Color("#140d04"))
+	_moving.draw_circle(from, 4.5 + 2.0 * sin(_time * 5.0), colour)
 	if route[2]:
 		var text := "%d days" % route[1]
-		_overlay.draw_string_outline(font, from + Vector2(-40, 36), text, HORIZONTAL_ALIGNMENT_CENTER, 80, 16, 6, Color.BLACK)
-		_overlay.draw_string(font, from + Vector2(-40, 36), text, HORIZONTAL_ALIGNMENT_CENTER, 80, 16, Color("#ffe8a0"))
+		_moving.draw_string_outline(font, from + Vector2(-40, 36), text, HORIZONTAL_ALIGNMENT_CENTER, 80, 16, 6, Color.BLACK)
+		_moving.draw_string(font, from + Vector2(-40, 36), text, HORIZONTAL_ALIGNMENT_CENTER, 80, 16, Color("#ffe8a0"))
+
+## Where an army's marker is now: part of the way to the next county if it is marching.
+func _army_spot(army: Array) -> Vector2:
+	var at := screen_of(army[0])
+	if army.size() > 4 and army[4] > 0:
+		var to := screen_of(army[4])
+		if absf(to.x - at.x) < _span.x * zoom / 2.0:
+			at = at.lerp(to, army[5])
+	return at + Vector2(0, -34)
+
+func _draw_moving() -> void:
+	var font := Style.font(true)
+	var view := Rect2(Vector2(-60, -60), size + Vector2(120, 120))
+	for route: Array in routes:
+		_draw_route(route, font)
+	for army: Array in armies:
+		var at := _army_spot(army)
+		if not view.has_point(at):
+			continue
+		var marching: bool = army.size() > 4 and army[4] > 0
+		var lift := absf(sin(_time * 7.0)) * -5.0 if marching else sin(_time * 2.0 + army[0]) * 1.5
+		_moving.draw_circle(at + Vector2(0, 15), 10, Color(0, 0, 0, 0.35))
+		if army.size() > 6 and army[6]:
+			# Rings spreading from a siege.
+			for k in 2:
+				var ring := fmod(_time * 0.8 + k * 0.5, 1.0)
+				_moving.draw_arc(at, 18 + ring * 22, 0, TAU, 32, Color(1.0, 0.45, 0.2, 1.0 - ring), 3.0, true)
+		var body := at + Vector2(0, lift)
+		_moving.draw_circle(body, 17, Color("#f0d070") if army[3] else Color("#201810"))
+		_moving.draw_circle(body, 14, army[2])
+		# A pennant that stirs in the wind.
+		var tip := body + Vector2(22 + sin(_time * 6.0 + army[0]) * 3.0, -24 + sin(_time * 4.0) * 2.0)
+		_moving.draw_line(body + Vector2(0, -12), body + Vector2(0, -34), Color("#2a1f10"), 2.5, true)
+		_moving.draw_colored_polygon(PackedVector2Array([body + Vector2(0, -34), tip, body + Vector2(0, -20)]), army[2].lightened(0.25))
+		_moving.draw_string_outline(font, at + Vector2(-18, 32), army[1], HORIZONTAL_ALIGNMENT_CENTER, 36, 14, 6, Color.BLACK)
+		_moving.draw_string(font, at + Vector2(-18, 32), army[1], HORIZONTAL_ALIGNMENT_CENTER, 36, 14, Color.WHITE)
 
 func _draw_keep(at: Vector2, scale_: float) -> void:
 	var wall := PackedVector2Array()
@@ -404,12 +489,3 @@ func _draw_plates() -> void:
 				continue
 		if zoom >= 0.55:
 			_draw_keep(centre, clampf(zoom * 0.7, 0.6, 1.1))
-	for route: Array in routes:
-		_draw_route(route, font)
-	for army: Array in armies:
-		var at := screen_of(army[0]) + Vector2(0, -34)
-		if view.has_point(at):
-			_overlay.draw_circle(at, 17, Color("#f0d070") if army[3] else Color("#201810"))
-			_overlay.draw_circle(at, 14, army[2])
-			_overlay.draw_string_outline(font, at + Vector2(-18, 32), army[1], HORIZONTAL_ALIGNMENT_CENTER, 36, 14, 6, Color.BLACK)
-			_overlay.draw_string(font, at + Vector2(-18, 32), army[1], HORIZONTAL_ALIGNMENT_CENTER, 36, 14, Color.WHITE)

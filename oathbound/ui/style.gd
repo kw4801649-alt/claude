@@ -30,6 +30,10 @@ const ICONS := {
 	"prestige": "<path d='M16 29C6 26 3 16 6 5 M16 29c10-3 13-13 10-24 M7 11l5 3 M7 18l6 2 M25 11l-5 3 M25 18l-6 2'/>",
 	"piety": "<path d='M16 3v26 M8 11h16 M10 29h12'/><circle cx='16' cy='11' r='6'/>",
 	"play": "<path d='M9 5l18 11-18 11z'/>",
+	"Army": "<path d='M6 4l18 18 M26 4L8 22 M5 20l7 7 M27 20l-7 7 M8 24l-4 4 M24 24l4 4'/>",
+	"Politics": "<path d='M16 4v24 M8 28h16 M4 8h24 M4 8l-2 9c2 3 6 3 8 0l-2-9 M28 8l-2 9c-2 0-2 0 0 0l2 0 M24 8l-2 9c2 3 6 3 8 0l-2-9'/>",
+	"Family": "<circle cx='10' cy='9' r='4'/><circle cx='22' cy='9' r='4'/><circle cx='16' cy='20' r='3'/><path d='M3 22c0-9 14-9 13 0 M16 22c0-9 13-9 13 0 M10 30c0-8 12-8 12 0'/>",
+	"Learning": "<path d='M16 8C12 4 6 4 3 6v20c3-2 9-2 13 2 4-4 10-4 13-2V6c-3-2-9-2-13 2z M16 8v20'/>",
 	"levies": "<path d='M16 2l5 8-5 5-5-5z M16 15v15 M8 30h16'/>",
 	"land": "<path d='M5 29V4 M5 5h21l-5 6 5 6H5'/>",
 	"Duchy": "<path d='M8 3h16v18l-8 8-8-8z M8 11h16'/>",
@@ -96,6 +100,14 @@ static func theme(scale: float) -> Theme:
 			t.set_stylebox(state, variant[0], box(variant[1] if state in ["normal", "hover"] else variant[2], 6,
 				24 if variant[0] == "Rail" else 9))
 		t.set_color("font_disabled_color", variant[0], Color("#fff3cf"))
+	for part: Array in [["background", "#0d111c"], ["fill", "#c9a23c"]]:
+		var strip := StyleBoxFlat.new()
+		strip.bg_color = Color(part[1])
+		strip.set_corner_radius_all(5)
+		if part[0] == "background":
+			strip.border_color = Color("#8a6f3a")
+			strip.set_border_width_all(1)
+		t.set_stylebox(part[0], "ProgressBar", strip)
 	t.set_type_variation("Plaque", "PanelContainer")
 	t.set_stylebox("panel", "Plaque", box("plaque", 10, 11))
 	t.set_type_variation("Parchment", "PanelContainer")
