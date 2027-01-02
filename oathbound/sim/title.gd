@@ -8,7 +8,8 @@ const KINGDOM := 3
 const EMPIRE := 4
 
 const FIELDS: Array[String] = ["id", "name", "tier", "holder", "dejure_parent", "liege", "law",
-	"history", "regent", "nomination", "province", "colour", "playable", "development", "buildings"]
+	"history", "regent", "nomination", "province", "colour", "playable", "development", "buildings",
+	"people", "food", "order", "damage", "spent", "growth", "plague"]
 
 var id: int = 0
 var name: String = ""
@@ -24,7 +25,14 @@ var province: int = 0
 var colour: String = ""
 var playable: bool = false
 var development: int = 0
-var buildings: Array = []
+var buildings: Array = []  # one entry for each level built
+var people: int = 0
+var food: int = 0
+var order: int = 70
+var damage: int = 0
+var spent: int = 0
+var growth: int = 0
+var plague: int = 0
 
 func to_dict() -> Dictionary:
 	var out: Dictionary = {}

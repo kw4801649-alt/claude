@@ -15,9 +15,20 @@ class Build extends Command:
 			return "you can only build in your own county"
 		if not w.config.economy.buildings.has(what):
 			return "no such building"
-		if w.titles[title].buildings.has(what) or w.store.building.any(
-				func(j: Dictionary) -> bool: return j.title == title and j.what == what):
-			return "already built or being built"
+		var t: Title = w.titles[title]
+		var spec: Dictionary = w.config.economy.buildings[what]
+		var province: Dictionary = w.provinces[t.province - 1]
+		if spec.has("terrain") and not spec.terrain.has(province.terrain):
+			return "the land here does not suit it"
+		if spec.get("coast", false) and not province.coastal:
+			return "needs a coast"
+		if w.store.building.any(func(j: Dictionary) -> bool: return j.title == title and j.what == what):
+			return "already being built"
+		if Land.level(t, what) >= w.config.economy.building_levels:
+			return "already as great as it can be"
+		var queued: int = w.store.building.filter(func(j: Dictionary) -> bool: return j.title == title).size()
+		if t.buildings.size() + queued >= Land.slots(t):
+			return "no room for more in this county"
 		if w.characters[actor].gold < _cost(w):
 			return "not enough gold"
 		return ""
@@ -26,7 +37,9 @@ class Build extends Command:
 		w.characters[actor].gold -= _cost(w)
 		w.store.building.append({"title": title, "what": what, "done": w.today + spec.days})
 	func _cost(w: World) -> int:
-		var cost: int = w.config.economy.buildings[what].cost
+		var t: Title = w.titles[title]
+		var cost: int = w.config.economy.buildings[what].cost * (Land.level(t, what) + 1)
+		cost -= cost * Land.built(w, t, "cheaper") / 100
 		return cost * 3 / 4 if w.characters[actor].perks.has("stewardship_2") else cost
 
 class Hire extends Command:
@@ -129,3 +142,74 @@ class OfferPeace extends Command:
 		return ""
 	func execute(w: World) -> void:
 		War.finish(w, w.store.wars[war], "")
+
+class SetTax extends Command:
+	var actor: int
+	var level: String
+	func _init(by: int, policy: String) -> void:
+		actor = by
+		level = policy
+	func validate(w: World) -> String:
+		if Realm.primary(w, actor) == null or not w.config.economy.tax_policy.has(level):
+			return "no such policy"
+		return "already so" if Land.policy(w, actor) == level else ""
+	func execute(w: World) -> void:
+		w.store.tax[actor] = level
+
+class Relieve extends Command:
+	## Bread bought for a hungry or angry county.
+	var actor: int
+	var title: int
+	func _init(by: int, county: int) -> void:
+		actor = by
+		title = county
+	func price(w: World) -> int:
+		return maxi(200, w.titles[title].people / 60)
+	func validate(w: World) -> String:
+		if not w.titles.has(title) or w.titles[title].holder != actor:
+			return "not your county"
+		var t: Title = w.titles[title]
+		if t.food >= 12 and t.order >= 60:
+			return "they want for nothing"
+		return "" if w.characters[actor].gold >= price(w) else "not enough gold"
+	func execute(w: World) -> void:
+		var t: Title = w.titles[title]
+		w.characters[actor].gold -= price(w)
+		t.food = mini(Land.MAX_FOOD, t.food + 6)
+		t.order = mini(100, t.order + 15)
+		Standing.shift(w, actor, 1)
+
+class Repair extends Command:
+	var actor: int
+	var title: int
+	func _init(by: int, county: int) -> void:
+		actor = by
+		title = county
+	func price(w: World) -> int:
+		return w.titles[title].damage * 12
+	func validate(w: World) -> String:
+		if not w.titles.has(title) or w.titles[title].holder != actor:
+			return "not your county"
+		if w.titles[title].damage < 5:
+			return "nothing to mend"
+		return "" if w.characters[actor].gold >= price(w) else "not enough gold"
+	func execute(w: World) -> void:
+		w.characters[actor].gold -= price(w)
+		w.titles[title].damage = 0
+
+class Borrow extends Command:
+	const MONTHS := 24
+	var actor: int
+	var amount: int
+	func _init(by: int, sum: int) -> void:
+		actor = by
+		amount = sum
+	func validate(w: World) -> String:
+		if Realm.primary(w, actor) == null or amount < 100 or amount > 5000:
+			return "no lender will deal"
+		if w.store.loans.has(actor):
+			return "you already owe a lender"
+		return ""
+	func execute(w: World) -> void:
+		w.characters[actor].gold += amount
+		w.store.loans[actor] = {"monthly": amount * 13 / 10 / MONTHS, "left": MONTHS}

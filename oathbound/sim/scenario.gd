@@ -83,6 +83,7 @@ static func _historical(world: World, data: Dictionary) -> void:
 	for t: Title in world.titles.values():
 		if t.province != 0:
 			t.development = data.provinces[t.province - 1].development
+	Land.settle(world)
 	for t: Title in world.titles.values():
 		if world.age(world.characters[t.holder]) < world.config.adult_age:
 			Succession.appoint_regent(world, t)

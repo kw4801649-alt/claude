@@ -4,11 +4,10 @@ extends RefCounted
 
 static func county_tax(w: World, t: Title) -> int:
 	var cfg: Dictionary = w.config.economy
-	var tax: int = t.development * cfg.tax_per_development
-	for b: String in t.buildings:
-		tax += cfg.buildings[b].get("tax", 0)
+	var tax: int = t.development * cfg.tax_per_development + Land.built(w, t, "tax")
 	if not w.provinces.is_empty():
 		tax += tax * Beliefs.bonus(w, Beliefs.county_culture(w, t.province), "tax_percent") / 100
+		tax = tax * Land.yield_percent(w, t) / 100
 	return tax
 
 static func report(w: World, id: int) -> Dictionary:
@@ -19,7 +18,15 @@ static func report(w: World, id: int) -> Dictionary:
 	var base := 0
 	for t in lands:
 		base += county_tax(w, t)
+	var policy: Dictionary = cfg.tax_policy[Land.policy(w, id)]
 	var income: Array = [["Your counties", base]]
+	if policy.tax != 100:
+		income.append(["%s taxes" % policy.name, base * (policy.tax - 100) / 100])
+	var trading := 0
+	for t in lands:
+		trading += Land.trade(w, t)
+	if trading != 0:
+		income.append(["Trade", trading])
 	var bonus: int = base * cfg.stewardship_percent * c.skills.stewardship / 100
 	income.append(["Stewardship %d" % c.skills.stewardship, bonus])
 	var seat := Court.seat(w, id, "treasurer")
@@ -44,6 +51,14 @@ static func report(w: World, id: int) -> Dictionary:
 	if tribute != 0:
 		income.append(["Vassal taxes", tribute])
 	var expense: Array = []
+	var upkeep := 0
+	for t in lands:
+		for b: String in t.buildings:
+			upkeep += cfg.buildings[b].cost / 900
+	if upkeep != 0:
+		expense.append(["Upkeep of buildings", -upkeep])
+	if w.store.loans.has(id):
+		expense.append(["Repaying lenders", -w.store.loans[id].monthly])
 	var arms: Dictionary = w.store.arms.get(id, {})
 	for kind: String in arms:
 		expense.append([cfg.units[kind].name, -cfg.units[kind].upkeep * arms[kind]])
@@ -58,6 +73,9 @@ static func report(w: World, id: int) -> Dictionary:
 	var net := 0
 	for line: Array in income + expense:
 		net += line[1]
+	# The loan is shown with the costs but taken by Land when it falls due.
+	if w.store.loans.has(id):
+		net += w.store.loans[id].monthly
 	return {"income": income, "expense": expense, "net": net, "held": lands.size(), "limit": limit}
 
 static func levies(w: World, id: int) -> Dictionary:
@@ -67,9 +85,7 @@ static func levies(w: World, id: int) -> Dictionary:
 	var limit := Realm.domain_limit(w, id)
 	var own := 0
 	for t in lands:
-		own += t.development * cfg.levies_per_development
-		for b: String in t.buildings:
-			own += cfg.buildings[b].get("levies", 0)
+		own += Land.levy_men(w, t) + (0 if w.store.risings.has(t.id) else Land.built(w, t, "levies"))
 	if lands.size() > limit:
 		own = own * limit / lands.size()
 	own += own * Beliefs.bonus(w, c.culture, "levy_percent") / 100
@@ -78,7 +94,7 @@ static func levies(w: World, id: int) -> Dictionary:
 	for v in Realm.vassals(w, id):
 		var theirs := 0
 		for t in Realm.counties(w, v):
-			theirs += t.development * cfg.levies_per_development
+			theirs += Land.levy_men(w, t)
 		from_vassals += theirs * cfg.vassal_levy_percent * Opinion.cooperation(w, v, id) / 10000
 	if from_vassals != 0:
 		lines.append(["Vassals", from_vassals])
@@ -99,8 +115,7 @@ static func monthly(w: World) -> void:
 		c.prestige += 2 * Realm.primary(w, id).tier
 		var piety: int = 1 + c.skills.learning / 5
 		for t in Realm.domain(w, id):
-			for b: String in t.buildings:
-				piety += w.config.economy.buildings[b].get("piety", 0)
+			piety += Land.built(w, t, "piety")
 		var seat := Court.seat(w, id, "chaplain")
 		if seat != 0:
 			piety += w.characters[seat].skills.learning / 4

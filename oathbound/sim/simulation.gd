@@ -24,6 +24,9 @@ static func advance(world: World, days: int, agents: Array = []) -> void:
 static func _systems(world: World, day: int) -> void:
 	match day:
 		1: Economy.monthly(world)
+		2:
+			Land.month(world)
+			Standing.fade(world)
 		3:
 			Economy.finish_buildings(world)
 			War.month(world)

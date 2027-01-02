@@ -4,13 +4,31 @@
   "vassal_tax_percent": 15,
   "vassal_levy_percent": 30,
   "levies_per_development": 36,
+  "people_per_development": 3000,
+  "levy_per_thousand": 12,
   "domain_base": 9,
-  "buildings": {
-    "market": {"name": "Market", "cost": 1500, "days": 360, "tax": 6},
-    "barracks": {"name": "Muster yard", "cost": 1200, "days": 300, "levies": 180},
-    "walls": {"name": "Walls", "cost": 1800, "days": 540, "defence": 40},
-    "church": {"name": "Church", "cost": 1000, "days": 360, "piety": 3}
+  "tax_policy": {
+    "light": {"name": "Light", "tax": 75, "order": 10},
+    "fair": {"name": "Fair", "tax": 100, "order": 0},
+    "harsh": {"name": "Harsh", "tax": 135, "order": -22}
   },
+  "buildings": {
+    "farm": {"name": "Farms", "cost": 800, "days": 240, "food": 14, "terrain": ["plains", "hills"]},
+    "mill": {"name": "Mill", "cost": 700, "days": 200, "food": 6, "tax": 3},
+    "pasture": {"name": "Pasture", "cost": 600, "days": 200, "food": 8, "tax": 2, "terrain": ["hills", "mountains"]},
+    "quarry": {"name": "Quarry", "cost": 900, "days": 300, "tax": 4, "cheaper": 8, "terrain": ["hills", "mountains"]},
+    "market": {"name": "Market", "cost": 1500, "days": 360, "tax": 5, "trade": 4},
+    "port": {"name": "Harbour", "cost": 1800, "days": 420, "tax": 2, "trade": 8, "coast": true},
+    "road": {"name": "Roads", "cost": 900, "days": 300, "trade": 3},
+    "granary": {"name": "Granary", "cost": 800, "days": 240, "store": 4, "order": 3},
+    "barracks": {"name": "Muster yard", "cost": 1200, "days": 300, "levies": 150},
+    "stables": {"name": "Stables", "cost": 1300, "days": 300, "levies": 60, "charge": 5, "terrain": ["plains"]},
+    "walls": {"name": "Walls", "cost": 1800, "days": 540, "defence": 35},
+    "keep": {"name": "Keep", "cost": 2400, "days": 720, "defence": 25, "levies": 60, "order": 6},
+    "church": {"name": "Church", "cost": 1000, "days": 360, "piety": 3, "order": 5},
+    "monastery": {"name": "Monastery", "cost": 1400, "days": 480, "piety": 4, "tax": 1, "food": 4, "order": 2}
+  },
+  "building_levels": 3,
   "units": {
     "footmen": {"name": "Footmen", "cost": 600, "upkeep": 8, "men": 100, "power": 2},
     "archers": {"name": "Archers", "cost": 800, "upkeep": 10, "men": 100, "power": 3},

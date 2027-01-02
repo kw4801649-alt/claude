@@ -1,0 +1,233 @@
+class_name Land
+extends RefCounted
+## People, food, order and damage in every county, and what follows from them.
+## A county's `food` is months of bread in store; `spent` is men lost or away.
+
+const MAX_FOOD := 18
+const RISING_BELOW := 22
+
+static func settle(w: World) -> void:
+	for t: Title in w.titles.values():
+		if t.province != 0:
+			t.people = t.development * w.config.economy.people_per_development
+			t.food = 9
+			t.order = 70
+
+static func level(t: Title, building: String) -> int:
+	return t.buildings.count(building)
+
+## Sum of one building effect over every level standing in a county.
+static func built(w: World, t: Title, effect: String) -> int:
+	var total := 0
+	for b: String in t.buildings:
+		total += w.config.economy.buildings[b].get(effect, 0)
+	return total
+
+static func slots(t: Title) -> int:
+	return 4 + t.development / 2
+
+## How many people the county can feed well.
+static func room(w: World, t: Title) -> int:
+	var per: int = w.config.economy.people_per_development
+	var base: int = t.development * per * {"plains": 125, "hills": 112, "mountains": 100}[w.provinces[t.province - 1].terrain] / 100
+	return base * (100 + built(w, t, "food")) / 100
+
+static func policy(w: World, ruler: int) -> String:
+	return w.store.tax.get(ruler, "fair")
+
+## Where order is heading, and why.
+static func order_lines(w: World, t: Title) -> Array:
+	var ruler := t.holder
+	var c: Character = w.characters[ruler]
+	var lines: Array = [["Common peace", 70]]
+	var add := func(name: String, value: int) -> void:
+		if value != 0:
+			lines.append([name, value])
+	add.call("%s taxes" % w.config.economy.tax_policy[policy(w, ruler)].name, w.config.economy.tax_policy[policy(w, ruler)].order)
+	add.call("Buildings", built(w, t, "order"))
+	add.call("Hunger", -30 if t.food <= 0 else -10 if t.food < 3 else 0)
+	add.call("Well fed", 5 if t.food >= 12 else 0)
+	add.call("War damage", -t.damage / 3)
+	add.call("Foreign faith", -10 if c.faith != "" and Beliefs.county_faith(w, t.province) != c.faith else 0)
+	add.call("Foreign ways", -6 if c.culture != "" and Beliefs.county_culture(w, t.province) != c.culture else 0)
+	add.call("Ruler's stewardship", (c.skills.stewardship - 8) / 2)
+	add.call("Too much land to watch", -12 if Realm.domain(w, ruler).size() > Realm.domain_limit(w, ruler) else 0)
+	add.call("Ruler is a child", -6 if w.age(c) < w.config.adult_age else 0)
+	add.call("Doubtful right to rule", mini(0, (Standing.legitimacy(w, ruler) - 45) / 3))
+	add.call("The people trust the crown", maxi(0, (Standing.legitimacy(w, ruler) - 70) / 5))
+	return lines
+
+static func order_goal(w: World, t: Title) -> int:
+	var total := 0
+	for line: Array in order_lines(w, t):
+		total += line[1]
+	return clampi(total, 0, 100)
+
+## Percent of the normal tax a county pays, and why.
+static func yield_percent(w: World, t: Title) -> int:
+	if w.store.risings.has(t.id):
+		return 0
+	var per: int = w.config.economy.people_per_development
+	var peopled := clampi(t.people * 100 / maxi(1, t.development * per), 40, 160)
+	return peopled * (65 + t.order / 2) / 100 * (100 - t.damage) / 100
+
+## Men this county can still put in the field.
+static func levy_men(w: World, t: Title) -> int:
+	if w.store.risings.has(t.id):
+		return 0
+	var full: int = t.people * w.config.economy.levy_per_thousand / 1000
+	return maxi(0, full - t.spent) * (70 + t.order * 3 / 7) / 100
+
+## The dead are taken from the homes they came from.
+static func lose_men(w: World, ruler: int, men: int) -> void:
+	var lands := Realm.counties(w, ruler)
+	var total := 0
+	for t: Title in lands:
+		total += t.people
+	if total <= 0 or men <= 0:
+		return
+	for t: Title in lands:
+		var share: int = men * t.people / total
+		t.people = maxi(500, t.people - share)
+		t.spent += share
+
+static func month(w: World) -> void:
+	var date := Calendar.ymd(w.today)
+	var harvest: bool = date[1] == 9
+	var weather := 0
+	for t: Title in w.titles.values():
+		if t.province == 0:
+			continue
+		if harvest:
+			# Neighbouring counties share a summer.
+			weather = 100 + ((date[0] * 31 + int(w.provinces[t.province - 1].x) / 300 * 17 + int(w.provinces[t.province - 1].y) / 300 * 53 + w.rng.seed_value) % 61) - 30
+			_harvest(w, t, weather)
+		_month_of(w, t)
+	for ruler: int in w.store.loans.keys():
+		_repay(w, ruler)
+	if date[1] == 10:
+		_harvest_news(w)
+
+static func _harvest(w: World, t: Title, weather: int) -> void:
+	var fed := clampi(room(w, t) * 100 / maxi(1, t.people), 40, 150)
+	var hands: int = clampi(100 - t.spent * 1000 / maxi(1, t.people) * 2, 60, 100)
+	var months: int = 12 * fed / 100 * weather / 100 * hands / 100 * (100 - t.damage) / 100
+	t.food = clampi(t.food + months, 0, MAX_FOOD + built(w, t, "store"))
+
+static func _month_of(w: World, t: Title) -> void:
+	t.food = maxi(0, t.food - 1)
+	var goal := order_goal(w, t)
+	t.order += clampi(goal - t.order, -3, 2)
+	var space := room(w, t)
+	if t.food <= 0:
+		t.people = maxi(500, t.people - t.people / 120)
+	elif t.damage < 20 and t.people < space:
+		t.people += maxi(1, t.people * (space - t.people) / space / 150)
+	elif t.people > space:
+		t.people -= (t.people - space) / 100
+	t.damage = maxi(0, t.damage - 1)
+	t.spent = maxi(0, t.spent - maxi(1, t.spent / 30))
+	_sickness(w, t)
+	_prosper(w, t)
+	_rising(w, t)
+
+static func _sickness(w: World, t: Title) -> void:
+	if t.plague > 0:
+		t.plague -= 1
+		t.people = maxi(500, t.people - t.people / 40)
+		if t.plague == 3:
+			# It travels to a neighbour once.
+			var near: Array = w.provinces[t.province - 1].neighbours
+			if not near.is_empty() and w.rng.chance("land", 2, 5):
+				var other := Realm.county(w, int(near[w.rng.below("land", near.size())]))
+				if other != null and other.plague == 0:
+					other.plague = 5
+	elif w.rng.chance("land", 3 if t.food <= 0 else 1, 40000):
+		t.plague = 6
+		w.note("Pestilence breaks out in %s." % t.name)
+
+## Peace and plenty make a county richer over the years; ruin makes it poorer.
+static func _prosper(w: World, t: Title) -> void:
+	if t.order >= 70 and t.food >= 6 and t.damage == 0:
+		t.growth += 1 + built(w, t, "trade") / 6
+	elif t.damage > 40 or t.food <= 0:
+		t.growth -= 4
+	if t.growth >= 240 and t.development < 20:
+		t.growth = 0
+		t.development += 1
+		w.note("%s grows more prosperous." % t.name)
+		w.touch()
+	elif t.growth <= -120 and t.development > 1:
+		t.growth = 0
+		t.development -= 1
+		w.note("%s falls into decline." % t.name)
+		w.touch()
+
+static func _rising(w: World, t: Title) -> void:
+	if w.store.risings.has(t.id):
+		var r: Dictionary = w.store.risings[t.id]
+		r.months += 1
+		t.damage = mini(60, t.damage + 2)
+		if r.months >= 12 or t.order >= 50:
+			w.store.risings.erase(t.id)
+			t.order = maxi(t.order, 40)
+			w.note("The rising in %s burns itself out." % t.name)
+	elif t.order < RISING_BELOW and w.rng.chance("land", RISING_BELOW - t.order, 120):
+		w.store.risings[t.id] = {"men": maxi(100, t.people * 8 / 1000), "months": 0}
+		var causes: Array = order_lines(w, t).filter(func(l: Array) -> bool: return l[1] < 0)
+		causes.sort_custom(func(a: Array, b: Array) -> bool: return a[1] < b[1])
+		var why := ", ".join(causes.slice(0, 2).map(func(l: Array) -> String: return l[0].to_lower()))
+		w.note("The people rise in %s%s." % [t.name, ": " + why if why != "" else ""])
+
+## An army in the county breaks a rising, at a price in blood.
+static func crush(w: World, t: Title, army: Dictionary) -> void:
+	var r: Dictionary = w.store.risings[t.id]
+	if army.men < r.men:
+		return
+	army.men -= r.men / 4
+	lose_men(w, army.owner, r.men / 4)
+	t.people = maxi(500, t.people - r.men)
+	t.damage = mini(60, t.damage + 10)
+	t.order = 35
+	w.store.risings.erase(t.id)
+	w.note("%s puts down the rising in %s." % [w.full_name(army.owner), t.name])
+
+static func _repay(w: World, ruler: int) -> void:
+	var loan: Dictionary = w.store.loans[ruler]
+	if not w.characters[ruler].is_alive():
+		w.store.loans.erase(ruler)
+		return
+	w.characters[ruler].gold -= loan.monthly
+	loan.left -= 1
+	if loan.left <= 0:
+		w.store.loans.erase(ruler)
+
+static func _harvest_news(w: World) -> void:
+	if w.player == 0:
+		return
+	var hungry: Array = Realm.domain(w, w.player).filter(func(t: Title) -> bool: return t.food < 6)
+	if hungry.is_empty():
+		return
+	w.note("A thin harvest leaves %s short of bread." % ", ".join(hungry.slice(0, 3).map(func(t: Title) -> String: return t.name.trim_prefix("County of "))))
+
+# --- trade ------------------------------------------------------------------
+
+## Tenths of gold a month a county earns by trading with its neighbours.
+static func trade(w: World, t: Title) -> int:
+	var worth := built(w, t, "trade")
+	if worth == 0 or w.store.risings.has(t.id) or w.store.occupied.has(t.province):
+		return 0
+	var p: Dictionary = w.provinces[t.province - 1]
+	var links := 0
+	var near: Array = p.neighbours.duplicate()
+	for s: Array in p.sea:
+		near.append(s[0])
+	for raw: Variant in near:
+		var other := Realm.county(w, int(raw))
+		if other == null or w.store.occupied.has(int(raw)):
+			continue
+		if other.holder != t.holder and not War.between(w, t.holder, other.holder).is_empty():
+			continue
+		# Any friendly neighbour buys and sells; a town with a market does twice as much.
+		links += 2 if other.buildings.has("market") or other.buildings.has("port") or other.development >= 5 else 1
+	return worth * mini(links + (2 if p.coastal else 0), 8) * yield_percent(w, t) / 500
