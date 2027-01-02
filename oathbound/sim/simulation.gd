@@ -30,6 +30,10 @@ static func _systems(world: World, day: int) -> void:
 		4: Economy.monthly(world, 1)
 		5: Economy.monthly(world, 2)
 		7: Economy.monthly(world, 3)
+		8: Economy.monthly(world, 4)
+		14: Economy.monthly(world, 5)
+		16: Economy.monthly(world, 6)
+		17: Economy.monthly(world, 7)
 		2: Standing.fade(world)
 		3:
 			Economy.finish_buildings(world)
