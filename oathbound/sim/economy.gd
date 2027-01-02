@@ -68,6 +68,8 @@ static func report(w: World, id: int) -> Dictionary:
 	for army: Dictionary in w.store.armies.values():
 		if army.owner == id:
 			expense.append(["Army in the field", -army.men / 100])
+	if w.store.companies.has(id):
+		expense.append([w.store.companies[id].name, -w.store.companies[id].wage])
 	if c.gold < 0:
 		expense.append(["Interest on debt", c.gold / 100])
 	var net := 0

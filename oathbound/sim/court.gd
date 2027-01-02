@@ -31,7 +31,8 @@ static func candidates(w: World, ruler: int) -> Array:
 	if c.spouse != 0:
 		out[c.spouse] = true
 	var list: Array = out.keys().filter(func(id: int) -> bool:
-		return id != ruler and w.characters[id].is_alive() and w.age(w.characters[id]) >= w.config.adult_age)
+		return id != ruler and w.characters[id].is_alive() and w.age(w.characters[id]) >= w.config.adult_age \
+			and not w.store.captives.has(id))
 	list.sort()
 	return list
 

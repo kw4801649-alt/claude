@@ -24,7 +24,8 @@ var store: Dictionary = {"wars": {}, "armies": {}, "truces": {}, "allies": {}, "
 	"factions": {}, "schemes": {}, "secrets": {}, "hooks": {}, "artifacts": {}, "occupied": {}, "building": [],
 	"cooldowns": {}, "pending": [], "ai_notes": {}, "houses": {}, "faiths": {}, "cultures": {}, "court": {},
 	"positions": {}, "obligations": {}, "hostages": {}, "county_faith": {}, "county_culture": {}, "arms": {},
-	"tax": {}, "risings": {}, "loans": {}, "legitimacy": {}}
+	"tax": {}, "risings": {}, "loans": {}, "legitimacy": {},
+	"battles": {}, "companies": {}, "captives": {}}
 var cache: Dictionary = {}  # derived from titles, not saved
 var entries: Array[String] = []
 

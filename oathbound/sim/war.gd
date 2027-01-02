@@ -90,18 +90,62 @@ static func declare(w: World, attacker: int, title: Title, cb: String, against: 
 
 # --- armies ----------------------------------------------------------------
 
-static func army_of(w: World, id: int) -> Dictionary:
-	for army: Dictionary in w.store.armies.values():
-		if army.owner == id:
-			return army
-	return {}
+static func armies_of(w: World, id: int) -> Array:
+	return w.store.armies.values().filter(func(a: Dictionary) -> bool: return a.owner == id)
 
+## The ruler's main host: the largest they have in the field.
+static func army_of(w: World, id: int) -> Dictionary:
+	var best: Dictionary = {}
+	for army: Dictionary in w.store.armies.values():
+		if army.owner == id and (best.is_empty() or army.men > best.men):
+			best = army
+	return best
+
+## A levy gathers: half at once, the rest as men walk in from the villages.
 static func raise(w: World, id: int) -> Dictionary:
 	var arms: Dictionary = w.store.arms.get(id, {}).duplicate()
+	var total: int = Economy.levies(w, id).total
 	var army := {"id": w.new_id(), "owner": id, "at": Realm.capital(w, id).province, "path": [], "left": 0,
-		"men": Economy.levies(w, id).total, "arms": arms, "siege": 0}
+		"men": total / 2, "coming": total - total / 2, "arms": arms, "siege": 0, "morale": 100, "supply": 30,
+		"dead": 0, "battle": 0, "commander": best_commander(w, id), "mercs": 0}
+	if w.store.companies.has(id):
+		army.mercs = w.store.companies[id].men
+		army.men += army.mercs
 	w.store.armies[army.id] = army
 	return army
+
+static func best_commander(w: World, id: int, taken: Array = []) -> int:
+	var best := id
+	var skill: int = w.characters[id].skills.war
+	var seat := Court.seat(w, id, "marshal")
+	for other: int in Court.knights(w, id) + ([seat] if seat != 0 else []):
+		if w.characters[other].skills.war > skill and not taken.has(other) and not w.store.captives.has(other):
+			best = other
+			skill = w.characters[other].skills.war
+	return best
+
+static func commander(w: World, army: Dictionary) -> int:
+	var id: int = army.get("commander", army.owner)
+	if id != army.owner and (not w.characters[id].is_alive() or w.store.captives.has(id)):
+		id = best_commander(w, army.owner)
+		army.commander = id
+	return id
+
+## True where an army may eat from the barns.
+static func friendly(w: World, owner: int, county: Title) -> bool:
+	if county == null:
+		return false
+	var wars := of(w, owner)
+	for link in Realm.chain(w, county):
+		if link.holder == owner:
+			return true
+		for war: Dictionary in wars:
+			if side(war, link.holder) != "" and side(war, link.holder) != side(war, owner):
+				return false
+	return true
+
+static func most_supply(w: World, county: Title) -> int:
+	return 30 + (Land.built(w, county, "trade") if county != null else 0)
 
 static func strength(w: World, army: Dictionary) -> int:
 	var total: int = army.men
@@ -172,30 +216,75 @@ static func side(war: Dictionary, id: int) -> String:
 	return "att" if war.att.has(id) else "def" if war.def.has(id) else ""
 
 static func day(w: World) -> void:
+	for id: int in w.store.battles.keys():
+		if w.store.battles.has(id):
+			_round(w, w.store.battles[id])
 	if w.store.armies.is_empty():
 		return
 	for id: int in w.store.armies.keys():
 		if not w.store.armies.has(id):
 			continue
 		var army: Dictionary = w.store.armies[id]
+		_provision(w, army)
+		if not w.store.armies.has(id) or army.get("battle", 0) != 0:
+			continue
 		if not army.path.is_empty():
 			army.left -= 1
 			if army.left <= 0:
 				army.at = army.path.pop_front()
 				army.siege = 0
 				if not army.path.is_empty():
-					army.left = days_to(w, army.at, army.path[0])
+					_set_out(w, army)
 		_meet(w, army)
-		if w.store.armies.has(id) and army.path.is_empty():
+		if w.store.armies.has(id) and army.get("battle", 0) == 0 and army.path.is_empty():
+			var county := Realm.county(w, army.at)
+			if county != null and w.store.risings.has(county.id) and friendly(w, army.owner, county):
+				Land.crush(w, county, army)
 			_besiege(w, army)
+
+## Starts the next leg of a march. Crossing the sea means hiring ships.
+static func _set_out(w: World, army: Dictionary) -> void:
+	army.left = days_to(w, army.at, army.path[0])
+	for s: Array in w.provinces[army.at - 1].sea:
+		if s[0] == army.path[0]:
+			w.characters[army.owner].gold -= army.men / 20
+
+## Men join, bread runs short, spirits rise and fall.
+static func _provision(w: World, army: Dictionary) -> void:
+	var county := Realm.county(w, army.at)
+	var home := friendly(w, army.owner, county)
+	if army.get("coming", 0) > 0 and home:
+		var arrived: int = mini(army.coming, maxi(20, (army.men + army.coming) / 20))
+		army.men += arrived
+		army.coming -= arrived
+	var change := 3 if home and county.food > 0 else -1
+	if county != null and army.men > 1500 + county.development * 500:
+		change -= 2
+	var month: int = Calendar.ymd(w.today)[1]
+	if (month == 12 or month <= 2) and w.provinces[army.at - 1].terrain == "mountains":
+		change -= 1
+	army.supply = clampi(army.get("supply", 30) + change, 0, most_supply(w, county))
+	if army.supply == 0:
+		var lost: int = maxi(1, army.men / 150)
+		army.men -= lost
+		army.dead = army.get("dead", 0) + lost
+		army.morale = maxi(20, army.get("morale", 100) - 1)
+	elif army.get("battle", 0) == 0:
+		army.morale = mini(100, army.get("morale", 100) + 1)
+	if army.men < 50 and army.get("coming", 0) == 0:
+		remove_army(w, army)
+
+static func remove_army(w: World, army: Dictionary) -> void:
+	Land.lose_men(w, army.owner, army.get("dead", 0))
+	w.store.armies.erase(army.id)
 
 static func _meet(w: World, army: Dictionary) -> void:
 	for other: Dictionary in w.store.armies.values():
-		if other.id == army.id or other.at != army.at:
+		if other.id == army.id or other.at != army.at or other.get("battle", 0) != 0:
 			continue
 		var war := between(w, army.owner, other.owner)
 		if not war.is_empty():
-			fight(w, war, army, other)
+			begin_battle(w, war, army, other)
 			return
 
 static func _besiege(w: World, army: Dictionary) -> void:
@@ -214,72 +303,151 @@ static func _besiege(w: World, army: Dictionary) -> void:
 		for kind: String in army.arms:
 			power += army.arms[kind] * w.config.economy.units[kind].get("siege", 0) * 100
 		army.siege += mini(power, 3000)
+		if county.food <= 0:
+			power *= 2  # a starving town opens its gates sooner
 		var need: int = 30000 + county.development * 6000
-		for b: String in county.buildings:
-			need += need * w.config.economy.buildings[b].get("defence", 0) / 100
+		need += need * Land.built(w, county, "defence") / 100
 		need += need * Beliefs.bonus(w, Beliefs.county_culture(w, county.province), "siege_percent") / 100
 		if army.siege >= need:
-			army.siege = 0
-			if not w.store.occupied.has(army.at):
-				w.store.occupied[army.at] = {}
-			w.store.occupied[army.at][war.id] = mine
-			w.note("%s takes %s." % [w.full_name(army.owner), county.name])
-			_score(w, war)
+			capture(w, war, army, county)
 		return
 
-static func _might(w: World, army: Dictionary, foe: Dictionary, defending: bool) -> int:
+static func capture(w: World, war: Dictionary, army: Dictionary, county: Title) -> void:
+	army.siege = 0
+	if not w.store.occupied.has(army.at):
+		w.store.occupied[army.at] = {}
+	w.store.occupied[army.at][war.id] = side(war, army.owner)
+	county.damage = mini(60, county.damage + 10)
+	w.note("%s takes %s." % [w.full_name(army.owner), county.name])
+	_score(w, war)
+
+static func garrison(w: World, county: Title) -> int:
+	return 100 + Land.built(w, county, "defence") * 6 + county.development * 30
+
+static func _might(w: World, army: Dictionary, foe: Dictionary, defending: bool, opening: bool = false) -> int:
 	var c: Character = w.characters[army.owner]
-	var power := strength(w, army)
+	var power: int = army.men
 	for kind: String in army.arms:
 		var unit: Dictionary = w.config.economy.units[kind]
+		var blow: int = army.arms[kind] * unit.men * unit.power
 		if unit.has("counters") and foe.arms.has(unit.counters):
-			power += army.arms[kind] * unit.men * unit.power / 2
-	var skill: int = c.skills.war
-	var seat := Court.seat(w, army.owner, "marshal")
-	if seat != 0:
-		skill = maxi(skill, w.characters[seat].skills.war)
-	power = power * (100 + skill * 3) / 100
+			blow += blow / 2
+		if opening:
+			blow = blow * 2 if kind == "archers" else blow / 3
+		power += blow
+	if opening:
+		power /= 2  # the lines have not closed yet
+	var leader: int = commander(w, army)
+	power = power * (100 + w.characters[leader].skills.war * 3) / 100
 	for knight in Court.knights(w, army.owner):
-		power += 40 + w.characters[knight].skills.war * 10
+		if not w.store.captives.has(knight):
+			power += 40 + w.characters[knight].skills.war * 10
 	if c.perks.has("war_1"):
 		power = power * 110 / 100
 	if Legacy.has(w, c.dynasty, "arms"):
 		power = power * 110 / 100
+	var county := Realm.county(w, army.at)
+	if county != null and friendly(w, army.owner, county):
+		power = power * (100 + Land.built(w, county, "charge")) / 100
 	if defending:
 		power = power * (100 + {"plains": 0, "hills": 20, "mountains": 40}[w.provinces[army.at - 1].terrain]) / 100
+	power = power * (60 + army.get("morale", 100) * 2 / 5) / 100
 	return power * (85 + w.rng.below("war", 31)) / 100
 
+## The army that was already standing there holds the ground.
+static func begin_battle(w: World, war: Dictionary, a: Dictionary, b: Dictionary) -> Dictionary:
+	var battle := {"id": w.new_id(), "war": war.id, "at": b.at, "a": a.id, "b": b.id, "days": 0,
+		"holds": b.path.is_empty(), "fallen": {a.id: 0, b.id: 0}}
+	a.battle = battle.id
+	b.battle = battle.id
+	a.path = []
+	b.path = []
+	a.siege = 0
+	b.siege = 0
+	w.store.battles[battle.id] = battle
+	w.note("Battle is joined at %s." % w.provinces[b.at - 1].name)
+	return battle
+
+## Fights a whole battle at once.
 static func fight(w: World, war: Dictionary, a: Dictionary, b: Dictionary) -> void:
-	# The army that was already standing there holds the ground.
-	var x := _might(w, a, b, false)
-	var y := _might(w, b, a, b.path.is_empty())
-	var winner: Dictionary = a if x >= y else b
-	var loser: Dictionary = b if x >= y else a
-	var fallen: int = 0
-	for pair: Array in [[winner, 12], [loser, 35]]:
+	var battle := begin_battle(w, war, a, b)
+	while w.store.battles.has(battle.id):
+		_round(w, battle)
+
+## One day of fighting: arrows first, then hand to hand until one side breaks.
+static func _round(w: World, battle: Dictionary) -> void:
+	if not w.store.armies.has(battle.a) or not w.store.armies.has(battle.b) or not w.store.wars.has(battle.war):
+		_part(w, battle)
+		return
+	var a: Dictionary = w.store.armies[battle.a]
+	var b: Dictionary = w.store.armies[battle.b]
+	battle.days += 1
+	var opening: bool = battle.days <= 2
+	var x := _might(w, a, b, false, opening)
+	var y := _might(w, b, a, battle.holds, opening)
+	for pair: Array in [[a, y, x], [b, x, y]]:
 		var army: Dictionary = pair[0]
-		var dead: int = army.men * pair[1] / 100
+		var dead: int = mini(army.men, maxi(5, pair[1] / 30))
 		army.men -= dead
-		if army == loser:
-			fallen = dead
+		army.dead = army.get("dead", 0) + dead
+		battle.fallen[army.id] += dead
+		var pressed: int = clampi(pair[1] * 100 / maxi(1, pair[2]), 40, 300)
+		army.morale = maxi(0, army.morale - (4 if opening else 11) * pressed / 100)
+	if a.morale <= 30 or b.morale <= 30 or a.men < 100 or b.men < 100 or battle.days >= 20:
+		var winner: Dictionary = a if a.morale * maxi(1, a.men) >= b.morale * maxi(1, b.men) else b
+		_rout(w, w.store.wars[battle.war], battle, winner, b if winner == a else a)
+
+static func _part(w: World, battle: Dictionary) -> void:
+	for id: int in [battle.a, battle.b]:
+		if w.store.armies.has(id):
+			w.store.armies[id].battle = 0
+	w.store.battles.erase(battle.id)
+
+static func _rout(w: World, war: Dictionary, battle: Dictionary, winner: Dictionary, loser: Dictionary) -> void:
+	# Pursuit: horsemen cut down the fleeing.
+	var ridden: int = mini(loser.men, loser.men / 12 + winner.arms.get("horsemen", 0) * 40)
+	loser.men -= ridden
+	loser.dead += ridden
+	var fallen: int = battle.fallen[loser.id] + ridden
+	for army: Dictionary in [winner, loser]:
 		for kind: String in army.arms:
-			army.arms[kind] -= army.arms[kind] * pair[1] / 200
+			army.arms[kind] -= army.arms[kind] * (10 if army == winner else 30) / 100
+		Land.lose_men(w, army.owner, army.dead)
+		army.dead = 0
 	var worth := clampi(fallen / 40, 5, 30)
 	war.battles += worth if side(war, winner.owner) == "att" else -worth
-	w.note("%s defeats %s at %s." % [w.full_name(winner.owner), w.full_name(loser.owner), w.provinces[winner.at - 1].name])
+	w.note("%s defeats %s at %s: %d fall against %d." % [w.full_name(winner.owner), w.full_name(loser.owner),
+		w.provinces[winner.at - 1].name, fallen, battle.fallen[winner.id]])
 	w.characters[winner.owner].prestige += 100
+	Standing.shift(w, winner.owner, 5)
+	Standing.shift(w, loser.owner, -5)
 	Legacy.add_stress(w, loser.owner, 25)
 	if Beliefs.has_tenet(w, w.characters[winner.owner].faith, "martial"):
 		w.characters[winner.owner].piety += 50
+	_captives(w, war, winner, loser)
 	Court.battle_toll(w, winner.owner, loser.owner)
-	loser.siege = 0
-	loser.path = []
+	_part(w, battle)
+	if not w.store.armies.has(loser.id):
+		return
+	loser.morale = 35
 	var away: Array = w.provinces[loser.at - 1].neighbours
 	if loser.men < 100 or away.is_empty():
-		w.store.armies.erase(loser.id)
+		remove_army(w, loser)
 	else:
 		loser.at = away[w.rng.below("war", away.size())]
 	_score(w, war)
+
+## Lords taken on the field are worth a ransom.
+static func _captives(w: World, war: Dictionary, winner: Dictionary, loser: Dictionary) -> void:
+	var at_risk: Array = Court.knights(w, loser.owner)
+	at_risk.append(commander(w, loser))
+	for person: int in at_risk:
+		if not w.store.captives.has(person) and w.characters[person].is_alive() \
+				and w.rng.chance("war", 3 if person == loser.owner else 8, 100):
+			w.store.captives[person] = {"by": winner.owner, "since": w.today}
+			w.note("%s is taken prisoner." % w.full_name(person))
+			if person == war.attacker or person == war.defender:
+				war.battles += 30 if side(war, winner.owner) == "att" else -30
 
 static func _score(w: World, war: Dictionary) -> void:
 	var goal := target_counties(w, w.titles[war.title])
@@ -296,12 +464,21 @@ static func _score(w: World, war: Dictionary) -> void:
 
 static func month(w: World) -> void:
 	for army: Dictionary in w.store.armies.values():
-		var county := Realm.county(w, army.at)
-		var supply: int = 1500 + (county.development * 500 if county != null else 500)
-		if army.men > supply:
-			army.men -= (army.men - supply) / 10
+		Land.lose_men(w, army.owner, army.get("dead", 0))
+		army.dead = 0
 		if of(w, army.owner).is_empty():
 			w.store.armies.erase(army.id)
+	# Unpaid sellswords leave; captives long held are let go.
+	for ruler: int in w.store.companies.keys():
+		if not w.characters[ruler].is_alive() or w.characters[ruler].gold < 0:
+			for army: Dictionary in armies_of(w, ruler):
+				army.men = maxi(0, army.men - army.mercs)
+				army.mercs = 0
+			w.store.companies.erase(ruler)
+	for person: int in w.store.captives.keys():
+		if not w.characters[person].is_alive() or not w.characters[w.store.captives[person].by].is_alive() \
+				or w.today - w.store.captives[person].since > 1095:
+			w.store.captives.erase(person)
 	for war: Dictionary in w.store.wars.values().duplicate():
 		if war.score >= 100:
 			finish(w, war, "att")
@@ -393,12 +570,13 @@ static func inherit(w: World, dead: int, heir: int) -> void:
 		else:
 			war.attacker = leader
 			war.defender = foe
-	var army := army_of(w, dead)
-	if not army.is_empty():
-		if heir != 0 and army_of(w, heir).is_empty():
+	var keep: bool = heir != 0 and armies_of(w, heir).is_empty()
+	for army: Dictionary in armies_of(w, dead):
+		if keep:
 			army.owner = heir
+			army.commander = heir
 		else:
-			w.store.armies.erase(army.id)
+			remove_army(w, army)
 
 static func finish_quietly(w: World, war: Dictionary) -> void:
 	w.store.wars.erase(war.id)

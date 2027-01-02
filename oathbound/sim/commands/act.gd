@@ -98,9 +98,14 @@ class Disband extends Command:
 	func _init(by: int) -> void:
 		actor = by
 	func validate(w: World) -> String:
-		return "" if not War.army_of(w, actor).is_empty() else "you have no army"
+		if War.army_of(w, actor).is_empty():
+			return "you have no army"
+		if War.armies_of(w, actor).any(func(a: Dictionary) -> bool: return a.get("battle", 0) != 0):
+			return "you cannot send men home from a battle"
+		return ""
 	func execute(w: World) -> void:
-		w.store.armies.erase(War.army_of(w, actor).id)
+		for army: Dictionary in War.armies_of(w, actor):
+			War.remove_army(w, army)
 
 class MoveArmy extends Command:
 	var actor: int
@@ -113,6 +118,8 @@ class MoveArmy extends Command:
 	func validate(w: World) -> String:
 		if not w.store.armies.has(army) or w.store.armies[army].owner != actor:
 			return "that is not your army"
+		if w.store.armies[army].get("battle", 0) != 0:
+			return "your army is locked in battle"
 		if to < 1 or to > w.provinces.size():
 			return "no such place"
 		if to != w.store.armies[army].at and War.path(w, w.store.armies[army].at, to).is_empty():
@@ -121,7 +128,9 @@ class MoveArmy extends Command:
 	func execute(w: World) -> void:
 		var a: Dictionary = w.store.armies[army]
 		a.path = War.path(w, a.at, to)
-		a.left = War.days_to(w, a.at, a.path[0]) if not a.path.is_empty() else 0
+		a.left = 0
+		if not a.path.is_empty():
+			War._set_out(w, a)
 		a.siege = 0
 
 class OfferPeace extends Command:
