@@ -49,9 +49,9 @@ static func lines(w: World, ruler: int, estate: String) -> Array:
 			add.call("A doubtful ruler", mini(0, Standing.legitimacy(w, ruler) - 50) / 2)
 		"church":
 			add.call("Churches and monasteries", mini(25, count.call(["church", "monastery"]) * 10 / each))
-			add.call("Your piety", clampi(w.characters[ruler].piety / 500, -10, 15))
-			add.call("War on fellow believers", -12 if War.of(w, ruler).any(func(war: Dictionary) -> bool:
-				return war.attacker == ruler and war.cb != "revolt" and w.characters[war.defender].faith == w.characters[ruler].faith) else 0)
+			add.call("Your piety", clampi(w.characters[ruler].piety / 500, -10, 8))
+			add.call("Unblessed war on fellow believers", -18 if War.of(w, ruler).any(func(war: Dictionary) -> bool:
+				return war.attacker == ruler and war.cb != "revolt" and w.store.blessed.get(war.id, 0) != ruler and w.characters[war.defender].faith == w.characters[ruler].faith) else 0)
 			add.call("A murderer rules", -30 if w.store.secrets.values().any(func(s: Dictionary) -> bool:
 				return s.owner == ruler and s.exposed and s.kind == "murderer") else 0)
 		"towns":
