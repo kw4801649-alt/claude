@@ -21,12 +21,27 @@ Drag or flick to move, pinch or double-tap to zoom. Android's back button closes
 
 Hold a number marked "hold to see why" to see what causes it.
 
+## What is new in 3.0
+
+- **Goods and prices.** Counties make grain, wool, timber, iron, salt, wine, fish or cloth, and prices differ from region to region. Each spring the weather is dealt. Dear grain lowers order, dear salt hurts the harvest stores, and dear timber makes building cost more. See **Realm > Goods and prices**.
+- **Great works.** A county of wealth 8 or more can raise a Cathedral, a Great harbour (on a coast) or a Citadel. See **Realm > This county**.
+- **Reputation.** Your deeds earn you a name for good faith, mercy and an open hand, which others judge you by. It fades with time. See **Politics > Your reputation**.
+- **Time with people.** Share a feast, praise, ask counsel, confide, court, learn from or insult someone. This can make friends, rivals, lovers or a teacher, and an affair can come out. Open the person, then **Politics > Diplomacy**, under "Time together".
+- **Favours.** A new friend, or a promise made before a vote, leaves a favour owed. Call one in for silver, for help in a war, or for a sworn friend. See **Family > Favours owed**.
+- **Markets and oaths.** Close your markets to a ruler (their towns and yours stop trading) or break a sworn peace, at a cost to your name. **Politics > Diplomacy**, under "Trade and oaths".
+- **The assembly.** Your council and great vassals vote on a war aid, a great muster, harsh taxes or a new succession law. You can win voters over first. See **Politics > The assembly**. The succession law choice on your own page also needs their consent.
+- **The "?" button.** Beside a choice in these menus, it shows what the choice would change right away, without doing it. For time with someone it shows the chance of success. It does not foretell luck or what follows later.
+- **Portraits** are redrawn. Faces take features from parents, and dress follows people, faith and rank. The dress is illustration, not researched costume history.
+- **A closer map.** Zoom further in over the western map (Europe and its surroundings) to see fields and drawn towns. The towns stand at the game's town positions, but the fields and houses are decoration, not historical data.
+- A treasury above 2,000 gold now costs money each month ("A splendid court").
+
 ## Building
     GODOT=/path/to/godot ./run_tests.sh
     godot --headless -s res://tools/long_run.gd -- 200        # computer-only stress run
     ANDROID_HOME=... JAVA_HOME=... ./build_apk.sh             # build/oathbound.apk
 
 Data: `python3 pipeline/fetch_people.py && python3 pipeline/build.py && python3 pipeline/build_events.py`.
+Then `python3 pipeline/fine.py` paints the closest map level (run it after `build.py`; it downloads more height tiles).
 The map painting also needs `NE2_HR_LC_SR_W.tif` (see `docs/SOURCES.md`) unzipped into
 `pipeline/cache/`, about 1 GB of height tiles that it downloads itself, and some 15 minutes.
 The interface textures come from `python3 pipeline/ui_art.py`.

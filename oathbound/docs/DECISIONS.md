@@ -35,3 +35,17 @@
 | 2026-12-31 | Controls are map-first: county bar, orders on the map, one time button, back closes one thing. Ideas taken from the Age of History games; no art, text or layout files copied | Owner found the controls awkward | made |
 | 2027-01-01 | Choices grouped into six matters with headings that open on tap; learning (culture innovations) can be steered by a duke or king | Owner found the choices hard to find | made |
 | 2027-01-02 | Version 2.0: linked land, economy, army, people and politics, as in docs/PLAN-2.0.md; no added art; saves from 1.x rejected | Owner asked for deeper mechanics and approved the plan | made |
+| 2027-01-02 | 3.0: prices are kept per square region of the map (1500 by 1500 map units), and a county's goods come from its terrain, coast, position and a fixed pattern | Regional differences without a price for every county | made |
+| 2027-01-02 | 3.0: weighty choices go to an assembly of councillors and great vassals; a tie passes; one motion of each kind a year | Succession law and war money should need consent | made |
+| 2027-01-02 | 3.0: the "?" preview runs the command on a copy of the world with its dice reseeded | Shows real effects without a second set of rules, and without revealing what chance will bring | made |
+| 2027-01-02 | 3.0: great works are one-level buildings, limited to counties of wealth 8 or more | A long, costly goal for rich rulers | made |
+| 2027-01-02 | 3.0: portraits stay our own drawings, made as SVG; features are inherited, dress follows culture group, faith and rank | Family likeness at no asset cost. Dress is illustrative, not researched | made |
+| 2027-01-02 | 3.0: a fourth, closer level for the western map, from zoom 9 elevation, with fields and towns drawn on | Richer close view. Fields and houses are decoration, not data | made |
+| 2027-01-02 | 3.0: a narrow band at longitude 0 is smoothed in zoom 9 elevation | Source tiles step there, and shading showed a ruled line | made |
+
+## Known limits of 3.0
+- Nothing has been tested on a physical tablet.
+- Goods are invented from terrain and position; they are not historical production data.
+- The "?" preview shows only immediate changes to a fixed set of measures. Where chance is involved (other than time with someone, which shows the odds) it is one possible result.
+- The assembly page shows each voter's leaning on the war aid only.
+- The closest map level covers the western map only, and adds about 45 MB of pictures. The 3.0 APK is about 158 MB.

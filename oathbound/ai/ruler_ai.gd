@@ -60,7 +60,7 @@ func _company(w: World, id: int, want: Dictionary) -> void:
 		var kind := "flatter"
 		if Opinion.total(w, id, other) <= -30 and Mind.temper(c, "boldness") > 0:
 			kind = "insult"
-		elif Ties.lesson(w, id, other) != "" and c.gold > 800:
+		elif w.age(c) < 28 and c.gold > 800 and w.rng.chance("ai", 1, 4) and Ties.lesson(w, id, other) != "":
 			kind = "mentor"
 		elif c.stress > 100:
 			kind = "confide"
@@ -129,7 +129,7 @@ func _build(w: World, id: int, want: Dictionary) -> void:
 	var t: Title = lands[w.rng.below("ai", lands.size())]
 	var order: Array = []
 	# The truly rich raise something that will outlast them.
-	if c.gold > 11000:
+	if c.gold > 7000:
 		order += ["cathedral", "citadel", "grand_harbour"]
 	if t.people * 100 > Land.room(w, t) * 85:
 		order += ["farm", "pasture", "mill"]

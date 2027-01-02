@@ -18,11 +18,18 @@ func validate(world: World) -> String:
 	if not world.laws.has(law):
 		return "no such succession law"
 	# Custom is not changed against the will of the great.
-	if not world.provinces.is_empty() and world.titles[title].law != law \
-			and not Assembly.tally(world, actor, "law:" + law).passes:
-		return "the assembly would refuse: win them over first"
+	if _consulted(world):
+		if world.store.cooldowns.get("motion:%d:law" % actor, 0) > world.today:
+			return "the law was settled within the year"
+		if not Assembly.tally(world, actor, "law:" + law).passes:
+			return "the assembly would refuse: win them over first"
 	return ""
 
+func _consulted(world: World) -> bool:
+	return not world.provinces.is_empty() and world.titles[title].law != law and Assembly.sits(world, actor)
+
 func execute(world: World) -> void:
+	if _consulted(world):
+		Assembly.settle_law(world, actor, law)
 	world.titles[title].law = law
 	world.titles[title].nomination = 0

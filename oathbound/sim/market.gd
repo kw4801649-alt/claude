@@ -67,6 +67,10 @@ static func monthly(w: World) -> void:
 	var folk: Dictionary = {}
 	var world_made: Dictionary = {}
 	var world_folk := 0
+	var closed: Dictionary = {}  # rulers on either side of a closed market
+	for pair: String in w.store.embargoes:
+		closed[int(pair.get_slice(":", 0))] = true
+		closed[int(pair.get_slice(":", 1))] = true
 	for t: Title in w.titles.values():
 		if t.province == 0:
 			continue
@@ -78,6 +82,9 @@ static func monthly(w: World) -> void:
 		folk[region] = folk.get(region, 0) + size
 		world_folk += size
 		var working := _working(w, t)
+		# Where markets are closed, less finds its way to the stalls.
+		if closed.has(t.holder) or closed.has(Realm.liege_of(w, t.holder)):
+			working = working * 3 / 4
 		var year: int = SEASONS[season(w, t.province)][1]
 		for good: String in land_goods(w, t.province):
 			var grown := good in ["grain", "wine"]
@@ -88,7 +95,8 @@ static func monthly(w: World) -> void:
 		if not w.store.prices.has(region):
 			w.store.prices[region] = {}
 		for good: String in GOODS:
-			var usual := 100
+			# Cloth is woven from wool, so its price follows wool's.
+			var usual: int = w.store.prices[region].get("wool", 100)
 			if good != "cloth":
 				# Geography: dear where little is made for the number of mouths, cheap where plenty.
 				var made: int = full[region].get(good, 0)

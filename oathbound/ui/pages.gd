@@ -87,6 +87,7 @@ Lettering: Alegreya and Cinzel (SIL Open Font Licence).
 Town positions checked against Wikidata.
 Elevation: Terrain Tiles on AWS, from Mapzen / Tilezen. Contains SRTM and GMTED2010
 data courtesy of the U.S. Geological Survey, and ETOPO1 from NOAA.
+Produced using Copernicus data and information funded by the European Union - EU-DEM layers.
 Borders, town positions and starting ownership: drawn by us, approximate.
 Made with Godot Engine (MIT licence), (c) 2014-present Godot Engine contributors,
 (c) 2007-2014 Juan Linietsky, Ariel Manzur. https://godotengine.org/license"""))

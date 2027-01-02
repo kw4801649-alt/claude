@@ -87,6 +87,18 @@ static func tally(w: World, ruler: int, motion: String) -> Dictionary:
 static func mustering(w: World, ruler: int) -> bool:
 	return w.store.muster.get(ruler, 0) > w.today
 
+## Those who spoke against a thing that was done anyway hold it against their lord.
+static func _overrule(w: World, ruler: int, motion: String) -> void:
+	for v: int in voters(w, ruler):
+		if lean(w, v, ruler, motion) < 0:
+			Mind.remember(w, v, ruler, "Overruled me", -6, 4)
+
+## A change of law made outside a sitting still counts as this year's law motion.
+static func settle_law(w: World, ruler: int, law: String) -> void:
+	_overrule(w, ruler, "law:" + law)
+	w.store.cooldowns["motion:%d:law" % ruler] = w.today + 365
+	w.store.sway.erase(ruler)
+
 static func enact(w: World, ruler: int, motion: String) -> bool:
 	var count := tally(w, ruler, motion)
 	var all := voters(w, ruler)
@@ -94,9 +106,7 @@ static func enact(w: World, ruler: int, motion: String) -> bool:
 		Standing.shift(w, ruler, -3)
 		w.note("The assembly of %s refuses them, %d to %d." % [w.full_name(ruler), count.no, count.yes])
 	else:
-		for v: int in all:
-			if lean(w, v, ruler, motion) < 0:
-				Mind.remember(w, v, ruler, "Overruled me", -6, 4)
+		_overrule(w, ruler, motion)
 		match motion.get_slice(":", 0):
 			"aid":
 				var raised := 0

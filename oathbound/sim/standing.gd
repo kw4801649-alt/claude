@@ -39,6 +39,9 @@ static func fade(w: World) -> void:
 	for key: String in w.store.pacts.keys():
 		if w.store.pacts[key] <= w.today:
 			w.store.pacts.erase(key)
+	for id: int in w.store.muster.keys():
+		if w.store.muster[id] <= w.today:
+			w.store.muster.erase(id)
 	for id: int in w.store.legitimacy.keys():
 		var v: int = w.store.legitimacy[id]
 		if v == 0 or not w.characters[id].is_alive():

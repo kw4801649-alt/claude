@@ -113,3 +113,21 @@ func test_the_new_state_survives_saving() -> void:
 	Simulation.advance(w, 120, [Matchmaker.new(), RulerAI.new()])
 	Simulation.advance(other, 120, [Matchmaker.new(), RulerAI.new()])
 	assert_eq(other.state_hash(), w.state_hash())
+
+func test_closed_markets_and_a_settled_law() -> void:
+	var other: int = Assembly.voters(w, me)[0]
+	Market.monthly(w)
+	w.store.embargoes[War.key(me, other)] = me
+	var seat := Realm.primary(w, me)
+	var before := Market.price(w, Realm.counties(w, me)[0].province, "grain")
+	for month in 6:
+		Market.monthly(w)
+	assert_true(Market.price(w, Realm.counties(w, me)[0].province, "grain") >= before)
+	for v: int in Assembly.voters(w, me):
+		Opinion.modify(w, v, me, "Adoring", 100, 900)
+	w.store.legitimacy[me] = 100
+	var laws: Array = w.laws.keys().filter(func(l: String) -> bool: return l != seat.law)
+	var passing: Array = laws.filter(func(l: String) -> bool: return Assembly.tally(w, me, "law:" + l).passes)
+	assert_false(passing.is_empty())
+	assert_eq(w.apply(SetLawCommand.new(me, seat.id, passing[0])), "")
+	assert_ne(w.apply(SetLawCommand.new(me, seat.id, laws[0] if laws[0] != passing[0] else laws[1])), "")

@@ -69,7 +69,7 @@ static func county(game: Control) -> void:
 		Pages._act(game, "%s, %s gold" % [label, Pages.money(work._cost(w))], work)
 		var gives := _gives(spec)
 		if great:
-			gives += ". %d years to raise, and a name for generosity." % (spec.days / 365)
+			gives += ". %d years to raise, and a name for generosity." % roundi(spec.days / 365.0)
 		Pages._text(game, gives, "#a99a78")
 	if t.development < 8:
 		Pages._text(game, "A county of wealth 8 or more can raise a great work.", "#a99a78")

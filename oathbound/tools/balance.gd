@@ -56,3 +56,17 @@ func _report(w: World, year: int, began: int) -> void:
 		gold.size(), biggest, gold[gold.size() / 10], gold[gold.size() / 2], gold[gold.size() * 9 / 10], harsh,
 		w.store.wars.size(), w.store.risings.size(), w.store.loans.size(), w.store.excommunicated.size(),
 		w.store.captives.size(), str(ties), w.store.tributes.size(), w.store.pacts.size(), (Time.get_ticks_msec() - began) / 1000.0])
+	var spread := {}
+	for list: Dictionary in w.store.prices.values():
+		for good: String in list:
+			var range: Array = spread.get(good, [999, 0])
+			spread[good] = [mini(range[0], list[good]), maxi(range[1], list[good])]
+	var named := 0
+	for id in Realm.rulers(w):
+		named += 1 if not Repute.epithet(w, id).is_empty() else 0
+	var great := 0
+	for t: Title in w.titles.values():
+		for kind: String in ["cathedral", "grand_harbour", "citadel"]:
+			great += 1 if kind in t.buildings else 0
+	print("  prices %s | named %d embargoes %d favours %d musters %d great works %d" % [str(spread), named,
+		w.store.embargoes.size(), w.store.favours.size(), w.store.muster.size(), great])
