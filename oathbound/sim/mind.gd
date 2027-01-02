@@ -47,7 +47,7 @@ static func _circle(w: World, id: int) -> Array:
 
 static func _friendships(w: World, id: int) -> void:
 	var circle := _circle(w, id)
-	if circle.is_empty() or not w.rng.chance("mind", 1, 8):
+	if circle.is_empty() or not w.rng.chance("mind", 1, 3):
 		return
 	var other: int = circle[w.rng.below("mind", circle.size())]
 	if other == id or bond(w, id, other) != "":
@@ -55,9 +55,9 @@ static func _friendships(w: World, id: int) -> void:
 	var mine := Opinion.total(w, id, other)
 	var theirs := Opinion.total(w, other, id)
 	var kind := ""
-	if mine >= 25 and theirs >= 25:
+	if mine >= 20 and theirs >= 20:
 		kind = "friend"
-	elif mine <= -30 or theirs <= -45:
+	elif mine <= -15 or theirs <= -25:
 		kind = "rival"
 	if kind == "":
 		return

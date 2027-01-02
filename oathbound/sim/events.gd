@@ -2,7 +2,8 @@ class_name Events
 extends RefCounted
 ## Data-driven events. Content can only name the conditions and effects listed here; nothing is evaluated.
 
-const CHANCE := 6  # one in this many months for each ruler
+const CHANCE := 5  # one in this many months for each ruler
+const TIMELY := ["hungry", "rising", "plague", "low_order", "harsh_tax", "excommunicated", "captor"]
 
 static func meets(w: World, id: int, conditions: Array) -> bool:
 	var c: Character = w.characters[id]
@@ -26,6 +27,16 @@ static func meets(w: World, id: int, conditions: Array) -> bool:
 			"min_age": ok = w.age(c) >= int(pair[1])
 			"max_age": ok = w.age(c) <= int(pair[1])
 			"trait": ok = c.traits.has(pair[1])
+			"hungry": ok = Realm.domain(w, id).any(func(t: Title) -> bool: return t.food < 4)
+			"rising": ok = Realm.domain(w, id).any(func(t: Title) -> bool: return w.store.risings.has(t.id))
+			"plague": ok = Realm.domain(w, id).any(func(t: Title) -> bool: return t.plague > 0)
+			"low_order": ok = Realm.domain(w, id).any(func(t: Title) -> bool: return t.order < 50)
+			"prosperous": ok = Realm.domain(w, id).any(func(t: Title) -> bool: return t.order >= 70 and t.food >= 10)
+			"harsh_tax": ok = Land.policy(w, id) == "harsh"
+			"excommunicated": ok = Estates.excommunicated(w, id)
+			"captor": ok = w.store.captives.values().any(func(h: Dictionary) -> bool: return h.by == id)
+			"has_rival": ok = Mind.bonds_of(w, id).any(func(p: Array) -> bool: return p[1] != "friend")
+			"has_friend": ok = Mind.bonds_of(w, id).any(func(p: Array) -> bool: return p[1] == "friend")
 		if not ok:
 			return false
 	return true
@@ -37,6 +48,10 @@ static func pick(w: World, id: int, pool: String) -> int:
 	for e: Dictionary in w.config.events:
 		if e.pool == pool and not seen.has(int(e.id)) and meets(w, id, e.when):
 			fits.append(int(e.id))
+			# Events about what is happening now come up more often than idle ones.
+			if e.when.any(func(p: Array) -> bool: return p[0] in TIMELY):
+				fits.append(int(e.id))
+				fits.append(int(e.id))
 	if fits.is_empty():
 		return -1
 	var chosen: int = fits[w.rng.below("events", fits.size())]
@@ -73,6 +88,9 @@ static func ai_choice(w: World, q: Dictionary) -> int:
 				"opinion_vassals": score += int(e[1]) * 3
 				"skill", "artifact": score += 30
 				"secret": score -= 80
+				"order", "nobles", "church", "towns": score += int(e[1]) * 3
+				"food": score += int(e[1]) * 12
+				"legitimacy": score += int(e[1]) * 5
 		if score > best_score:
 			best_score = score
 			best = i
@@ -113,6 +131,16 @@ static func apply(w: World, id: int, effects: Array) -> void:
 				if w.rng.chance("events", 1, 3):
 					c.skills[e[1]] += 1
 			"secret": Intrigue.add_secret(w, id, e[1])
+			"order":
+				for t: Title in Realm.domain(w, id):
+					t.order = clampi(t.order + int(e[1]), 0, 100)
+			"food":
+				for t: Title in Realm.domain(w, id):
+					t.food = clampi(t.food + int(e[1]), 0, Land.MAX_FOOD)
+			"legitimacy": Standing.shift(w, id, int(e[1]))
+			"nobles", "church", "towns": Estates.change(w, id, e[0], int(e[1]))
+			"next":
+				w.store.followups.append({"ruler": id, "title": e[1], "when": w.today + 60 + w.rng.below("events", 240)})
 			"artifact": Legacy.add_artifact(w, id)
 			"courtier":
 				var guest := Life.newcomer(w, "m" if w.rng.chance("events", 1, 2) else "f", 16 + w.rng.below("events", 20), 0, c.culture, c.faith)
@@ -121,7 +149,21 @@ static func apply(w: World, id: int, effects: Array) -> void:
 					w.store.court[id] = []
 				w.store.court[id].append(guest.id)
 
+## Matters that come back months after a choice.
+static func _follow(w: World) -> void:
+	for f: Dictionary in w.store.followups.duplicate():
+		if f.when > w.today:
+			continue
+		w.store.followups.erase(f)
+		if not w.characters[f.ruler].is_alive() or Realm.primary(w, f.ruler) == null:
+			continue
+		for e: Dictionary in w.config.events:
+			if e.title == f.title:
+				ask(w, f.ruler, {"kind": "event", "event": int(e.id)})
+				break
+
 static func monthly(w: World) -> void:
+	_follow(w)
 	# Full events are for the player and a few others each month, to keep the simulation quick.
 	for ruler in Realm.rulers(w):
 		if (ruler == w.player or (ruler + Calendar.ymd(w.today)[1]) % 6 == 0) and w.rng.chance("events", 1, CHANCE if ruler == w.player else 3):

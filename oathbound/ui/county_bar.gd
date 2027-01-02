@@ -51,7 +51,9 @@ func show_county(id: int) -> void:
 	head.add_child(words)
 	var name_: Label = game._label(words, title.name, 21, "#f2e4bd")
 	var holding: String = "Held by %s" % w.full_name(holder) + ("" if realm == title else " · " + realm.name)
-	var facts: Label = game._label(words, "%s\n%s · %s · %s · wealth %d%s" % [holding, Beliefs.county_culture(w, id),
+	var state := "order %d · bread %d · people %dk%s%s" % [title.order, title.food, title.people / 1000,
+		" · damaged" if title.damage > 5 else "", " · IN REVOLT" if w.store.risings.has(title.id) else ""]
+	var facts: Label = game._label(words, "%s · %s\n%s · %s · %s · wealth %d%s" % [holding, state, Beliefs.county_culture(w, id),
 		Beliefs.county_faith(w, id), province.terrain.capitalize(), title.development,
 		" · coast" if province.coastal else ""], 15, "#cdbf98")
 	for line: Label in [name_, facts]:

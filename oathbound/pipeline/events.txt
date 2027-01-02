@@ -200,3 +200,135 @@ feast||Snow at the Door|The guests cannot leave and the feast runs a third day.|
 feast||A Wager of Verses|Two guests compete and ask you to judge.|Choose honestly|k:learning ov-3|Declare both winners|g-60 ov+6
 hunt||The Quiet Morning|Before the horns, mist lies on the field and no one speaks.|Stay a while|s-45|Sound the horn|p+30
 pilgrimage||Snow on the Pass|The road closes behind you.|Winter with the monks|f+90 k:learning|Push on with a guide|g-60 h-40 p+30
+m|hungry|Empty Bins|The reeve opens the last of the grain bins before you. The floor shows through.|Buy grain abroad|g-250 fd+4 od+6|Let them manage|od-8 p-20
+m|hungry|Eating the Seed Corn|Families are grinding what they meant to sow.|Lend them seed|g-140 fd+2 od+5|Forbid it on pain of fines|g+60 od-10
+m|hungry|The Bread Line|A crowd waits at your gate from before light.|Bake for all who come|g-180 od+12 f+40 en-3|Feed only the sick|od-4 f+10
+m|hungry|A Merchant with Wheat|A grain dealer names a price that would shame a robber.|Pay it|g-320 fd+5|Seize the cargo|fd+5 et-14 lg-4
+m|hungry|Fishing Rights|Hungry villagers ask to fish your private waters.|Open the waters|fd+2 od+8 p-15|Keep them closed|od-7 next:Poachers by Night
+m|hungry|The Priest Asks for a Fast|The clergy would have all fast and pray for a better year.|Lead the fast|f+60 s+8 ec+6|Call it foolish when bellies are empty|ec-8 od+3
+m|hungry|Acorn Bread|In the hill villages they are baking with acorns.|Send carts of meal|g-160 fd+3 od+6|It will pass|od-6
+c||Poachers by Night|Your wardens find the nets of starving men in the forbidden pools.|Pardon every one|od+10 ov-3 f+20|Make an example|od-14 p+20
+m|rising|Demands on a Stick|The rebels send their grievances, tied to a hay fork.|Read them and answer fairly|od+12 en-5 lg+2|Burn the paper unread|od-6 p+30 next:The Ringleader
+m|rising|The Manor Burns|A steward's house goes up in flames in the night.|Rebuild and watch|g-150 od+3|Fine the whole parish|g+180 od-12
+m|rising|A Friar Between|A wandering friar offers to speak to the angry men.|Let him try|od+10 ec+4|Send soldiers instead|od-4 en+5
+c||The Ringleader|The man who led your commons is brought before you in chains.|Hang him as a warning|od+6 lg-2 s+10|Give him a post and a duty|od+14 en-10 next:The Reeve Who Rebelled
+c||The Reeve Who Rebelled|The old rebel now collects your rents, and does it well.|Reward him|g-80 od+8 p+20|Watch him closely|od-2 k:intrigue
+m|low_order|Nailed to the Door|A rude verse about you is nailed to the church door.|Laugh and leave it there|od+4 p-30 s-10|Find the poet|od-6 next:The Poet in the Cellar
+c||The Poet in the Cellar|The poet is found, thin and unrepentant.|Hire them to praise you|g-90 lg+5 p+40|Cut out their verses and let them go|od+2
+m|low_order|No One Bows|You ride through a market and the hats stay on.|Hear their complaints in the square|od+10 s+8 lg+3|Ride on with your chin up|od-5 p+20
+m|low_order|Night Watch|Townsmen ask leave to arm a watch of their own.|Grant it|od+8 et+8 en-4|Refuse|et-8 od-3
+m|low_order|Highway Men|Travellers will no longer use the east road.|Hang robbers along it|g-100 od+8|Charge for an escort|g+90 od-5 et-5
+m|harsh_tax|The Collector in the Well|Your tax collector is found, wet and shaken, at the bottom of a well.|Ease the levy this once|g-160 od+12 et+5|Double it in that village|g+140 od-15
+m|harsh_tax|Hidden Flocks|Shepherds drive their sheep into the woods when your clerks come.|Count again at dawn|g+130 od-7|Accept the figure they give|od+5
+m|harsh_tax|The Towns Send a Purse|The merchants offer a lump sum if you will stop there.|Take it and relent|g+200 et+10 od+6|Take it and continue|g+200 et-18 od-8 lg-3
+m|prosperous|A New Market Cross|The townspeople wish to raise a cross where they trade.|Pay for the stone|g-140 et+10 od+6 p+30|Let them pay|et-3
+m|prosperous|Fat Years|Even the swineherds have new shoes.|Hold a harvest feast|g-160 od+10 s-20|Tax the plenty|g+260 od-8
+m|prosperous|Strangers Come to Settle|Weavers from over the water ask to live under your peace.|Give them a street|fd-1 et+6 g+120|Send them on|et-4
+m|prosperous|A Bridge of Nine Arches|A master mason shows you a drawing and a great price.|Build it|g-400 p+150 od+8 et+10|Another year|s+3
+m|plague|The Red Doors|Houses where the sickness has come are being marked.|Shut the gates of the towns|g-100 od-5 h+30 et-8|Let life go on|od+3 h-60
+m|plague|The Physician's Vinegar|A physician swears by smoke and vinegar.|Pay for it everywhere|g-150 od+7 k:learning|Trust to prayer|f+30 ec+4
+m|plague|Carts at Dawn|Nobody will carry the dead.|Pay high wages to those who will|g-180 od+8|Order your servants to do it|oc-18 od+4
+m|plague|The Flagellants|Barefoot crowds whip themselves through your streets.|Join their prayers|f+70 h-40 ec+5|Drive them out|ec-8 od+3
+m|plague|Blame|The mob says strangers poisoned the wells.|Protect the accused|od-8 lg+4 f+30|Look the other way|od+6 lg-8 s+20
+m|excommunicated|No Bells|The churches are shut to your household.|Walk barefoot to the bishop's door|f+90 p-80 ec+12|Appoint a priest of your own|ec-15 p+40
+m|excommunicated|Whispered Oaths|Your people wonder whether oaths to you still bind.|Renew them all with gifts|g-200 ov+12 od+5|Remind them what swords are for|ov-10 en-8 p+30
+m|excommunicated|A Bishop Offers Terms|One prelate will plead for you, at a price.|Endow his church|g-300 f+150 ec+15|Send him home|ec-6
+m|captor|The Prisoner's Table|Your captive asks to dine with you.|Treat them as a guest|g-40 p+40 s-8|Bread and water|p-25 s+5
+m|captor|A Letter Under the Door|Your guards catch a message meant for your prisoner.|Read and use it|k:intrigue p+15|Deliver it unopened|p+35 f+15
+m|captor|The Tower Window|Your prisoner has been loosening a bar.|Move them deeper|s+4|Give a better room for their word|p+30 en+4
+m|has_rival|His Horse at Your Ford|Your rival's men water their horses on your side.|Drive them off|p+40 s+10 ov+4|Send them a barrel of ale|p-10 s-10
+m|has_rival|What They Say of You|A traveller repeats your rival's latest jest.|Answer in kind|p+20 s+5|Rise above it|s+12 f+25
+m|has_rival|Two Claimants to a Hawk|Your rival says the white hawk was theirs.|Give it back|p-20 s-6|Keep it and fly it past their gate|p+45 s+8
+m|has_rival|A Quiet Offer|Someone close to your rival will talk, for silver.|Pay|g-150 k:intrigue next:What the Silver Bought|Refuse such dealing|f+30 p+10
+c||What the Silver Bought|The informer brings a satchel of copies and half-burned notes.|Spread them about|p+60 s+10|Burn them after reading|k:intrigue s-5
+m|has_friend|An Old Friend at the Gate|Your friend arrives unannounced with three casks and no news.|Clear two days|s-45 g-60|Make polite excuses|s+10
+m|has_friend|A Friend in Debt|Your friend asks a loan and cannot meet your eye.|Give it freely|g-180 s-15 p+25|Ask for surety|g+0 s+8
+m|has_friend|Hard Words Kindly Meant|Your friend says you have grown proud.|Listen|s-20 ov+7 p-15|Bristle|p+15 s+10
+m|has_vassals,harsh_tax|The Barons Mutter|Your great men complain that nothing is left for their own halls.|Forgo a year's dues|g-200 en+14 ov+10|Remind them of their oaths|en-10 ov-7 p+30
+m|has_vassals|The Boundary Feud|Two of your vassals have taken to burning each other's hay.|Judge for the stronger|en+6 ov-4|Fine them both|g+150 en-8 od+5
+m|has_vassals|A Hunt in Your Honour|A vassal spends more than they can afford to entertain you.|Praise it warmly|ov+6 en+3|Ask where the money came from|ov-5 k:intrigue
+m|has_vassals|The Heir of a Vassal|A vassal asks you to knight their eldest.|Do it with ceremony|g-90 en+9 ov+7 p+20|Let them earn it|en-5
+m|has_vassals|Old Charters|A vassal produces a parchment granting them your best mill.|Honour it|g-120 en+8 lg+2|Call it forged|en-10 next:The Clerk's Confession
+c||The Clerk's Confession|A clerk admits who really wrote that charter.|Punish the vassal openly|p+50 en-6 lg+4|Keep the secret and use it|k:intrigue ov-3
+m|has_vassals|Places at Council|Your lords say foreigners and upstarts have your ear.|Give the old blood their say|en+12 p-20|Keep your own choices|en-8 k:stewardship
+m|has_vassals,at_war|Who Marches First|Two lords each claim the honour of the van.|Take it yourself|p+60 s+12 en+4|Draw lots|en-3 k:war
+m|has_vassals,at_war|Forty Days|A vassal says their service is done and their harvest waits.|Pay them to stay|g-220 en+6|Let them go|en+3 ov+6 p-30
+m||A Charter for the Burghers|A town offers silver to be free of your reeve.|Sell them the right|g+280 et+14 en-7|Keep your reeve|et-10
+m||Guild Quarrel|Dyers and fullers will not share a stream.|Side with the dyers|g+80 et-4|Dig them a second channel|g-150 et+9 od+4
+m||The Moneyer's Art|Your moneyer proposes a little less silver in each penny.|Do it|g+350 et-14 od-6 next:Clipped Coin|Refuse|et+6 lg+3
+c||Clipped Coin|Traders now weigh your pennies and shake their heads.|Call them in and strike anew|g-300 et+12 od+5|Order them accepted|et-12 od-7
+m||Toll on the River|You could stretch a chain across the water and charge.|Put up the chain|g+200 et-9|Leave the river free|et+5
+m||The Foreign Fair|Merchants ask a safe-conduct for a summer fair.|Grant it and guard it|g-80 et+10 next:Takings of the Fair|Refuse|et-4
+c||Takings of the Fair|The fair was crowded from first day to last.|Take your share|g+280 et-3|Remit it for goodwill|et+10 od+4
+m||Debts to the Lenders|A moneylender asks you to enforce what your people owe.|Enforce them|g+150 od-8 et+4|Cancel a tithe of it|od+8 et-9 f+30
+m||The Salt Works|A spring of brine is found on common land.|Claim it|g+220 od-6|Leave it to the village|od+7 fd+1
+m||A Wool Year|Buyers offer double for fleeces.|Sell yours early|g+200|Hold for more|g+80 et+4 k:stewardship
+m||The Marsh|An engineer says the fen could be drained.|Drain it|g-260 fd+4 next:First Crop from the Fen|It is the home of eels and fowlers|od+3
+c||First Crop from the Fen|The black earth gives back threefold.|Rent it to newcomers|g+220 od-3|Give it to your landless|fd+3 od+9 p+30
+m||The King's Forest|Your foresters would clear cottages to widen the chase.|Clear them|p+50 od-12 en+4|Leave them be|od+5 s+4
+m||Iron Under the Hill|A smith shows you red stones from the upland.|Open a working|g-150 next:The First Bloom of Iron|Not this year|s+2
+c||The First Bloom of Iron|The furnace runs and the smith is black and grinning.|Arm your household|p+60 en+4|Sell the iron|g+240 et+4
+m||The Abbot's Request|An abbot asks land for a new house of prayer.|Grant a fair field|g-200 f+120 ec+12|Grant the stony one|f+30 ec-3
+m||Clerks or Knights|A churchman who has done wrong claims the church's own court.|Yield him to the bishop|ec+9 od-4|Try him yourself|ec-12 lg+5 od+4
+m||The Tithe Barn|The clergy hoard grain while prices climb.|Bid them sell|fd+3 ec-12 od+7|Leave church goods alone|ec+6 od-3
+m||A Relic for Sale|A stranger offers a splinter of great holiness.|Buy it|g-180 f+80 next:Doubts about the Splinter|Send them away|f-5
+c||Doubts about the Splinter|A learned monk says it is oak from a barrel.|Keep it quiet|f+10 k:intrigue|Say so openly|p-15 f+30 ec+3
+m||The Pilgrim Road|Pilgrims crossing your land are being fleeced.|Build them a hostel|g-160 f+80 et+5|Charge them a toll too|g+110 f-40
+m||A Heretic Preacher|A man in sackcloth says priests need no gold.|Let him preach|ec-12 od+6|Hand him to the bishop|ec+10 od-5 s+8
+m||Schooling for a Serf|A clever child of your mill asks to learn letters.|Pay their schooling|g-70 f+25 k:learning next:The Miller's Child Returns|A miller's child should mill|s+2
+c||The Miller's Child Returns|They come back able to keep accounts better than your steward.|Take them into service|g+180 k:stewardship court|Wish them well elsewhere|p+10
+m||The Vacant Abbacy|Monks have chosen their head and you prefer your cousin.|Accept their choice|ec+10 lg+2|Install your own|ec-14 en+6 g+120
+m|at_war|Widows at the Gate|Women ask what is to become of them.|Give each a dole|g-150 od+10 f+40|Promise them victory|od-6 p+15
+m|at_war|Wagons Commandeered|Your quartermaster has taken every cart in three parishes.|Pay for them|g-130 od+5|They serve the war|od-9
+m|at_war|A Spy in the Baggage|A cook is found counting your tents.|Hang them|p+20 s+5|Feed them false numbers|k:intrigue s-5
+m|at_war|The Night Before|Your captains want to know you are among them.|Walk the fires till dawn|s+12 p+50 en+4|Sleep and be fresh|h+20 s-8
+m|at_war|Fever in Camp|The flux runs through the tents.|Move to clean water|g-80 k:war|Hold the ground|od-4 p+15 h-40
+m|at_war|Loot|Your men have stripped a church in the enemy's land.|Make them restore it|f+50 ec+6 p-20|Let them keep it|ec-12 en+4 f-40
+m|at_war|Peace Feelers|A monk brings soft words from the other side.|Hear him out|et+5 s-10|Send him back bootless|p+30 et-5
+m||Old Soldiers|Men maimed in your service beg at the bridge.|Give them posts as gatekeepers|g-100 od+5 en+5|Toss them a coin|g-20 en-3
+m||The Armourer's Offer|A craftsman offers mail enough for a company at half price.|Buy it all|g-200 p+50 en+5|Inspect and refuse|k:war
+m||A Tourney|Your young lords are restless and want to break lances.|Hold it|g-220 p+90 en+12 h-30|Forbid it|en-10 ec+5
+m|female|The Lady's Seal|An envoy asks to speak to your husband instead.|Send the envoy home|p+50 lg+3|Let it pass and listen well|k:intrigue p-20
+m|male|Boasts at Table|A cup too many and you have sworn a great deed before witnesses.|Make good on it|g-160 p+100 s+10|Laugh it off|p-60 en-5
+m|has_young|The Wooden Sword|Your child has bloodied a playmate with a practice blade.|Teach them to hold back|k:war oc-2|Punish them|oc+5 s+5
+m|has_young|Fever in the Nursery|A small body burns through the night.|Sit up with them|s+20 f+20 os+10|Leave it to the nurses|s+8 os-8
+m|has_children|Which Child|At table your lords ask which child you favour.|Praise the eldest|lg+4 s+5|Praise them all|os+6 en-3
+m|married|A Marriage Grown Quiet|You and your spouse have spoken of nothing but accounts for a month.|Ride out together|s-25 os+14|There is work to do|os-10 k:stewardship
+m|married|Your Spouse's Kin|Your spouse's cousins arrive to stay for the winter.|Welcome them|g-160 os+12 oc-3|Show them the road|os-16
+m|married|Counsel in the Dark|Your spouse has a view on the war and on your steward.|Take the advice|os+12 k:diplomacy|Decide alone|os-8 p+10
+m|has_court|A Knight in Love|Your champion wants to marry far beneath their rank.|Give your blessing|oc+12 en-4|Forbid it|oc-14 en+3
+m|has_court|The Forged Genealogy|A scholar can prove your line runs back to ancient heroes.|Commission the roll|g-170 lg+8 p+40 next:The Scholar's Price|Your fathers were enough|lg+1
+c||The Scholar's Price|The scholar wants more, or he will say how he found your ancestors.|Pay again|g-150 s+6|Let him talk|lg-10 p-30
+m|has_liege|The Liege's Visit|Your lord is coming with ninety horses and an appetite.|Feast them well|g-240 p+60|Plead sickness|p-40 s+5
+m|has_liege|A Call for Money|Your lord asks a gift beyond your dues.|Give it|g-200 p+30 lg+2|Refuse politely|p-20 en+5
+m|in_debt|The Lender's Man|A patient stranger sits in your hall, waiting.|Sell the family plate|g+250 p-70|Make him wait longer|et-6 s+15
+m|in_debt|A Richer Neighbour Offers|A neighbour will clear part of your debt for a public bow.|Bow|g+300 p-120 lg-4|Stay proud and poor|p+20 s+10
+m|rich|Full Coffers|Your treasurer asks what all this silver is for.|Give to the poor|g-300 od+12 f+80|Keep it against bad years|s-6
+m|rich|Gold Draws Friends|Kinsmen you had forgotten now write often.|Be generous|g-250 en+9 p+40|Answer none|en-6 s-5
+m|stressed|The Weight of It|You cannot read one more petition.|Hand them to your council|s-30 en+6 od-2|Read on|s+15 od+4
+m|stressed|A Week at the Abbey|The monks offer silence and plain bread.|Go|s-55 f+40 od-3|Stay|s+8
+m|ill|Testament|The priest suggests you set your affairs in order.|Do it carefully|lg+4 f+30 s+10|Send him out|ec-4 h+15
+m|trait:greedy|A Widow's Field|A fine meadow would be yours if a widow had no deed.|Find that she has none|g+200 od-9 lg-4|Leave her be|s+20 od+4
+m|trait:generous|The Open Hand|Word of your giving brings beggars from far off.|Feed them all|g-200 od+6 s-15|Only your own people|s+10
+m|trait:cruel|Sport with a Prisoner|Your mood is black and the cellar is occupied.|Indulge it|s-35 od-8 lg-6|Master yourself|s+20 f+20
+m|trait:kind|A Thief's Children|The man must hang, and he has four small ones.|Spare him|od-3 f+50 s-15|Let the law run|s+30 od+4
+m|trait:honest|A Useful Lie|A small falsehood would settle a large quarrel.|Tell the truth|lg+5 en-4 s-5|Lie|s+30 en+6
+m|trait:deceitful|Two Promises|You have promised the same manor twice.|Keep the one that pays|g+150 en-10 s-5|Buy off the other|g-200 en+5
+m|trait:ambitious|A Map on the Table|You keep drawing borders that are not yet yours.|Send men to learn the roads|g-90 k:war|Roll it up|s+15
+m|trait:loyal|A Tempting Letter|Others invite you to join them against your lord.|Carry it to your lord|p+40 lg+5|Burn it and say nothing|k:intrigue
+m|trait:bold|The Boar|The beast is cornered and your huntsmen hold back.|Go in yourself|p+80 h-50 s-20|Loose the dogs|p+10
+m|trait:cautious|The Locked Chest|You check the treasury twice each night.|Hire another guard|g-70 s-20|Make yourself sleep|s+10 h+10
+m|trait:diligent|Accounts by Candle|You find errors going back years.|Set them all right|g+180 s+20|Start fresh from today|s-5 k:stewardship
+m|trait:idle|Petitions Unread|The pile has begun to lean.|Let a clerk decide|od-6 s-20|Read them at last|od+7 s+15
+m||The Great Frost|The river freezes and the mills stand still.|Open the woods for fuel|od+9 p-10|Sell the wood dear|g+190 od-11
+m||Flood|The meadows are a lake and cattle stand on the church steps.|Send boats and hay|g-160 fd+1 od+8|Wait for the water to fall|fd-2 od-5
+m||Drought|The wells are low and processions pray for rain.|Dig new wells|g-180 fd+2 od+5|Walk with the processions|f+40 ec+5 fd-1
+m||Murrain|Oxen are dying in their stalls.|Buy fresh teams|g-220 fd+2|Let each manage|fd-3 od-6
+m||Locusts of Mice|The barns crawl.|Pay for cats and traps|g-60 fd+1|Blame the miller|od-3 fd-2
+m||A Comet|A hairy star hangs over the west, and everyone has an opinion.|Call it a sign in your favour|lg+6 p+20 next:After the Comet|Order prayers|f+30 ec+5
+c||After the Comet|The star is gone and people remember what you said it meant.|Claim it came true|lg+3 p+30|Say nothing more|s+2
+m||Earth Shakes|A tower cracks and the people run into the fields.|Repair what fell|g-200 od+8 ec+4|Say it was a small matter|od-7
+m||Mercenaries Passing|A hired band with no war asks to winter in your land.|Take them into service for a season|g-160 p+30 od-4|Bar the roads|g-60 od+4
+m||Envoys from Afar|Strangers bring spices and want to talk of trade.|Receive them royally|g-150 et+8 p+70 k:diplomacy|Hear them in the yard|et-2 p-10
+m||The Hostage Returns Gifts|A family you once wronged sends fine cloth and no letter.|Accept and answer in kind|g-90 p+20 s-8|Suspect a trick|s+12 k:intrigue
+m||The Chronicler|A monk is writing the history of your time.|Give him silver and your version|g-110 lg+6 p+30|Let him write what he sees|f+20

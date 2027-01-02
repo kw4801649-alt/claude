@@ -5,7 +5,7 @@ const SCENARIO := "res://data/scenario_1066.json"
 const PANEL_WIDTH := 460
 const HUD_HEIGHT := 94
 const SPEEDS: Array[float] = [0.0, 2.0, 8.0, 30.0, 120.0, 365.0]  # days per second
-const MODES: Array[String] = ["Realm", "Duchy", "Culture", "Faith", "Opinion", "Wealth", "Terrain"]
+const MODES: Array[String] = ["Realm", "Duchy", "Culture", "Faith", "Opinion", "Wealth", "Order", "Food", "Terrain"]
 const CULTURE_COLOURS := {"English": "c9a23c", "Norman": "b23a30", "French": "3a57a8", "Occitan": "b06a32",
 	"Breton": "d0ccc0", "Flemish": "c8bc44", "Scottish": "4d7fb0", "Welsh": "4e8f5a", "Irish": "3f7a46",
 	"German": "6e6e78", "Norse": "8a5a4a", "Castilian": "9a7a3a", "Greek": "704070", "Turkish": "406060"}
@@ -42,6 +42,7 @@ var tabs: Dictionary = {}
 var alert_box: VBoxContainer
 var card: PanelContainer
 var moving_army: bool = false
+var picked_army: int = 0  # a host chosen to march, else the largest
 var bar: CountyBar
 var mode_plaque: Control
 var play_button: Button
@@ -642,6 +643,9 @@ func cancel_march() -> void:
 func march_to(id: int) -> void:
 	moving_army = false
 	var army := War.army_of(world, world.player)
+	if world.store.armies.has(picked_army) and world.store.armies[picked_army].owner == world.player:
+		army = world.store.armies[picked_army]
+	picked_army = 0
 	if not army.is_empty():
 		order(Act.MoveArmy.new(world.player, army.id, id))
 	_refresh_bar()
@@ -754,6 +758,14 @@ func _refresh_map() -> void:
 		elif mode == "Wealth":
 			colour = Color("#3b3550").lerp(Color("#e8c04a"), clampf(t.development / 12.0, 0, 1))
 			alpha = 0.66
+		elif mode == "Order":
+			colour = Color("#a03426").lerp(Color("#d6b84c"), clampf(t.order / 55.0, 0, 1)).lerp(
+				Color("#3f8a52"), clampf((t.order - 55) / 35.0, 0, 1))
+			alpha = 0.68
+		elif mode == "Food":
+			colour = Color("#8f3a2c").lerp(Color("#d9c066"), clampf(t.food / 7.0, 0, 1)).lerp(
+				Color("#4f8a3a"), clampf((t.food - 7) / 8.0, 0, 1))
+			alpha = 0.68
 		elif mode == "Terrain":
 			alpha = 0.0
 		colour.a = alpha
@@ -921,6 +933,21 @@ func show_character(id: int) -> void:
 		for l: Label in [short, value]:
 			l.autowrap_mode = TextServer.AUTOWRAP_OFF
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if c.is_alive():
+		var notes: Array[String] = []
+		if world.store.wants.has(id):
+			notes.append("Seeks %s." % Mind.describe_want(world, world.store.wants[id]))
+		if world.store.captives.has(id):
+			notes.append("Held prisoner by %s." % world.full_name(world.store.captives[id].by))
+		if world.store.excommunicated.has(id):
+			notes.append("Cast out of the faith.")
+		for pair: Array in Mind.bonds_of(world, id).slice(0, 4):
+			notes.append("%s: %s." % [pair[1].capitalize(), world.full_name(pair[0])])
+		for line: String in notes:
+			_label(panel_box, line, 14, "#cdbf98")
+		if not held.is_empty():
+			explain(_label(panel_box, "Right to rule %d of 100  (hold to see why)" % Standing.legitimacy(world, id), 15),
+				"Right to rule", "\n".join(Standing.lines(world, id).map(func(l: Array) -> String: return "%s: %+d" % [l[0], l[1]])))
 	_actions(c, held)
 	if world.player != 0 and c.id != world.player:
 		var opinion := Opinion.of(world, c.id, world.player)

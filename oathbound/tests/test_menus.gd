@@ -64,3 +64,26 @@ func test_opening_the_panel_mid_slide_keeps_the_bar_clear_of_it() -> void:
 	await wait_seconds(0.5)
 	assert_eq(game.panel.offset_left, 0.0, "quick toggling must not make it drift")
 	assert_eq(game.panel.offset_right, float(game.PANEL_WIDTH))
+
+func test_the_new_headings_work_in_the_thick_of_it() -> void:
+	var w: World = game.world
+	var me: int = w.player
+	for t: Title in w.titles.values():
+		if t.name == "Kingdom of England":
+			game.do(Act.DeclareWar.new(me, t.id, "claim"))
+	game.do(Act.RaiseArmy.new(me))
+	w.characters[me].gold = 100000
+	game.do(Campaign.HireCompany.new(me))
+	w.store.captives[w.characters[me].children[0]] = {"by": Realm.liege_of(w, me) if Realm.liege_of(w, me) != 0 else w.characters[me].spouse, "since": w.today}
+	var home: Title = Realm.capital(w, me)
+	home.damage = 20
+	w.store.risings[home.id] = {"men": 100, "months": 0}
+	for page: String in ["War", "Hosts", "Realm", "Money", "Powers", "Church"]:
+		game.open_page(page)
+		assert_gt(game.panel_box.get_child_count(), 2, page)
+	game.open_hub("Army")
+	game.open_section("captives")
+	game.set_mode("Order")
+	game.set_mode("Food")
+	game.show_character(me)
+	assert_true(game.panel_box.get_child_count() > 5)

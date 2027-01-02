@@ -54,9 +54,14 @@ func test_marching_is_done_on_the_map() -> void:
 func test_next_month_stops_on_the_first() -> void:
 	game.play_selected()
 	game.next_month()
-	for i in 200:
+	for i in 400:
 		if game.speed == 0:
-			break
+			# A question stops the clock too: answer it and carry on.
+			if game.world.store.pending.is_empty():
+				break
+			game.answer(game.world.store.pending[0].id, 0)
+			if Calendar.ymd(game.world.today)[1] == 1:
+				game.next_month()
 		game._process(0.05)
 	assert_eq(game.speed, 0)
 	assert_eq(Calendar.ymd(game.world.today).slice(1), [2, 1])

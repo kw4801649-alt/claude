@@ -4,7 +4,7 @@ extends RefCounted
 ## A county's `food` is months of bread in store; `spent` is men lost or away.
 
 const MAX_FOOD := 18
-const RISING_BELOW := 22
+const RISING_BELOW := 36
 
 static func settle(w: World) -> void:
 	for t: Title in w.titles.values():
@@ -92,22 +92,24 @@ static func lose_men(w: World, ruler: int, men: int) -> void:
 		t.people = maxi(500, t.people - share)
 		t.spent += share
 
-static func month(w: World) -> void:
+## A month for every county, or for one of 28 slices of them so no day carries all.
+static func month(w: World, slice: int = -1) -> void:
 	var date := Calendar.ymd(w.today)
 	var harvest: bool = date[1] == 9
 	var weather := 0
 	for t: Title in w.titles.values():
-		if t.province == 0:
+		if t.province == 0 or (slice >= 0 and t.province % 28 != slice):
 			continue
 		if harvest:
 			# Neighbouring counties share a summer.
 			weather = 100 + ((date[0] * 31 + int(w.provinces[t.province - 1].x) / 300 * 17 + int(w.provinces[t.province - 1].y) / 300 * 53 + w.rng.seed_value) % 61) - 30
 			_harvest(w, t, weather)
 		_month_of(w, t)
-	for ruler: int in w.store.loans.keys():
-		_repay(w, ruler)
-	if date[1] == 10:
-		_harvest_news(w)
+	if slice <= 0:
+		for ruler: int in w.store.loans.keys():
+			_repay(w, ruler)
+		if date[1] == 10:
+			_harvest_news(w)
 
 static func _harvest(w: World, t: Title, weather: int) -> void:
 	var fed := clampi(room(w, t) * 100 / maxi(1, t.people), 40, 150)
@@ -174,7 +176,7 @@ static func _rising(w: World, t: Title) -> void:
 			w.store.risings.erase(t.id)
 			t.order = maxi(t.order, 40)
 			w.note("The rising in %s burns itself out." % t.name)
-	elif t.order < RISING_BELOW and w.rng.chance("land", RISING_BELOW - t.order, 120):
+	elif t.order < RISING_BELOW and w.rng.chance("land", RISING_BELOW - t.order, 260):
 		w.store.risings[t.id] = {"men": maxi(100, t.people * 8 / 1000), "months": 0}
 		var causes: Array = order_lines(w, t).filter(func(l: Array) -> bool: return l[1] < 0)
 		causes.sort_custom(func(a: Array, b: Array) -> bool: return a[1] < b[1])

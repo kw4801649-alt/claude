@@ -15,7 +15,10 @@ static func advance(world: World, days: int, agents: Array = []) -> void:
 		War.day(world)
 		if not world.provinces.is_empty():
 			History.day(world)
-			_systems(world, Calendar.ymd(world.today)[2])
+			var day: int = Calendar.ymd(world.today)[2]
+			_systems(world, day)
+			if day <= 28:
+				Land.month(world, day - 1)
 		# Agents run every day and each spreads its own work.
 		for agent: RefCounted in agents:
 			agent.act(world)
@@ -24,9 +27,7 @@ static func advance(world: World, days: int, agents: Array = []) -> void:
 static func _systems(world: World, day: int) -> void:
 	match day:
 		1: Economy.monthly(world)
-		2:
-			Land.month(world)
-			Standing.fade(world)
+		2: Standing.fade(world)
 		3:
 			Economy.finish_buildings(world)
 			War.month(world)

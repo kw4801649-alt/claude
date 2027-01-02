@@ -75,7 +75,7 @@ func test_faith_can_be_founded_and_taken_up() -> void:
 	assert_true(Beliefs.has_tenet(w, "Norman Rite", "charity"))
 
 func test_every_event_option_applies() -> void:
-	assert_eq(w.config.events.size(), 200)
+	assert_gt(w.config.events.size(), 320)
 	for e: Dictionary in w.config.events:
 		for option: Dictionary in e.options:
 			Events.apply(w, william, option.effects)

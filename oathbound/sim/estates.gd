@@ -69,7 +69,7 @@ static func monthly(w: World) -> void:
 			change(w, ruler, estate, clampi(clampi(goal, 0, 100) - favour(w, ruler, estate), -2, 2))
 		var c: Character = w.characters[ruler]
 		var faith: Dictionary = w.config.beliefs.faiths.get(c.faith, w.store.faiths.get(c.faith, {}))
-		if faith.get("head", "") != "" and not excommunicated(w, ruler) and favour(w, ruler, "church") < 20 \
+		if faith.get("head", "") != "" and not excommunicated(w, ruler) and favour(w, ruler, "church") < 32 \
 				and w.rng.chance("estates", 1, 24):
 			excommunicate(w, ruler, faith.head)
 	for id: int in w.store.excommunicated.keys():

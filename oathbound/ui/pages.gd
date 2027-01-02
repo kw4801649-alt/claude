@@ -8,18 +8,19 @@ const CAPTIONS := {}
 const TITLES := {"Army": "Army and war", "Realm": "Your realm", "Politics": "Politics", "Family": "Family",
 	"Faith": "Faith and culture", "Learning": "Learning", "Find": "Find"}
 const HUBS := {
-	"Army": [["war", "Wars and marching"], ["declare", "Declare war"], ["arms", "Men-at-arms"]],
-	"Realm": [["holdings", "Income and building"], ["ledger", "The great realms"]],
-	"Politics": [["council", "Council and court"], ["diplomacy", "Diplomacy"], ["vassals", "Vassals and factions"], ["plots", "Plots and secrets"]],
-	"Family": [["marriage", "Marriage and children"], ["lifestyle", "Your life"], ["treasures", "Treasures"], ["dynasty", "Dynasty"], ["ambitions", "Ambitions"]],
-	"Faith": [["faith", "Your faith"], ["reform", "Convert or reform"], ["culture", "Your people"]],
+	"Army": [["war", "Wars and marching"], ["hosts", "Your hosts"], ["declare", "Declare war"], ["arms", "Men-at-arms"], ["captives", "Prisoners"]],
+	"Realm": [["county", "This county"], ["money", "Taxes and loans"], ["holdings", "All your lands"], ["ledger", "The great realms"]],
+	"Politics": [["council", "Council and court"], ["powers", "The three powers"], ["diplomacy", "Diplomacy"], ["vassals", "Vassals and factions"], ["plots", "Plots and secrets"]],
+	"Family": [["marriage", "Marriage and children"], ["heirs", "Heirs and wards"], ["circle", "Friends and rivals"], ["lifestyle", "Your life"], ["treasures", "Treasures"], ["dynasty", "Dynasty"], ["ambitions", "Ambitions"]],
+	"Faith": [["faith", "Your faith"], ["church", "Church and standing"], ["reform", "Convert or reform"], ["culture", "Your people"]],
 	"Learning": [["pursuit", "What to learn next"], ["known", "Already learned"]],
 }
 ## Where a shortcut leads: which matter, and which heading to open.
 const OPEN := {"War": ["Army", "war"], "Declare": ["Army", "declare"], "Court": ["Politics", "council"],
 	"Others": ["Politics", "diplomacy"], "Vassals": ["Politics", "vassals"], "Plots": ["Politics", "plots"],
 	"Marriage": ["Family", "marriage"], "Life": ["Family", "lifestyle"], "Decide": ["Family", "ambitions"],
-	"Ledger": ["Realm", "ledger"], "Realm": ["Realm", "holdings"], "Faith": ["Faith", "faith"]}
+	"Ledger": ["Realm", "ledger"], "Realm": ["Realm", "county"], "Money": ["Realm", "money"],
+	"Powers": ["Politics", "powers"], "Hosts": ["Army", "hosts"], "Church": ["Faith", "church"], "Faith": ["Faith", "faith"]}
 
 const LESSONS: Array = [
 	["Welcome to Oathbound 1066", "You lead a family, not a country. Drag or flick to move the map, pinch or double-tap to zoom."],
@@ -101,7 +102,16 @@ static func alerts(w: World) -> Array:
 	if c.spouse == 0 and w.age(c) >= w.config.adult_age:
 		out.append(["You are unmarried", "Marriage"])
 	if c.gold < 0:
-		out.append(["In debt", "Realm"])
+		out.append(["In debt", "Money"])
+	var lands := Realm.domain(w, me)
+	if lands.any(func(t: Title) -> bool: return w.store.risings.has(t.id)):
+		out.append(["Your people are in revolt", "Realm"])
+	elif lands.any(func(t: Title) -> bool: return t.food < 3):
+		out.append(["Hunger in your lands", "Realm"])
+	if Estates.excommunicated(w, me):
+		out.append(["You are cast out", "Church"])
+	if War.armies_of(w, me).any(func(a: Dictionary) -> bool: return a.supply == 0):
+		out.append(["Your army starves", "Hosts"])
 	if w.store.factions.has(me) and Politics.strength_percent(w, w.store.factions[me]) >= 60:
 		out.append(["Your vassals are plotting", "Vassals"])
 	if Legacy.next_perk(w, c) != "" and c.xp >= Legacy.perk_cost(w, c):
@@ -202,6 +212,14 @@ static func _section(game: Control, id: String, title: String) -> void:
 		"declare": _declare(game)
 		"arms": _arms(game)
 		"holdings": _realm(game)
+		"county": RulePages.county(game)
+		"money": RulePages.money_page(game)
+		"hosts": RulePages.hosts(game)
+		"captives": RulePages.captives(game)
+		"powers": RulePages.powers(game)
+		"circle": RulePages.circle(game)
+		"heirs": RulePages.heirs(game)
+		"church": RulePages.church(game)
 		"ledger": _ledger(game)
 		"council": _court(game)
 		"diplomacy": _others(game)
@@ -229,6 +247,33 @@ static func _summary(w: World, id: String) -> Array:
 		return ["Who is strongest", false]
 	var c: Character = w.characters[me]
 	match id:
+		"county":
+			var t := Realm.capital(w, me)
+			var bad: Array = Realm.domain(w, me).filter(func(x: Title) -> bool:
+				return w.store.risings.has(x.id) or x.food < 3 or x.order < 40)
+			if t == null:
+				return ["You hold no county", false]
+			if bad.is_empty():
+				return ["Your lands are quiet", false]
+			return ["%d in trouble, such as %s" % [bad.size(), bad[0].name.trim_prefix("County of ")], true]
+		"money":
+			return ["%s taxes%s" % [Land.policy(w, me).capitalize(), " · in debt" if c.gold < 0 else ""], c.gold < 0]
+		"hosts":
+			var armies := War.armies_of(w, me)
+			var hungry := armies.any(func(a: Dictionary) -> bool: return a.supply == 0 or a.battle != 0)
+			return ["%d in the field" % armies.size(), hungry]
+		"captives":
+			var mine: int = w.store.captives.values().filter(func(h: Dictionary) -> bool: return h.by == me).size()
+			return ["Holding %d%s" % [mine, " · you are a prisoner" if w.store.captives.has(me) else ""], w.store.captives.has(me)]
+		"powers":
+			var low := Estates.NAMES.keys().filter(func(e: String) -> bool: return Estates.favour(w, me, e) < 30)
+			return ["%s discontented" % Estates.NAMES[low[0]] if not low.is_empty() else "Right to rule %d" % Standing.legitimacy(w, me), not low.is_empty()]
+		"circle":
+			return ["%d ties" % Mind.bonds_of(w, me).size(), false]
+		"heirs":
+			return ["Your line", false]
+		"church":
+			return ["Cast out" if Estates.excommunicated(w, me) else "In good standing", Estates.excommunicated(w, me)]
 		"war":
 			var wars := War.of(w, me).size()
 			if wars == 0:
@@ -393,7 +438,9 @@ static func _culture(game: Control) -> void:
 
 static func _effect(spec: Dictionary) -> String:
 	var words := {"tax_percent": "%d%% more tax", "levy_percent": "%d%% more levies", "siege_percent": "sieges %d%% harder against you",
-		"limit": "hold %d more county"}
+		"limit": "hold %d more county", "food_percent": "%d%% more food", "trade_percent": "%d%% more trade", "order": "+%d order",
+		"build_percent": "building %d%% cheaper", "breach_percent": "your sieges %d%% faster", "attack_percent": "%d%% stronger in battle",
+		"supply": "+%d days of supply"}
 	var out: Array[String] = []
 	for key: String in words:
 		if spec.has(key):
@@ -409,10 +456,15 @@ static func _pursuit(game: Control) -> void:
 	var aim := Beliefs.aim(w, culture)
 	if not Beliefs.can_steer(w, me):
 		_text(game, "Only a duke or king can set this. You can watch.", "#a9a08a")
-	for id: String in w.config.beliefs.innovations:
-		if record.innovations.has(id):
+	var branch := ""
+	var ids: Array = w.config.beliefs.innovations.keys()
+	for id: String in ids:
+		if record.innovations.has(id) or not Beliefs.ready(w, culture, id):
 			continue
 		var spec: Dictionary = w.config.beliefs.innovations[id]
+		if spec.branch != branch:
+			branch = spec.branch
+			_sub(game, branch)
 		var b := _act(game, ("Learning: %s" if id == aim else "Learn %s next") % spec.name, Deeds.Pursue.new(me, id))
 		if id == aim:
 			b.text = "Learning: %s" % spec.name
@@ -451,22 +503,16 @@ static func _realm(game: Control) -> void:
 		if w.titles[job.title].holder == me:
 			_text(game, "Building %s in %s, ready %s" % [w.config.economy.buildings[job.what].name.to_lower(),
 				w.titles[job.title].name, Calendar.text(job.done)], "#a99a78")
-	var county: Title = null
-	for t in Realm.domain(w, me):
-		if t.province == game.tapped_province:
-			county = t
-	if county == null:
-		county = Realm.capital(w, me)
-	if county != null and county.holder == me:
-		_sub(game, "Build in %s (tap another of your counties to change)" % county.name)
-		if not county.buildings.is_empty():
-			_text(game, "Has: " + ", ".join(county.buildings.map(func(b: String) -> String: return w.config.economy.buildings[b].name)))
-		for kind: String in w.config.economy.buildings:
-			var spec: Dictionary = w.config.economy.buildings[kind]
-			if not county.buildings.has(kind):
-				_act(game, "%s, %s gold" % [spec.name, money(spec.cost)], Act.Build.new(me, county.id, kind))
 	_sub(game, "Your counties")
-	_text(game, ", ".join(Realm.domain(w, me).map(func(t: Title) -> String: return t.name.trim_prefix("County of "))))
+	for t: Title in Realm.domain(w, me):
+		var id := t.province
+		var b: Button = game._button(game.panel_box, "%s: order %d, bread %d%s" % [t.name.trim_prefix("County of "), t.order, t.food,
+			", in revolt" if w.store.risings.has(t.id) else ""], func() -> void:
+				game.tapped_province = id
+				game.map.fly_to(id)
+				game.map.set_selected(id)
+				game.open_page("Realm"))
+		b.mouse_filter = Control.MOUSE_FILTER_PASS
 
 static func _war(game: Control) -> void:
 	var w: World = game.world
@@ -476,6 +522,7 @@ static func _war(game: Control) -> void:
 		_sub(game, "War for %s" % w.titles[war.title].name)
 		_text(game, "%s against %s\nWar score %+d of 100" % [w.full_name(war.attacker), w.full_name(war.defender), score])
 		_act(game, "Offer a peace with no gains", Act.OfferPeace.new(me, war.id))
+		RulePages.terms(game, war)
 	var army := War.army_of(w, me)
 	if not War.of(w, me).is_empty():
 		if army.is_empty():
@@ -488,6 +535,7 @@ static func _war(game: Control) -> void:
 				game.begin_march())
 			b.mouse_filter = Control.MOUSE_FILTER_PASS
 			_act(game, "Send the army home", Act.Disband.new(me))
+			_text(game, "Spirit, bread and commanders are under Your hosts.", "#a9a08a")
 	else:
 		_text(game, "No war. Declare one under the next heading.", "#a9a08a")
 
@@ -577,6 +625,7 @@ static func _others(game: Control) -> void:
 			for level: String in ["light", "normal", "heavy"]:
 				_act(game, "%s dues" % level.capitalize(), Deeds.SetObligation.new(me, who, level)).disabled = \
 					w.store.obligations.get(who, "normal") == level
+		RulePages.dealings(game, who)
 	else:
 		_text(game, "Open someone on the map or in a list to deal with them.")
 	_sub(game, "Allies")
@@ -780,12 +829,14 @@ static func question(game: Control, q: Dictionary) -> PanelContainer:
 
 static func describe(effect: Array) -> String:
 	var names := {"gold": "gold", "prestige": "prestige", "piety": "piety", "stress": "stress", "health": "health",
-		"renown": "renown", "opinion_vassals": "vassals", "opinion_spouse": "spouse", "opinion_court": "court"}
+		"renown": "renown", "opinion_vassals": "vassals", "opinion_spouse": "spouse", "opinion_court": "court",
+		"order": "order", "food": "bread", "legitimacy": "right to rule", "nobles": "nobles", "church": "clergy", "towns": "towns"}
 	match effect[0]:
 		"skill": return "may improve %s" % effect[1]
 		"secret": return "a secret"
 		"artifact": return "a treasure"
 		"courtier": return "a new courtier"
+		"next": return "more may follow"
 	var value: float = effect[1] / 10.0 if effect[0] in ["gold", "prestige", "piety"] else float(effect[1])
 	if value == 0:
 		return "no %s change" % names[effect[0]]
