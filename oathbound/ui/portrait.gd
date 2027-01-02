@@ -325,7 +325,7 @@ static func svg(world: World, c: Character, years: int, rank: int) -> String:
 		for i in 3:
 			_line(o, "M%.1f %.1f q%.1f -4 %.1f 0" % [cx - 22 + i * 2, cy - 36 + i * 7, 22.0 - i * 2, 44.0 - i * 4], _tone(skin, .62), 1.0, deep * .8)
 	# A soldier's scar.
-	if not child and (c.skills.war >= 15 or (c.traits.has("bold") and g.call(22) % 2 == 0)):
+	if not child and (c.skills.war >= 15 or (not fem and c.skills.war >= 9 and c.traits.has("bold"))):
 		var sx := cx + (16 if own % 2 == 0 else -28)
 		_line(o, "M%.0f %.0f l11 19" % [sx, cy + 6], _tone(skin, 1.28), 2.2, 0.9)
 		_line(o, "M%.0f %.0f l11 19" % [sx + 1.5, cy + 6], _tone(skin, .55), 0.9, 0.9)

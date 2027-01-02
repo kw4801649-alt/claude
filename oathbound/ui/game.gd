@@ -198,6 +198,8 @@ func _build(map_info: Dictionary) -> void:
 	add_child(alert_box)
 
 	popup = AcceptDialog.new()
+	popup.transparent = true
+	popup.transparent_bg = true
 	popup.min_size = Vector2i(620, 220)
 	popup.ok_button_text = "Close"
 	popup.get_ok_button().custom_minimum_size = Vector2(140, 48)
@@ -932,7 +934,7 @@ func show_character(id: int) -> void:
 		var box := VBoxContainer.new()
 		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		skills.add_child(box)
-		var short := _label(box, skill.left(5).capitalize(), 11, "#a99a78")
+		var short := _label(box, skill.capitalize(), 11, "#a99a78")
 		var value := _label(box, str(c.skills[skill]), 20)
 		explain(value, skill.capitalize(), "Base ability plus traits, on a scale where 8 is ordinary.\n\n" + "\n".join(c.traits.filter(
 			func(t: String) -> bool: return world.traits[t].get("skills", {}).has(skill)).map(

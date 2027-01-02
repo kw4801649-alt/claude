@@ -37,6 +37,8 @@ static func money(tenths: int) -> String:
 
 static func tutorial(game: Control, step: int) -> void:
 	var box := ConfirmationDialog.new()
+	box.transparent = true
+	box.transparent_bg = true
 	box.title = LESSONS[step][0]
 	box.dialog_text = LESSONS[step][1]
 	box.dialog_autowrap = true
@@ -287,7 +289,8 @@ static func _summary(w: World, id: String) -> Array:
 				return ["", false]
 			return ["%s in your capital" % Market.SEASONS[Market.season(w, seat.province)][0].capitalize(), Market.season(w, seat.province) in ["drought", "wet"]]
 		"assembly":
-			return ["%d voices" % Assembly.voters(w, me).size() if Assembly.sits(w, me) else "Too few to call", false]
+			var heard := Assembly.voters(w, me).size()
+			return ["%d %s to be heard" % [heard, "voice" if heard == 1 else "voices"] if heard > 0 else "Nobody to call", false]
 		"name":
 			var by := Repute.epithet(w, me)
 			return ["Called %s" % by if by != "" else "Nothing much is said", false]

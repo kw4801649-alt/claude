@@ -29,7 +29,7 @@ static func voters(w: World, ruler: int) -> Array:
 
 ## Too small a following to call an assembly: the ruler simply decides.
 static func sits(w: World, ruler: int) -> bool:
-	return voters(w, ruler).size() >= 2
+	return not voters(w, ruler).is_empty()
 
 static func motions(w: World, ruler: int) -> Dictionary:
 	var out := {"aid": "Grant me a war aid", "muster": "Call a great muster", "harsh": "Let the taxes be harsh"}

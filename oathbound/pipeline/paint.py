@@ -66,7 +66,16 @@ def elevation(z, x0, y0, w, h, scale):
             mosaic[(ty - ty0) * 256:(ty - ty0 + 1) * 256, (tx - tx0) * 256:(tx - tx0 + 1) * 256] = \
                 heights(z, tx % 2 ** z, max(0, min(ty, 2 ** z - 1)))
     box = (sx0 - tx0 * 256, sy0 - ty0 * 256, sx1 - tx0 * 256, sy1 - ty0 * 256)
-    return np.asarray(Image.fromarray(mosaic).resize((w, h), Image.BICUBIC, box=box))
+    out = np.asarray(Image.fromarray(mosaic).resize((w, h), Image.BICUBIC, box=box))
+    # The source tiles do not quite agree at longitude 0: a step of a few metres that shading turns
+    # into a ruled line. Smooth it away in a narrow band.
+    meridian = (N7 / 2 - x0) * scale
+    if z >= 9 and -24 < meridian < w + 24:
+        soft = ndimage.uniform_filter1d(out, 17, axis=1)
+        away = np.abs(np.arange(w) + .5 - meridian)
+        mix = np.clip((24 - away) / 12, 0, 1).astype(np.float32)
+        out = out + (soft - out) * mix
+    return out
 
 @functools.lru_cache(maxsize=1)
 def earth():

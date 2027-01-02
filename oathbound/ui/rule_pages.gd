@@ -58,12 +58,21 @@ static func county(game: Control) -> void:
 		if (spec.has("terrain") and not spec.terrain.has(province.terrain)) or (spec.get("coast", false) and not province.coastal):
 			continue
 		var level := Land.level(t, kind)
-		if level >= w.config.economy.building_levels:
-			Pages._text(game, "%s, at its greatest" % spec.name, "#8fbf8a")
+		var great: bool = spec.get("great", false)
+		if great and level == 0 and t.development < 8:
+			continue
+		if level >= (1 if great else int(w.config.economy.building_levels)):
+			Pages._text(game, "%s, %s" % [spec.name, "a great work that stands" if great else "at its greatest"], "#8fbf8a")
 			continue
 		var work := Act.Build.new(me, t.id, kind)
-		Pages._act(game, "%s %s, %s gold" % [spec.name, ["I", "II", "III"][level], Pages.money(work._cost(w))], work)
-		Pages._text(game, _gives(spec), "#a99a78")
+		var label: String = "Great work: %s" % spec.name if great else "%s %s" % [spec.name, ["I", "II", "III"][level]]
+		Pages._act(game, "%s, %s gold" % [label, Pages.money(work._cost(w))], work)
+		var gives := _gives(spec)
+		if great:
+			gives += ". %d years to raise, and a name for generosity." % (spec.days / 365)
+		Pages._text(game, gives, "#a99a78")
+	if t.development < 8:
+		Pages._text(game, "A county of wealth 8 or more can raise a great work.", "#a99a78")
 
 static func _gives(spec: Dictionary) -> String:
 	var words := {"food": "+%d%% food", "tax": "+%d tax", "trade": "+%d trade", "levies": "+%d men", "defence": "+%d%% walls",

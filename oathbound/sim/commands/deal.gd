@@ -128,7 +128,7 @@ class Propose extends Command:
 		if not Assembly.motions(w, actor).has(motion):
 			return "nothing to decide"
 		if not Assembly.sits(w, actor):
-			return "you have too few great subjects to call an assembly"
+			return "you have nobody to call to an assembly"
 		var kind := motion.get_slice(":", 0)
 		if kind == "harsh" and Land.policy(w, actor) == "harsh":
 			return "the taxes are harsh already"

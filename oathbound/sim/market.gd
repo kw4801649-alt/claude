@@ -120,7 +120,7 @@ static func produce(w: World, t: Title) -> int:
 	for good: String in goods_of(w, t):
 		total += price(w, t.province, good) * (3 if good == "cloth" else 1)
 	total = total * _working(w, t) / 100
-	return total * (1 + Land.level(t, "market") + Land.level(t, "road")) / 200
+	return total * (1 + Land.level(t, "market") + Land.level(t, "road")) / 100
 
 static func embargoed(w: World, a: int, b: int) -> bool:
 	return w.store.embargoes.has(War.key(a, b))

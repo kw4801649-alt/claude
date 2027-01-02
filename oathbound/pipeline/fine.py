@@ -121,15 +121,19 @@ def _block(job):
         Image.fromarray(decorate(picture, land, x0, y0, side, side, TOWNS)).save(out, quality=82)
     return float(land.mean())
 
-def main():
+def main(only=()):
+    """Paints every tile, or only the columns named on the command line."""
     import multiprocessing
     folder = ROOT / "map" / "fine"
-    clear(folder)
+    if not only:
+        clear(folder)
     TOWNS.extend(places())
     width, height = WIDTH * 4, HEIGHT * 4
     jobs = []
     for row in range(math.ceil(height / TILE)):
         for col in range(math.ceil(width / TILE)):
+            if only and col not in only:
+                continue
             jobs.append((folder / f"{col}_{row}.jpg", col, row, X0 + (col * TILE - PAD) / FINE,
                          Y0 + (row * TILE - PAD) / FINE, TILE + 2 * PAD))
     paint.fetch_dem(9, X0, Y0, X0 + width / FINE, Y0 + height / FINE)
@@ -143,4 +147,5 @@ def main():
     print("done", len(list(folder.glob("*.jpg"))), "tiles")
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(tuple(int(a) for a in sys.argv[1:]))
