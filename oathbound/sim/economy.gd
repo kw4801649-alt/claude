@@ -26,7 +26,18 @@ static func report(w: World, id: int) -> Dictionary:
 	for t in lands:
 		trading += Land.trade(w, t)
 	if trading != 0:
+		var towns := Estates.favour(w, id, "towns")
+		if Estates.holds(w, id, "town_charters"):
+			trading += trading / 4
+		if towns < 30:
+			trading /= 2
 		income.append(["Trade", trading])
+		if Estates.holds(w, id, "town_charters"):
+			income.append(["Town charters", -base / 20])
+	if Estates.holds(w, id, "church_lands"):
+		income.append(["Untaxed church lands", -base / 10])
+	if Estates.favour(w, id, "towns") > 70:
+		income.append(["Willing townspeople", base / 10])
 	var bonus: int = base * cfg.stewardship_percent * c.skills.stewardship / 100
 	income.append(["Stewardship %d" % c.skills.stewardship, bonus])
 	var seat := Court.seat(w, id, "treasurer")
@@ -48,8 +59,15 @@ static func report(w: World, id: int) -> Dictionary:
 			theirs += county_tax(w, t)
 		var rate: int = {"light": 5, "heavy": 25}.get(w.store.obligations.get(v, "normal"), cfg.vassal_tax_percent)
 		tribute += theirs * rate * Opinion.cooperation(w, v, id) / 10000
+	if Estates.holds(w, id, "noble_courts"):
+		tribute -= tribute / 3
 	if tribute != 0:
 		income.append(["Vassal taxes", tribute])
+	if w.store.tributes.has(id):
+		income.append(["Tribute paid", -w.store.tributes[id].monthly])
+	for payer: int in w.store.tributes:
+		if w.store.tributes[payer].to == id:
+			income.append(["Tribute received", w.store.tributes[payer].monthly])
 	var expense: Array = []
 	var upkeep := 0
 	for t in lands:
@@ -75,6 +93,12 @@ static func report(w: World, id: int) -> Dictionary:
 	var net := 0
 	for line: Array in income + expense:
 		net += line[1]
+	# Tribute changes hands in Estates, once.
+	if w.store.tributes.has(id):
+		net += w.store.tributes[id].monthly
+	for payer: int in w.store.tributes:
+		if w.store.tributes[payer].to == id:
+			net -= w.store.tributes[payer].monthly
 	# The loan is shown with the costs but taken by Land when it falls due.
 	if w.store.loans.has(id):
 		net += w.store.loans[id].monthly
@@ -98,6 +122,8 @@ static func levies(w: World, id: int) -> Dictionary:
 		for t in Realm.counties(w, v):
 			theirs += Land.levy_men(w, t)
 		from_vassals += theirs * cfg.vassal_levy_percent * Opinion.cooperation(w, v, id) / 10000
+	if Estates.favour(w, id, "nobles") > 70:
+		from_vassals += from_vassals / 10
 	if from_vassals != 0:
 		lines.append(["Vassals", from_vassals])
 	var seat := Court.seat(w, id, "marshal")
@@ -121,6 +147,8 @@ static func monthly(w: World) -> void:
 		var seat := Court.seat(w, id, "chaplain")
 		if seat != 0:
 			piety += w.characters[seat].skills.learning / 4
+		if Estates.favour(w, id, "church") < 30:
+			piety /= 2
 		c.piety += piety
 
 static func finish_buildings(w: World) -> void:

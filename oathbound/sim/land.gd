@@ -45,6 +45,7 @@ static func order_lines(w: World, t: Title) -> Array:
 			lines.append([name, value])
 	add.call("%s taxes" % w.config.economy.tax_policy[policy(w, ruler)].name, w.config.economy.tax_policy[policy(w, ruler)].order)
 	add.call("Buildings", built(w, t, "order"))
+	add.call("Good law and custom", Beliefs.bonus(w, Beliefs.county_culture(w, t.province), "order"))
 	add.call("Hunger", -30 if t.food <= 0 else -10 if t.food < 3 else 0)
 	add.call("Well fed", 5 if t.food >= 12 else 0)
 	add.call("War damage", -t.damage / 3)
@@ -111,7 +112,8 @@ static func month(w: World) -> void:
 static func _harvest(w: World, t: Title, weather: int) -> void:
 	var fed := clampi(room(w, t) * 100 / maxi(1, t.people), 40, 150)
 	var hands: int = clampi(100 - t.spent * 1000 / maxi(1, t.people) * 2, 60, 100)
-	var months: int = 12 * fed / 100 * weather / 100 * hands / 100 * (100 - t.damage) / 100
+	var skill := Beliefs.bonus(w, Beliefs.county_culture(w, t.province), "food_percent")
+	var months: int = (12 + 12 * skill / 100) * fed / 100 * weather / 100 * hands / 100 * (100 - t.damage) / 100
 	t.food = clampi(t.food + months, 0, MAX_FOOD + built(w, t, "store"))
 
 static func _month_of(w: World, t: Title) -> void:
@@ -230,4 +232,5 @@ static func trade(w: World, t: Title) -> int:
 			continue
 		# Any friendly neighbour buys and sells; a town with a market does twice as much.
 		links += 2 if other.buildings.has("market") or other.buildings.has("port") or other.development >= 5 else 1
-	return worth * mini(links + (2 if p.coastal else 0), 8) * yield_percent(w, t) / 500
+	var earned: int = worth * mini(links + (2 if p.coastal else 0), 8) * yield_percent(w, t) / 500
+	return earned + earned * Beliefs.bonus(w, Beliefs.county_culture(w, t.province), "trade_percent") / 100

@@ -458,6 +458,8 @@ class Pursue extends Command:
 			return "no such thing"
 		if not Beliefs.can_steer(w, actor):
 			return "only a duke or king can set this"
-		return "already known" if Beliefs.culture(w, culture).innovations.has(what) else ""
+		if Beliefs.culture(w, culture).innovations.has(what):
+			return "already known"
+		return "" if Beliefs.ready(w, culture, what) else "first learn %s" % w.config.beliefs.innovations[w.config.beliefs.innovations[what].needs].name.to_lower()
 	func execute(w: World) -> void:
 		Beliefs.culture(w, w.characters[actor].culture)["focus"] = what

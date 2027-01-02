@@ -761,7 +761,7 @@ static func question(game: Control, q: Dictionary) -> PanelContainer:
 	if q.kind == "ultimatum":
 		title = "An ultimatum"
 		text = "%d of your vassals, with %d%% of your strength, demand %s. Refuse and they will take up arms." % [
-			q.members.size(), q.power, "that you yield your crown to %s" % w.full_name(q.claimant) if q.claimant != 0 else "lighter dues"]
+			q.members.size(), q.power, Politics.describe(w, q.get("demand", {}))]
 		choices = ["Give way", "Refuse them"]
 	else:
 		var e: Dictionary = w.config.events[q.event]

@@ -20,5 +20,13 @@
   "drinker": {"kind": "habit", "skills": {"stewardship": -1}},
   "recluse": {"kind": "habit", "skills": {"diplomacy": -2, "learning": 1}},
   "devout": {"kind": "habit", "skills": {"learning": 2}},
-  "irritable": {"kind": "habit", "skills": {"diplomacy": -1, "war": 1}}
+  "irritable": {"kind": "habit", "skills": {"diplomacy": -1, "war": 1}},
+  "honest": {"kind": "personality", "inherit": 200, "opposite": "deceitful", "skills": {"diplomacy": 1}},
+  "deceitful": {"kind": "personality", "inherit": 200, "opposite": "honest", "skills": {"intrigue": 2}},
+  "greedy": {"kind": "personality", "inherit": 200, "opposite": "generous", "skills": {"stewardship": 1}},
+  "generous": {"kind": "personality", "inherit": 200, "opposite": "greedy", "skills": {"diplomacy": 1}},
+  "loyal": {"kind": "personality", "inherit": 200, "opposite": "ambitious"},
+  "ambitious": {"kind": "personality", "inherit": 200, "opposite": "loyal", "skills": {"war": 1, "intrigue": 1}},
+  "kind": {"kind": "personality", "inherit": 200, "opposite": "cruel"},
+  "cruel": {"kind": "personality", "inherit": 200, "opposite": "kind", "skills": {"intrigue": 1}}
 }

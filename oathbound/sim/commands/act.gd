@@ -39,7 +39,7 @@ class Build extends Command:
 	func _cost(w: World) -> int:
 		var t: Title = w.titles[title]
 		var cost: int = w.config.economy.buildings[what].cost * (Land.level(t, what) + 1)
-		cost -= cost * Land.built(w, t, "cheaper") / 100
+		cost -= cost * (Land.built(w, t, "cheaper") + Beliefs.bonus(w, w.characters[actor].culture, "build_percent")) / 100
 		return cost * 3 / 4 if w.characters[actor].perks.has("stewardship_2") else cost
 
 class Hire extends Command:

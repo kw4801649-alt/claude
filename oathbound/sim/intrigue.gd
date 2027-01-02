@@ -28,6 +28,14 @@ static func expose(w: World, secret: Dictionary) -> void:
 	for id in Realm.rulers(w):
 		if id != secret.owner:
 			Opinion.modify(w, id, secret.owner, spec.name, spec.opinion, 3650)
+	Standing.shift(w, secret.owner, -12)
+	# The family of a murdered person does not forget.
+	if secret.kind == "murderer" and secret.about != 0:
+		var victim: Character = w.characters[secret.about]
+		for kin: int in victim.children + [victim.spouse, victim.father, victim.mother]:
+			if kin != 0 and w.characters[kin].is_alive() and kin != secret.owner:
+				Mind.remember(w, kin, secret.owner, "Killed my kin", -70, 30)
+				w.store.bonds[War.key(kin, secret.owner)] = "nemesis"
 	w.note("It is known that %s is %s." % [w.full_name(secret.owner), "a " + spec.name.to_lower()])
 
 ## Monthly progress and the chance of being found out, in percent.

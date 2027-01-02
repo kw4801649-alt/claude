@@ -42,6 +42,10 @@ static func objection(w: World, attacker: int, title: Title, cb: String) -> Stri
 		return "a truce still holds"
 	if w.store.allies.has(key(attacker, defender)):
 		return "they are your ally"
+	if w.store.pacts.get(key(attacker, defender), 0) > w.today:
+		return "you have sworn peace with them"
+	if not cb in ["independence", "revolt"] and not council_agrees(w, attacker, defender):
+		return "your council will not follow a ruler so doubted"
 	match cb:
 		"claim":
 			if not c.claims.has(title.id):
@@ -67,6 +71,30 @@ static func objection(w: World, attacker: int, title: Title, cb: String) -> Stri
 			return "unknown justification"
 	return ""
 
+## A ruler with a weak claim on loyalty needs the council's consent for war.
+static func council_agrees(w: World, ruler: int, foe: int) -> bool:
+	var seats: Array = w.store.council.get(ruler, {}).values().filter(func(id: int) -> bool:
+		return w.characters[id].is_alive())
+	if seats.size() < 2 or Standing.legitimacy(w, ruler) >= 40:
+		return true
+	var against := 0
+	for member: int in seats:
+		if Opinion.total(w, member, ruler) < Opinion.total(w, member, foe):
+			against += 1
+	return against * 2 <= seats.size()
+
+## An ally called to arms may find reasons to stay at home.
+static func _answers(w: World, ally: int, caller: int) -> bool:
+	if ally == w.player:
+		return true
+	if Opinion.total(w, ally, caller) >= -10 and w.characters[ally].gold >= 0:
+		return true
+	w.store.allies.erase(key(ally, caller))
+	Mind.remember(w, caller, ally, "Failed me in war", -30, 15)
+	Standing.shift(w, ally, -6)
+	w.note("%s will not answer the call of %s." % [w.full_name(ally), w.full_name(caller)])
+	return false
+
 static func declare(w: World, attacker: int, title: Title, cb: String, against: int = 0) -> Dictionary:
 	var defender := against if against != 0 else title.holder if cb == "independence" else defender_for(w, attacker, title)
 	var war := {"id": w.new_id(), "attacker": attacker, "defender": defender, "cb": cb, "title": title.id,
@@ -77,9 +105,11 @@ static func declare(w: World, attacker: int, title: Title, cb: String, against: 
 		var with_defender: bool = w.store.allies.has(key(other, defender))
 		var with_attacker: bool = w.store.allies.has(key(other, attacker))
 		if with_defender and not with_attacker:
-			war.def.append(other)
+			if _answers(w, other, defender):
+				war.def.append(other)
 		elif with_attacker and not with_defender:
-			war.att.append(other)
+			if _answers(w, other, attacker):
+				war.att.append(other)
 	if cb == "conquest":
 		w.characters[attacker].prestige -= 100
 	elif cb == "holy":
@@ -145,7 +175,7 @@ static func friendly(w: World, owner: int, county: Title) -> bool:
 	return true
 
 static func most_supply(w: World, county: Title) -> int:
-	return 30 + (Land.built(w, county, "trade") if county != null else 0)
+	return 30 + (Land.built(w, county, "trade") + Beliefs.bonus(w, Beliefs.county_culture(w, county.province), "supply") if county != null else 0)
 
 static func strength(w: World, army: Dictionary) -> int:
 	var total: int = army.men
@@ -303,6 +333,7 @@ static func _besiege(w: World, army: Dictionary) -> void:
 		for kind: String in army.arms:
 			power += army.arms[kind] * w.config.economy.units[kind].get("siege", 0) * 100
 		army.siege += mini(power, 3000)
+		power += power * Beliefs.bonus(w, w.characters[army.owner].culture, "breach_percent") / 100
 		if county.food <= 0:
 			power *= 2  # a starving town opens its gates sooner
 		var need: int = 30000 + county.development * 6000
@@ -345,6 +376,9 @@ static func _might(w: World, army: Dictionary, foe: Dictionary, defending: bool,
 	if c.perks.has("war_1"):
 		power = power * 110 / 100
 	if Legacy.has(w, c.dynasty, "arms"):
+		power = power * 110 / 100
+	power += power * Beliefs.bonus(w, c.culture, "attack_percent") / 100
+	if w.store.blessed.values().has(army.owner):
 		power = power * 110 / 100
 	var county := Realm.county(w, army.at)
 	if county != null and friendly(w, army.owner, county):
@@ -497,6 +531,7 @@ static func month(w: World) -> void:
 ## winner is "att", "def" or "" for a peace with no gains.
 static func finish(w: World, war: Dictionary, winner: String) -> void:
 	w.store.wars.erase(war.id)
+	w.store.blessed.erase(war.id)
 	for province: int in w.store.occupied.keys():
 		w.store.occupied[province].erase(war.id)
 		if w.store.occupied[province].is_empty():
@@ -509,6 +544,9 @@ static func finish(w: World, war: Dictionary, winner: String) -> void:
 		_enforce(w, war, title)
 		a.prestige += 200
 		a.renown += 50
+		Standing.shift(w, a.id, 10)
+		Standing.shift(w, d.id, -10)
+		Mind.remember(w, d.id, a.id, "Took what was mine", -40, 20)
 		w.note("%s wins the war for %s." % [w.full_name(a.id), title.name])
 	elif winner == "def":
 		var paid := maxi(0, a.gold / 2)
@@ -516,6 +554,8 @@ static func finish(w: World, war: Dictionary, winner: String) -> void:
 		d.gold += paid
 		a.prestige -= 150
 		d.prestige += 150
+		Standing.shift(w, a.id, -8)
+		Standing.shift(w, d.id, 6)
 		w.note("%s throws back %s." % [w.full_name(d.id), w.full_name(a.id)])
 	else:
 		w.note("%s and %s make peace." % [w.full_name(a.id), w.full_name(d.id)])

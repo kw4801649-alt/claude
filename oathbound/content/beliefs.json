@@ -119,32 +119,215 @@
   "crop_rotation": {
    "name": "Crop rotation",
    "cost": 600,
+   "branch": "Farming",
+   "tax_percent": 5,
+   "food_percent": 8
+  },
+  "heavy_plough": {
+   "name": "Heavy plough",
+   "cost": 800,
+   "branch": "Farming",
+   "needs": "crop_rotation",
+   "food_percent": 10
+  },
+  "watermills": {
+   "name": "Watermills",
+   "cost": 900,
+   "branch": "Farming",
+   "needs": "heavy_plough",
+   "food_percent": 6,
+   "tax_percent": 4
+  },
+  "horse_collar": {
+   "name": "Horse collar",
+   "cost": 1000,
+   "branch": "Farming",
+   "needs": "heavy_plough",
+   "food_percent": 8
+  },
+  "marling": {
+   "name": "Marling the fields",
+   "cost": 1200,
+   "branch": "Farming",
+   "needs": "watermills",
+   "food_percent": 10
+  },
+  "manor_rolls": {
+   "name": "Manor rolls",
+   "cost": 1300,
+   "branch": "Farming",
+   "needs": "marling",
    "tax_percent": 8
   },
   "market_towns": {
    "name": "Market towns",
    "cost": 900,
-   "tax_percent": 8
+   "branch": "Trade",
+   "tax_percent": 6,
+   "trade_percent": 10
   },
-  "muster_rolls": {
-   "name": "Muster rolls",
-   "cost": 700,
-   "levy_percent": 10
+  "coinage": {
+   "name": "Sound coinage",
+   "cost": 900,
+   "branch": "Trade",
+   "needs": "market_towns",
+   "tax_percent": 6
+  },
+  "guilds": {
+   "name": "Guilds",
+   "cost": 1100,
+   "branch": "Trade",
+   "needs": "market_towns",
+   "trade_percent": 15
+  },
+  "cogs": {
+   "name": "Sturdy ships",
+   "cost": 1200,
+   "branch": "Trade",
+   "needs": "guilds",
+   "trade_percent": 15
+  },
+  "fairs": {
+   "name": "Great fairs",
+   "cost": 1200,
+   "branch": "Trade",
+   "needs": "coinage",
+   "trade_percent": 12,
+   "order": 2
+  },
+  "bills": {
+   "name": "Bills of exchange",
+   "cost": 1600,
+   "branch": "Trade",
+   "needs": "fairs",
+   "trade_percent": 20
+  },
+  "timber_craft": {
+   "name": "Master carpenters",
+   "cost": 600,
+   "branch": "Building",
+   "build_percent": 8
   },
   "stone_keeps": {
    "name": "Stone keeps",
    "cost": 1000,
+   "branch": "Building",
+   "needs": "timber_craft",
+   "siege_percent": 20
+  },
+  "masonry": {
+   "name": "Masons' lodges",
+   "cost": 1100,
+   "branch": "Building",
+   "needs": "timber_craft",
+   "build_percent": 12
+  },
+  "curtain_walls": {
+   "name": "Curtain walls",
+   "cost": 1400,
+   "branch": "Building",
+   "needs": "stone_keeps",
    "siege_percent": 25
   },
-  "law_codes": {
-   "name": "Written law",
-   "cost": 1200,
-   "limit": 1
+  "cathedrals": {
+   "name": "Great churches",
+   "cost": 1500,
+   "branch": "Building",
+   "needs": "masonry",
+   "order": 4
+  },
+  "engineering": {
+   "name": "Siege craft",
+   "cost": 1500,
+   "branch": "Building",
+   "needs": "curtain_walls",
+   "breach_percent": 25
+  },
+  "muster_rolls": {
+   "name": "Muster rolls",
+   "cost": 700,
+   "branch": "War",
+   "levy_percent": 8
   },
   "horse_breeding": {
    "name": "Horse breeding",
    "cost": 1100,
-   "levy_percent": 8
+   "branch": "War",
+   "needs": "muster_rolls",
+   "attack_percent": 5
+  },
+  "mail": {
+   "name": "Mail for the ranks",
+   "cost": 1000,
+   "branch": "War",
+   "needs": "muster_rolls",
+   "attack_percent": 6
+  },
+  "baggage": {
+   "name": "Baggage trains",
+   "cost": 1000,
+   "branch": "War",
+   "needs": "muster_rolls",
+   "supply": 10
+  },
+  "crossbows": {
+   "name": "Crossbows",
+   "cost": 1300,
+   "branch": "War",
+   "needs": "mail",
+   "attack_percent": 6
+  },
+  "drill": {
+   "name": "Drilled companies",
+   "cost": 1500,
+   "branch": "War",
+   "needs": "crossbows",
+   "levy_percent": 6,
+   "attack_percent": 5
+  },
+  "law_codes": {
+   "name": "Written law",
+   "cost": 1200,
+   "branch": "Law",
+   "limit": 1,
+   "order": 3
+  },
+  "sheriffs": {
+   "name": "Sheriffs",
+   "cost": 900,
+   "branch": "Law",
+   "needs": "law_codes",
+   "order": 5
+  },
+  "seals": {
+   "name": "Seals and charters",
+   "cost": 900,
+   "branch": "Law",
+   "needs": "law_codes",
+   "tax_percent": 5
+  },
+  "courts": {
+   "name": "Royal courts",
+   "cost": 1300,
+   "branch": "Law",
+   "needs": "sheriffs",
+   "order": 5,
+   "limit": 1
+  },
+  "exchequer": {
+   "name": "Exchequer",
+   "cost": 1500,
+   "branch": "Law",
+   "needs": "seals",
+   "tax_percent": 10
+  },
+  "assembly": {
+   "name": "Great council",
+   "cost": 1600,
+   "branch": "Law",
+   "needs": "courts",
+   "order": 4,
+   "levy_percent": 5
   }
  }
 }

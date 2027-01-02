@@ -34,6 +34,8 @@ static func _systems(world: World, day: int) -> void:
 			Opinion.expire(world)
 			Court.monthly(world)
 		9: Politics.monthly(world)
+		10: Estates.monthly(world)
+		11: Mind.monthly(world)
 		12: Intrigue.monthly(world)
 		15: Legacy.monthly(world)
 		18: Beliefs.monthly(world)

@@ -25,7 +25,9 @@ var store: Dictionary = {"wars": {}, "armies": {}, "truces": {}, "allies": {}, "
 	"cooldowns": {}, "pending": [], "ai_notes": {}, "houses": {}, "faiths": {}, "cultures": {}, "court": {},
 	"positions": {}, "obligations": {}, "hostages": {}, "county_faith": {}, "county_culture": {}, "arms": {},
 	"tax": {}, "risings": {}, "loans": {}, "legitimacy": {},
-	"battles": {}, "companies": {}, "captives": {}}
+	"battles": {}, "companies": {}, "captives": {},
+	"wants": {}, "bonds": {}, "guardians": {}, "disinherited": {}, "estates": {}, "privileges": {},
+	"excommunicated": {}, "pacts": {}, "tributes": {}, "blessed": {}, "followups": []}
 var cache: Dictionary = {}  # derived from titles, not saved
 var entries: Array[String] = []
 
@@ -142,6 +144,7 @@ func kill(id: int, cause: String) -> void:
 			if titles[claim].holder != heir and not characters[heir].claims.has(claim):
 				characters[heir].claims.append(claim)
 	War.inherit(self, id, heir)
+	Mind.inherit(self, id, heir)
 	Legacy.inherit(self, id, heir if heir != 0 else c.spouse)
 	store.schemes.erase(id)
 	store.pending = store.pending.filter(func(p: Dictionary) -> bool: return p.ruler != id)

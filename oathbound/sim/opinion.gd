@@ -42,13 +42,24 @@ static func of(w: World, a: int, b: int) -> Dictionary:
 				add.call("Envoy at work", w.characters[envoy].skills.diplomacy / 2)
 			if y.prestige < 0:
 				add.call("A liege without honour", -15)
+		var tie: String = w.store.bonds.get(War.key(a, b), "")
+		if tie != "":
+			add.call(tie.capitalize(), {"friend": 30, "rival": -30, "nemesis": -60}.get(tie, 0))
+		if Realm.liege_of(w, a) == b:
+			add.call("A loyal heart" if x.traits.has("loyal") else "Hungry for more",
+				10 if x.traits.has("loyal") else -10 if x.traits.has("ambitious") else 0)
+			var nobles: int = w.store.estates.get(b, {}).get("nobles", 50)
+			add.call("The nobles resent you" if nobles < 30 else "The nobles are content", -15 if nobles < 30 else 8 if nobles > 70 else 0)
+		if w.store.excommunicated.has(b) and x.faith == y.faith:
+			add.call("Cast out of the faith", -25)
 		if y.perks.has("diplomacy_1"):
 			add.call("Gracious", 8)
 		if x.stress >= 200:
 			add.call("Under strain", -5)
 		for m: Dictionary in w.store.modifiers:
 			if m.from == a and m.to == b and m.until > w.today:
-				add.call(m.name, m.value)
+				# Memories with a start date fade as they age.
+				add.call(m.name, m.value * (m.until - w.today) / maxi(1, m.until - m.since) if m.has("since") else m.value)
 	var total := 0
 	for line: Array in lines:
 		total += line[1]

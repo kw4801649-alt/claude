@@ -84,7 +84,7 @@ static func _line(world: World, id: int, gender: String, out: Array[int], seen: 
 		if not _eligible(c, gender) or seen.has(child):
 			continue
 		seen[child] = true
-		if c.is_alive():
+		if c.is_alive() and not world.store.disinherited.has(child):
 			out.append(child)
 		_line(world, child, gender, out, seen)
 
@@ -143,7 +143,7 @@ static func _partition_heirs(world: World, dead: int, shared: Array[Title]) -> D
 		if not _eligible(c, gender):
 			continue
 		var line: Array[int] = []
-		if c.is_alive():
+		if c.is_alive() and not world.store.disinherited.has(child):
 			line.append(child)
 		_line(world, child, gender, line, {child: true})
 		if not line.is_empty():

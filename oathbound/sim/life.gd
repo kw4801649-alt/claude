@@ -126,9 +126,20 @@ static func _come_of_age(world: World, c: Character) -> void:
 	if c.father != 0 and c.mother != 0:
 		_inherit(world, c, world.characters[c.mother], world.characters[c.father], "personality")
 	var has := c.traits.filter(func(t: String) -> bool: return world.traits[t].kind == "personality").size()
-	while has < 2 and not personalities.is_empty():
+	while has < 3 and not personalities.is_empty():
 		if _add_trait(world, c, personalities.pop_at(world.rng.below("life", personalities.size()))):
 			has += 1
+	# A guardian passes on what they are best at.
+	var guardian: int = world.store.guardians.get(c.id, 0)
+	if guardian != 0:
+		var teacher: Character = world.characters[guardian]
+		var gift: String = Character.SKILLS[0]
+		for skill in Character.SKILLS:
+			if teacher.skills[skill] > teacher.skills[gift]:
+				gift = skill
+		c.skills[gift] += teacher.skills[gift] / 4
+		Mind.remember(world, c.id, guardian, "Raised me", 20, 30)
+		world.store.guardians.erase(c.id)
 	Succession.come_of_age(world, c.id)
 
 static func _try_conception(world: World, c: Character, years: int) -> void:

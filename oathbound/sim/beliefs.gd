@@ -25,10 +25,17 @@ static func aim(w: World, name: String) -> String:
 	var chosen: String = record.get("focus", "")
 	if chosen != "" and not record.innovations.has(chosen):
 		return chosen
+	var best := ""
 	for id: String in w.config.beliefs.innovations:
-		if not record.innovations.has(id):
-			return id
-	return ""
+		if not record.innovations.has(id) and ready(w, name, id) \
+				and (best == "" or w.config.beliefs.innovations[id].cost < w.config.beliefs.innovations[best].cost):
+			best = id
+	return best
+
+## True when what it builds upon is already known.
+static func ready(w: World, name: String, innovation: String) -> bool:
+	var needs: String = w.config.beliefs.innovations[innovation].get("needs", "")
+	return needs == "" or culture(w, name).innovations.has(needs)
 
 ## Dukes and greater have the ear of their people.
 static func can_steer(w: World, id: int) -> bool:
@@ -53,17 +60,12 @@ static func monthly(w: World) -> void:
 	for name: String in names:
 		var record := culture(w, name)
 		record.points += maxi(1, points[name] / 12)
-		# A chosen aim is saved up for; otherwise the first thing affordable is taken.
-		var ids: Array = w.config.beliefs.innovations.keys()
-		var chosen: String = record.get("focus", "")
-		if chosen != "" and not record.innovations.has(chosen):
-			ids = [chosen]
-		for id: String in ids:
-			if not record.innovations.has(id) and record.points >= w.config.beliefs.innovations[id].cost:
-				record.points -= w.config.beliefs.innovations[id].cost
-				record.innovations.append(id)
-				w.note("The %s take up %s." % [name, w.config.beliefs.innovations[id].name.to_lower()])
-				break
+		# The chosen aim is saved up for; otherwise the cheapest thing within reach.
+		var id := aim(w, name)
+		if id != "" and record.points >= w.config.beliefs.innovations[id].cost:
+			record.points -= w.config.beliefs.innovations[id].cost
+			record.innovations.append(id)
+			w.note("The %s take up %s." % [name, w.config.beliefs.innovations[id].name.to_lower()])
 	# A religious counsellor slowly brings counties to their ruler's faith.
 	for ruler in Realm.rulers(w):
 		var priest := Court.seat(w, ruler, "chaplain")
