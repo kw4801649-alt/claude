@@ -17,6 +17,10 @@ func validate(world: World) -> String:
 		return "only the holder can change the law"
 	if not world.laws.has(law):
 		return "no such succession law"
+	# Custom is not changed against the will of the great.
+	if not world.provinces.is_empty() and world.titles[title].law != law \
+			and not Assembly.tally(world, actor, "law:" + law).passes:
+		return "the assembly would refuse: win them over first"
 	return ""
 
 func execute(world: World) -> void:

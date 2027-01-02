@@ -27,7 +27,8 @@ var store: Dictionary = {"wars": {}, "armies": {}, "truces": {}, "allies": {}, "
 	"tax": {}, "risings": {}, "loans": {}, "legitimacy": {},
 	"battles": {}, "companies": {}, "captives": {},
 	"wants": {}, "bonds": {}, "guardians": {}, "disinherited": {}, "estates": {}, "privileges": {},
-	"excommunicated": {}, "pacts": {}, "tributes": {}, "blessed": {}, "followups": []}
+	"excommunicated": {}, "pacts": {}, "tributes": {}, "blessed": {}, "followups": [],
+	"prices": {}, "weather": {}, "embargoes": {}, "repute": {}, "affinity": {}, "favours": {}, "sway": {}, "muster": {}}
 var cache: Dictionary = {}  # derived from titles, not saved
 var entries: Array[String] = []
 
@@ -175,6 +176,7 @@ func apply(command: Command) -> String:
 	var reason := command.validate(self)
 	if reason == "":
 		command.execute(self)
+		Repute.record(self, command)
 	return reason
 
 func to_dict() -> Dictionary:
@@ -195,11 +197,16 @@ func new_id() -> int:
 	return _take_id()
 
 ## Rebuilds a world from to_dict(). The scenario supplies the fixed map facts.
-static func from_dict(d: Dictionary, path: String) -> World:
+## `like` lends its content, so a copy need not read the files again.
+static func from_dict(d: Dictionary, path: String, like: World = null) -> World:
 	var w := World.new(d.seed)
-	w.load_content()
+	if like != null:
+		for part: String in ["laws", "traits", "config", "names", "provinces"]:
+			w.set(part, like.get(part))
+	else:
+		w.load_content()
 	w.scenario_path = path
-	if path != "":
+	if path != "" and like == null:
 		var data := Content.load_json(path)
 		w.provinces = data.get("provinces", [])
 		w.config.merge(data.get("config", {}), true)

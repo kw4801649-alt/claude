@@ -4,7 +4,7 @@ extends Control
 
 signal province_tapped(id: int)
 
-const MAX_ZOOM := 3.0
+const MAX_ZOOM := 5.0
 const TAP_SLOP := 16.0
 
 var zoom: float = 0.5
@@ -40,6 +40,7 @@ var _trail: Array = []  # [msec, position] of the finger over the last tenth of 
 var _last_tap := 0
 var _last_tap_at := Vector2.ZERO
 var _europe: Dictionary = {}
+var _waiting := false  # a tile is still being read
 
 func setup(info: Dictionary) -> void:
 	_world = info.world.duplicate()
@@ -72,6 +73,8 @@ func _ready() -> void:
 	var terrain: Texture2D = load("res://map/terrain.jpg")
 	_detail = _sprite(_layer, terrain, id_texture)
 	_add_level("res://map/europe/%d_%d.jpg", 0.5, Vector2.ZERO, _europe.cols, _europe.rows, false)
+	# The closest level, with fields and towns: twice as fine again.
+	_add_level("res://map/fine/%d_%d.jpg", 0.25, Vector2.ZERO, _europe.cols * 2, _europe.rows * 2, false)
 	_overlay = Control.new()
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -89,7 +92,7 @@ func _add_level(path: String, unit: float, origin: Vector2, cols: int, rows: int
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(holder)
 	_levels.append({"path": path, "unit": unit, "origin": origin, "cols": cols, "rows": rows, "wraps": wraps,
-		"holder": holder, "tiles": {}})
+		"holder": holder, "tiles": {}, "ready": {}})
 
 func _sprite(parent: Node, texture: Texture2D, ids: Texture2D) -> TextureRect:
 	var sprite := TextureRect.new()
@@ -232,6 +235,9 @@ func _flick_speed() -> Vector2:
 
 ## The map coasts on after a flick and settles.
 func _process(delta: float) -> void:
+	if _waiting:
+		_waiting = false
+		_apply()
 	_time += delta
 	if not armies.is_empty() or not routes.is_empty():
 		_moving.queue_redraw()
@@ -305,16 +311,30 @@ func _tile(level: Dictionary, key: Vector2i) -> TextureRect:
 	var path: String = level.path % [key.x, key.y]
 	if not ResourceLoader.exists(path):
 		return null
+	# The finest pictures are read in the background so that panning does not stutter.
+	if level.unit < 0.3:
+		match ResourceLoader.load_threaded_get_status(path):
+			ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+				if not ResourceLoader.has_cached(path):
+					ResourceLoader.load_threaded_request(path)
+					_waiting = true
+					return null
+			ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				_waiting = true
+				return null
+			ResourceLoader.THREAD_LOAD_LOADED:
+				level.ready[path] = ResourceLoader.load_threaded_get(path)
 	var side: float = _world.tile
 	var pad: float = _world.pad
 	var whole := side + 2 * pad
 	var ids: Texture2D
 	var rect := Vector4(0, 0, 1, 1)
-	if level.path.begins_with("res://map/europe"):
+	if level.path.begins_with("res://map/europe") or level.path.begins_with("res://map/fine"):
 		ids = load("res://map/ids.png")
 		var full := Vector2(_ids.get_size())
-		var corner := (Vector2(key) * side - Vector2.ONE * pad) * 0.5
-		rect = Vector4(corner.x / full.x, corner.y / full.y, whole * 0.5 / full.x, whole * 0.5 / full.y)
+		var unit: float = level.unit
+		var corner := (Vector2(key) * side - Vector2.ONE * pad) * unit
+		rect = Vector4(corner.x / full.x, corner.y / full.y, whole * unit / full.x, whole * unit / full.y)
 	else:
 		# World levels keep ids at the middle level; a sharp tile is a quarter of a middle one.
 		var sharp: bool = level.path.begins_with("res://map/hi")
@@ -325,7 +345,8 @@ func _tile(level: Dictionary, key: Vector2i) -> TextureRect:
 			var quarter := key - parent * 2
 			var from := (Vector2.ONE * pad + Vector2(quarter) * side / 2.0 - Vector2.ONE * pad / 2.0) / whole
 			rect = Vector4(from.x, from.y, 0.5, 0.5)
-	var sprite := _sprite(level.holder, load(path), ids)
+	var sprite := _sprite(level.holder, level.ready.get(path, null) if level.ready.has(path) else load(path), ids)
+	level.ready.erase(path)
 	sprite.scale = Vector2.ONE * level.unit
 	sprite.material.set_shader_parameter("pad", Vector2.ONE * (pad / whole))
 	sprite.material.set_shader_parameter("ids_rect", rect)

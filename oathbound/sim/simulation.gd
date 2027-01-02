@@ -15,7 +15,10 @@ static func advance(world: World, days: int, agents: Array = []) -> void:
 		War.day(world)
 		if not world.provinces.is_empty():
 			History.day(world)
-			var day: int = Calendar.ymd(world.today)[2]
+			var date := Calendar.ymd(world.today)
+			var day: int = date[2]
+			if date[1] == 4 and day == 20:
+				Market.new_year(world)
 			_systems(world, day)
 			if day <= 28:
 				Land.month(world, day - 1)
@@ -47,5 +50,7 @@ static func _systems(world: World, day: int) -> void:
 		11: Mind.monthly(world)
 		12: Intrigue.monthly(world)
 		15: Legacy.monthly(world)
+		19: Market.monthly(world)
+		20: Ties.monthly(world)
 		18: Beliefs.monthly(world)
 		21: Events.monthly(world)

@@ -159,7 +159,7 @@ def tree_stamps(size):
         out.append(big.resize((size, size), Image.LANCZOS))
     return out
 
-def paint(x0, y0, w, h, scale, dem_zoom, margin=24):
+def paint(x0, y0, w, h, scale, dem_zoom, margin=24, rough=1.0, relief=1.0):
     """An RGB block and its land mask."""
     W, H = w + 2 * margin, h + 2 * margin
     ox, oy = x0 - margin / scale, y0 - margin / scale
@@ -176,9 +176,9 @@ def paint(x0, y0, w, h, scale, dem_zoom, margin=24):
     ground *= np.array([1.02, .97, .86], np.float32)
     # Relief, lit from the north-west with a second softer light; lowlands get gentle texture too.
     metres = 40075016 / N7 / scale * np.cos(np.radians(lat))[:, None]
-    bumps = elev + (grain(9 / max(scale, 1), 1) - .5) * 60 + (grain(3.2, 2) - .5) * 24
+    bumps = elev + ((grain(9 / max(scale, 1), 1) - .5) * 60 + (grain(3.2, 2) - .5) * 24) * rough
     gy, gx = np.gradient(np.clip(bumps, -50, 9000))
-    gx, gy = gx / metres * 7.0, gy / metres * 7.0
+    gx, gy = gx / metres * 7.0 * relief, gy / metres * 7.0 * relief
     shade = (gx * .75 + gy * .75) / np.sqrt(1 + gx * gx + gy * gy)
     ground *= np.clip(1 + shade * .75, .45, 1.55).astype(np.float32)[..., None]
     del gx, gy, shade, bumps

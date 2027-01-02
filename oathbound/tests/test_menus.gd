@@ -67,6 +67,7 @@ func test_opening_the_panel_mid_slide_keeps_the_bar_clear_of_it() -> void:
 
 func test_the_new_headings_work_in_the_thick_of_it() -> void:
 	var w: World = game.world
+	Court.monthly(w)
 	var me: int = w.player
 	for t: Title in w.titles.values():
 		if t.name == "Kingdom of England":
@@ -78,7 +79,7 @@ func test_the_new_headings_work_in_the_thick_of_it() -> void:
 	var home: Title = Realm.capital(w, me)
 	home.damage = 20
 	w.store.risings[home.id] = {"men": 100, "months": 0}
-	for page: String in ["War", "Hosts", "Realm", "Money", "Powers", "Church"]:
+	for page: String in ["War", "Hosts", "Realm", "Money", "Powers", "Church", "Market", "Assembly"]:
 		game.open_page(page)
 		assert_gt(game.panel_box.get_child_count(), 2, page)
 	game.open_hub("Army")
@@ -87,3 +88,19 @@ func test_the_new_headings_work_in_the_thick_of_it() -> void:
 	game.set_mode("Food")
 	game.show_character(me)
 	assert_true(game.panel_box.get_child_count() > 5)
+
+func test_the_deal_screens_and_the_preview() -> void:
+	var w: World = game.world
+	Court.monthly(w)
+	var me: int = w.player
+	Ties.owe(w, Assembly.voters(w, me)[0], me)
+	for section: String in ["name", "favours"]:
+		game.open_hub("Politics" if section == "name" else "Family")
+		game.open_section(section)
+		assert_gt(game.panel_box.get_child_count(), 2, section)
+	game.selected = Assembly.voters(w, me)[0]
+	game.open_hub("Politics")
+	game.open_section("diplomacy")
+	w.characters[me].gold = 5000
+	game.foresee("Send a gift", Deeds.Gift.new(me, game.selected))
+	assert_string_contains(game.popup.dialog_text, "Gold")

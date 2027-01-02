@@ -50,6 +50,7 @@ static func order_lines(w: World, t: Title) -> Array:
 	add.call("Crowded lanes", -12 if t.people > room(w, t) else -6 if t.people * 10 > room(w, t) * 9 else 0)
 	add.call("Well fed", 3 if t.food >= 12 else 0)
 	add.call("War damage", -t.damage / 3)
+	add.call("Dear bread", -8 if Market.price(w, t.province, "grain") > 140 else 0)
 	add.call("Foreign faith", -10 if c.faith != "" and Beliefs.county_faith(w, t.province) != c.faith else 0)
 	add.call("Foreign ways", -6 if c.culture != "" and Beliefs.county_culture(w, t.province) != c.culture else 0)
 	add.call("Ruler's stewardship", (c.skills.stewardship - 8) / 2)
@@ -116,6 +117,9 @@ static func _harvest(w: World, t: Title, weather: int) -> void:
 	var fed := clampi(room(w, t) * 100 / maxi(1, t.people), 40, 150)
 	var hands: int = clampi(100 - t.spent * 1000 / maxi(1, t.people) * 2, 60, 100)
 	var skill := Beliefs.bonus(w, Beliefs.county_culture(w, t.province), "food_percent")
+	weather += Market.SEASONS[Market.season(w, t.province)][1]
+	# Without salt the store will not keep.
+	weather -= 10 if Market.price(w, t.province, "salt") > 140 else 0
 	var months: int = (12 + 12 * skill / 100) * fed / 100 * weather / 100 * hands / 100 * (100 - t.damage) / 100
 	t.food = clampi(t.food + months, 0, MAX_FOOD + built(w, t, "store"))
 
@@ -142,7 +146,10 @@ static func _sickness(w: World, t: Title) -> void:
 		t.people = maxi(500, t.people - t.people / 40)
 		if t.plague == 3:
 			# It travels to a neighbour once.
-			var near: Array = w.provinces[t.province - 1].neighbours
+			var near: Array = w.provinces[t.province - 1].neighbours.duplicate()
+			# Ships carry it too.
+			for s: Array in w.provinces[t.province - 1].sea.slice(0, 4):
+				near.append(s[0])
 			if not near.is_empty() and w.rng.chance("land", 2, 5):
 				var other := Realm.county(w, int(near[w.rng.below("land", near.size())]))
 				if other != null and other.plague == 0:
@@ -220,9 +227,12 @@ static func _harvest_news(w: World) -> void:
 
 ## Tenths of gold a month a county earns by trading with its neighbours.
 static func trade(w: World, t: Title) -> int:
-	var worth := built(w, t, "trade")
-	if worth == 0 or w.store.risings.has(t.id) or w.store.occupied.has(t.province):
+	if w.store.risings.has(t.id) or w.store.occupied.has(t.province):
 		return 0
+	var made := Market.produce(w, t)
+	var worth := built(w, t, "trade")
+	if worth == 0:
+		return made
 	var p: Dictionary = w.provinces[t.province - 1]
 	var links := 0
 	var near: Array = p.neighbours.duplicate()
@@ -232,9 +242,10 @@ static func trade(w: World, t: Title) -> int:
 		var other := Realm.county(w, int(raw))
 		if other == null or w.store.occupied.has(int(raw)):
 			continue
-		if other.holder != t.holder and not War.between(w, t.holder, other.holder).is_empty():
+		if other.holder != t.holder and (Market.embargoed(w, t.holder, other.holder)
+				or not War.between(w, t.holder, other.holder).is_empty()):
 			continue
 		# Any friendly neighbour buys and sells; a town with a market does twice as much.
 		links += 2 if other.buildings.has("market") or other.buildings.has("port") or other.development >= 5 else 1
 	var earned: int = worth * mini(links + (2 if p.coastal else 0), 8) * yield_percent(w, t) / 500
-	return earned + earned * Beliefs.bonus(w, Beliefs.county_culture(w, t.province), "trade_percent") / 100
+	return made + earned + earned * Beliefs.bonus(w, Beliefs.county_culture(w, t.province), "trade_percent") / 100

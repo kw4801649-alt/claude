@@ -134,6 +134,8 @@ static func levies(w: World, id: int) -> Dictionary:
 		lines.append(["War leader", (own + from_vassals) * w.characters[seat].skills.war / 100])
 	if c.gold < 0:
 		lines.append(["Debt", -(own + from_vassals) / 4])
+	if Assembly.mustering(w, id):
+		lines.append(["Great muster", (own + from_vassals) / 5])
 	var total := 0
 	for line: Array in lines:
 		total += line[1]
@@ -161,4 +163,12 @@ static func finish_buildings(w: World) -> void:
 	for job: Dictionary in w.store.building.duplicate():
 		if job.done <= w.today:
 			w.titles[job.title].buildings.append(job.what)
+			if w.config.economy.buildings[job.what].get("great", false):
+				# A great work is remembered as long as its stones stand.
+				var builder: int = w.titles[job.title].holder
+				Standing.shift(w, builder, 8)
+				w.characters[builder].prestige += 2000
+				Repute.change(w, builder, "generosity", 20)
+				w.note("The %s of %s is finished under %s." % [w.config.economy.buildings[job.what].name.to_lower(),
+					w.titles[job.title].name.trim_prefix("County of "), w.full_name(builder)])
 			w.store.building.erase(job)

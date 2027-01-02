@@ -9,9 +9,9 @@ const TITLES := {"Army": "Army and war", "Realm": "Your realm", "Politics": "Pol
 	"Faith": "Faith and culture", "Learning": "Learning", "Find": "Find"}
 const HUBS := {
 	"Army": [["war", "Wars and marching"], ["hosts", "Your hosts"], ["declare", "Declare war"], ["arms", "Men-at-arms"], ["captives", "Prisoners"]],
-	"Realm": [["county", "This county"], ["money", "Taxes and loans"], ["holdings", "All your lands"], ["ledger", "The great realms"]],
-	"Politics": [["council", "Council and court"], ["powers", "The three powers"], ["diplomacy", "Diplomacy"], ["vassals", "Vassals and factions"], ["plots", "Plots and secrets"]],
-	"Family": [["marriage", "Marriage and children"], ["heirs", "Heirs and wards"], ["circle", "Friends and rivals"], ["lifestyle", "Your life"], ["treasures", "Treasures"], ["dynasty", "Dynasty"], ["ambitions", "Ambitions"]],
+	"Realm": [["county", "This county"], ["money", "Taxes and loans"], ["market", "Goods and prices"], ["holdings", "All your lands"], ["ledger", "The great realms"]],
+	"Politics": [["council", "Council and court"], ["powers", "The three powers"], ["assembly", "The assembly"], ["name", "Your reputation"], ["diplomacy", "Diplomacy"], ["vassals", "Vassals and factions"], ["plots", "Plots and secrets"]],
+	"Family": [["marriage", "Marriage and children"], ["heirs", "Heirs and wards"], ["circle", "Friends and rivals"], ["favours", "Favours owed"], ["lifestyle", "Your life"], ["treasures", "Treasures"], ["dynasty", "Dynasty"], ["ambitions", "Ambitions"]],
 	"Faith": [["faith", "Your faith"], ["church", "Church and standing"], ["reform", "Convert or reform"], ["culture", "Your people"]],
 	"Learning": [["pursuit", "What to learn next"], ["known", "Already learned"]],
 }
@@ -20,7 +20,7 @@ const OPEN := {"War": ["Army", "war"], "Declare": ["Army", "declare"], "Court": 
 	"Others": ["Politics", "diplomacy"], "Vassals": ["Politics", "vassals"], "Plots": ["Politics", "plots"],
 	"Marriage": ["Family", "marriage"], "Life": ["Family", "lifestyle"], "Decide": ["Family", "ambitions"],
 	"Ledger": ["Realm", "ledger"], "Realm": ["Realm", "county"], "Money": ["Realm", "money"],
-	"Powers": ["Politics", "powers"], "Hosts": ["Army", "hosts"], "Church": ["Faith", "church"], "Faith": ["Faith", "faith"]}
+	"Powers": ["Politics", "powers"], "Market": ["Realm", "market"], "Assembly": ["Politics", "assembly"], "Hosts": ["Army", "hosts"], "Church": ["Faith", "church"], "Faith": ["Faith", "faith"]}
 
 const LESSONS: Array = [
 	["Welcome to Oathbound 1066", "You lead a family, not a country. Drag or flick to move the map, pinch or double-tap to zoom."],
@@ -132,13 +132,22 @@ static func _text(game: Control, text: String, colour: String = "#eadfc4") -> La
 	return game._label(game.panel_box, text, 15, colour)
 
 static func _act(game: Control, text: String, command: Command) -> Button:
-	var b: Button = game._button(game.panel_box, text, func() -> void: game.do(command))
+	var row := HBoxContainer.new()
+	game.panel_box.add_child(row)
+	var b: Button = game._button(row, text, func() -> void: game.do(command))
 	var reason: String = command.validate(game.world)
 	if reason != "":
 		b.text = "%s  (%s)" % [text, reason]
 		b.disabled = true
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	if reason == "":
+		# What would follow, tried out on a copy of the world.
+		var ask: Button = game._button(row, "?", func() -> void: game.foresee(text, command))
+		ask.custom_minimum_size = Vector2(56, 48)
+		ask.mouse_filter = Control.MOUSE_FILTER_PASS
+		ask.tooltip_text = "What would this do?"
 	return b
 
 static func _person(game: Control, id: int, extra: String = "") -> void:
@@ -217,6 +226,10 @@ static func _section(game: Control, id: String, title: String) -> void:
 		"hosts": RulePages.hosts(game)
 		"captives": RulePages.captives(game)
 		"powers": RulePages.powers(game)
+		"market": DealPages.market(game)
+		"assembly": DealPages.assembly(game)
+		"name": DealPages.reputation(game)
+		"favours": DealPages.favours(game)
 		"circle": RulePages.circle(game)
 		"heirs": RulePages.heirs(game)
 		"church": RulePages.church(game)
@@ -268,6 +281,24 @@ static func _summary(w: World, id: String) -> Array:
 		"powers":
 			var low := Estates.NAMES.keys().filter(func(e: String) -> bool: return Estates.favour(w, me, e) < 30)
 			return ["%s discontented" % Estates.NAMES[low[0]] if not low.is_empty() else "Right to rule %d" % Standing.legitimacy(w, me), not low.is_empty()]
+		"market":
+			var seat := Realm.capital(w, me)
+			if seat == null:
+				return ["", false]
+			return ["%s in your capital" % Market.SEASONS[Market.season(w, seat.province)][0].capitalize(), Market.season(w, seat.province) in ["drought", "wet"]]
+		"assembly":
+			return ["%d voices" % Assembly.voters(w, me).size() if Assembly.sits(w, me) else "Too few to call", false]
+		"name":
+			var by := Repute.epithet(w, me)
+			return ["Called %s" % by if by != "" else "Nothing much is said", false]
+		"favours":
+			var due := 0
+			var debt := 0
+			for key: String in w.store.favours:
+				var pair := key.split(":")
+				due += w.store.favours[key] if int(pair[1]) == me else 0
+				debt += w.store.favours[key] if int(pair[0]) == me else 0
+			return ["%d owed to you, %d by you" % [due, debt], false]
 		"circle":
 			return ["%d ties" % Mind.bonds_of(w, me).size(), false]
 		"heirs":
@@ -626,6 +657,7 @@ static func _others(game: Control) -> void:
 				_act(game, "%s dues" % level.capitalize(), Deeds.SetObligation.new(me, who, level)).disabled = \
 					w.store.obligations.get(who, "normal") == level
 		RulePages.dealings(game, who)
+		DealPages.together(game, who)
 	else:
 		_text(game, "Open someone on the map or in a list to deal with them.")
 	_sub(game, "Allies")

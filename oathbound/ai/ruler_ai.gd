@@ -41,10 +41,60 @@ func _think(w: World, id: int) -> void:
 			w.apply(Deeds.Gift.new(id, v))
 			break
 	_govern(w, id)
+	_company(w, id, want)
+	_assembly(w, id)
 	_diplomacy(w, id, want)
 	_plot(w, id, want)
 	if War.of(w, id).is_empty() and c.gold >= 0:
 		_consider_war(w, id, want)
+
+## One evening with someone who matters, and favours called in when they are needed.
+func _company(w: World, id: int, want: Dictionary) -> void:
+	var c: Character = w.characters[id]
+	var circle: Array = Realm.vassals(w, id).duplicate()
+	if Realm.liege_of(w, id) != 0:
+		circle.append(Realm.liege_of(w, id))
+	circle.append_array(Court.courtiers(w, id).slice(0, 4))
+	if not circle.is_empty() and w.rng.chance("ai", 1, 2):
+		var other: int = circle[w.rng.below("ai", circle.size())]
+		var kind := "flatter"
+		if Opinion.total(w, id, other) <= -30 and Mind.temper(c, "boldness") > 0:
+			kind = "insult"
+		elif Ties.lesson(w, id, other) != "" and c.gold > 800:
+			kind = "mentor"
+		elif c.stress > 100:
+			kind = "confide"
+		elif c.gold > 1500:
+			kind = "feast"
+		elif c.spouse == 0 or c.traits.has("lustful"):
+			kind = "court"
+		else:
+			kind = ["flatter", "counsel"][w.rng.below("ai", 2)]
+		w.apply(Deal.Spend.new(id, other, kind))
+	for other: int in circle:
+		if Ties.owed(w, other, id) > 0:
+			if c.gold < 0:
+				w.apply(Deal.CallFavour.new(id, other, "silver"))
+			elif want.kind == "glory" or not War.of(w, id).is_empty():
+				w.apply(Deal.CallFavour.new(id, other, "arms"))
+
+## Ask the assembly for money or men when war calls, after working on the waverers.
+func _assembly(w: World, id: int) -> void:
+	if War.of(w, id).is_empty() or not Assembly.sits(w, id):
+		return
+	var c: Character = w.characters[id]
+	var motion := "aid" if c.gold < 1000 else "muster"
+	var ask := Deal.Propose.new(id, motion)
+	if ask.validate(w) != "":
+		return
+	var count := Assembly.tally(w, id, motion)
+	if not count.passes:
+		for v: int in Assembly.voters(w, id):
+			if Assembly.lean(w, v, id, motion) < 0 and c.gold > 600:
+				w.apply(Deal.Lobby.new(id, v, "silver"))
+		count = Assembly.tally(w, id, motion)
+	if count.passes:
+		w.apply(ask)
 
 ## Taxes follow the purse and the temper; debt is covered by lenders.
 func _money(w: World, id: int, report: Dictionary, want: Dictionary) -> void:
@@ -78,6 +128,9 @@ func _build(w: World, id: int, want: Dictionary) -> void:
 		return
 	var t: Title = lands[w.rng.below("ai", lands.size())]
 	var order: Array = []
+	# The truly rich raise something that will outlast them.
+	if c.gold > 11000:
+		order += ["cathedral", "citadel", "grand_harbour"]
 	if t.people * 100 > Land.room(w, t) * 85:
 		order += ["farm", "pasture", "mill"]
 	if t.order < 55:
@@ -147,8 +200,15 @@ func _diplomacy(w: World, id: int, want: Dictionary) -> void:
 			w.apply(Rule.Pact.new(id, other))
 	if Politics.marriage_tie(w, id, other):
 		w.apply(Deeds.Alliance.new(id, other))
-	if Mind.bond(w, id, other) in ["rival", "nemesis"]:
+	var enemy: bool = Mind.bond(w, id, other) in ["rival", "nemesis"]
+	if enemy:
 		w.apply(Rule.Denounce.new(id, other))
+	# Markets close against enemies and open again when the quarrel is forgotten.
+	if enemy != Market.embargoed(w, id, other):
+		w.apply(Deal.Embargo.new(id, other))
+	# The faithless and the hungry for a crown will break their word.
+	if want.kind == "claim" and w.titles[want.target].holder == other and Mind.temper(w.characters[id], "honour") < 0:
+		w.apply(Deal.BreakPact.new(id, other))
 
 func _neighbours(w: World, id: int) -> Array:
 	var out: Dictionary = {}

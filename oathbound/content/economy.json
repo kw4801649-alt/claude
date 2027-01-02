@@ -26,7 +26,10 @@
     "walls": {"name": "Walls", "cost": 1800, "days": 540, "defence": 35},
     "keep": {"name": "Keep", "cost": 2400, "days": 720, "defence": 25, "levies": 60, "order": 6},
     "church": {"name": "Church", "cost": 1000, "days": 360, "piety": 3, "order": 5},
-    "monastery": {"name": "Monastery", "cost": 1400, "days": 480, "piety": 4, "tax": 1, "food": 4, "order": 2}
+    "monastery": {"name": "Monastery", "cost": 1400, "days": 480, "piety": 4, "tax": 1, "food": 4, "order": 2},
+    "cathedral": {"name": "Cathedral", "cost": 7000, "days": 1800, "piety": 10, "order": 10, "tax": 4, "great": true},
+    "grand_harbour": {"name": "Great harbour", "cost": 8000, "days": 1500, "trade": 24, "tax": 8, "coast": true, "great": true},
+    "citadel": {"name": "Citadel", "cost": 7500, "days": 1650, "defence": 70, "levies": 120, "order": 10, "great": true}
   },
   "building_levels": 3,
   "units": {

@@ -42,9 +42,11 @@ static func of(w: World, a: int, b: int) -> Dictionary:
 				add.call("Envoy at work", w.characters[envoy].skills.diplomacy / 2)
 			if y.prestige < 0:
 				add.call("A liege without honour", -15)
+		for line: Array in Repute.lines(w, x, b):
+			add.call(line[0], line[1])
 		var tie: String = w.store.bonds.get(War.key(a, b), "")
 		if tie != "":
-			add.call(tie.capitalize(), {"friend": 30, "rival": -30, "nemesis": -60}.get(tie, 0))
+			add.call(tie.capitalize(), {"friend": 30, "rival": -30, "nemesis": -60, "lover": 35, "mentor": 20}.get(tie, 0))
 		if Realm.liege_of(w, a) == b:
 			add.call("A loyal heart" if x.traits.has("loyal") else "Hungry for more",
 				10 if x.traits.has("loyal") else -10 if x.traits.has("ambitious") else 0)

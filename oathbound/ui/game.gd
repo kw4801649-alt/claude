@@ -407,6 +407,13 @@ func do(command: Command) -> bool:
 	_update_alerts()
 	return true
 
+## Shows what an action would change, without doing it.
+func foresee(title: String, command: Command) -> void:
+	set_speed(0)
+	var lines: Array = Foresee.of(world, world.player, command)
+	message("If you %s" % (title.left(1).to_lower() + title.substr(1)), "\n".join(lines.map(
+		func(l: Array) -> String: return ("+  " if l[1] else "-  ") + l[0])))
+
 func message(title: String, text: String) -> void:
 	popup.title = title
 	popup.dialog_text = text
@@ -995,7 +1002,7 @@ func _actions(c: Character, held: Array[Title]) -> void:
 		for law: String in ids:
 			choice.add_item(law.capitalize())
 		choice.select(ids.find(title.law))
-		choice.item_selected.connect(func(i: int) -> void: world.apply(SetLawCommand.new(world.player, title.id, ids[i])))
+		choice.item_selected.connect(func(i: int) -> void: do(SetLawCommand.new(world.player, title.id, ids[i])))
 		_label(panel_box, "Succession law of %s" % title.name, 13, "#c3a866")
 		panel_box.add_child(choice)
 

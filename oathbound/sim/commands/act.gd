@@ -24,7 +24,9 @@ class Build extends Command:
 			return "needs a coast"
 		if w.store.building.any(func(j: Dictionary) -> bool: return j.title == title and j.what == what):
 			return "already being built"
-		if Land.level(t, what) >= w.config.economy.building_levels:
+		if spec.get("great", false) and t.development < 8:
+			return "only a rich county can raise a great work"
+		if Land.level(t, what) >= (1 if spec.get("great", false) else w.config.economy.building_levels):
 			return "already as great as it can be"
 		var queued: int = w.store.building.filter(func(j: Dictionary) -> bool: return j.title == title).size()
 		if t.buildings.size() + queued >= Land.slots(t):
@@ -40,7 +42,8 @@ class Build extends Command:
 		var t: Title = w.titles[title]
 		var cost: int = w.config.economy.buildings[what].cost * (Land.level(t, what) + 1)
 		cost -= cost * (Land.built(w, t, "cheaper") + Beliefs.bonus(w, w.characters[actor].culture, "build_percent")) / 100
-		return cost * 3 / 4 if w.characters[actor].perks.has("stewardship_2") else cost
+		var price: int = cost * 3 / 4 if w.characters[actor].perks.has("stewardship_2") else cost
+		return price * Market.building_percent(w, t.province) / 100
 
 class Hire extends Command:
 	var actor: int
