@@ -34,6 +34,10 @@ static func shift(w: World, id: int, by: int) -> void:
 static func fade(w: World) -> void:
 	if Calendar.ymd(w.today)[1] % 3 != 0:
 		return
+	# Oaths that have run out are struck from the roll.
+	for key: String in w.store.pacts.keys():
+		if w.store.pacts[key] <= w.today:
+			w.store.pacts.erase(key)
 	for id: int in w.store.legitimacy.keys():
 		var v: int = w.store.legitimacy[id]
 		if v == 0 or not w.characters[id].is_alive():

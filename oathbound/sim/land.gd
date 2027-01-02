@@ -47,7 +47,8 @@ static func order_lines(w: World, t: Title) -> Array:
 	add.call("Buildings", built(w, t, "order"))
 	add.call("Good law and custom", Beliefs.bonus(w, Beliefs.county_culture(w, t.province), "order"))
 	add.call("Hunger", -30 if t.food <= 0 else -10 if t.food < 3 else 0)
-	add.call("Well fed", 5 if t.food >= 12 else 0)
+	add.call("Crowded lanes", -12 if t.people > room(w, t) else -6 if t.people * 10 > room(w, t) * 9 else 0)
+	add.call("Well fed", 3 if t.food >= 12 else 0)
 	add.call("War damage", -t.damage / 3)
 	add.call("Foreign faith", -10 if c.faith != "" and Beliefs.county_faith(w, t.province) != c.faith else 0)
 	add.call("Foreign ways", -6 if c.culture != "" and Beliefs.county_culture(w, t.province) != c.culture else 0)
@@ -126,7 +127,7 @@ static func _month_of(w: World, t: Title) -> void:
 	if t.food <= 0:
 		t.people = maxi(500, t.people - t.people / 120)
 	elif t.damage < 20 and t.people < space:
-		t.people += maxi(1, t.people * (space - t.people) / space / 270)
+		t.people += maxi(1, t.people * (space - t.people) / space / 450)
 	elif t.people > space:
 		t.people -= (t.people - space) / 100
 	t.damage = maxi(0, t.damage - 1)
@@ -156,7 +157,8 @@ static func _prosper(w: World, t: Title) -> void:
 		t.growth += 1 + built(w, t, "trade") / 6
 	elif t.damage > 40 or t.food <= 0:
 		t.growth -= 4
-	if t.growth >= 240 and t.development < 20:
+	# The richer a county already is, the harder the next step.
+	if t.growth >= 120 + t.development * t.development * 30 and t.development < 16:
 		t.growth = 0
 		t.development += 1
 		w.note("%s grows more prosperous." % t.name)

@@ -75,6 +75,9 @@ static func report(w: World, id: int) -> Dictionary:
 			upkeep += cfg.buildings[b].cost / 900
 	if upkeep != 0:
 		expense.append(["Upkeep of buildings", -upkeep])
+	# A full treasury draws hangers-on: splendour costs.
+	if c.gold > 20000:
+		expense.append(["A splendid court", -(c.gold - 20000) / 80])
 	if w.store.loans.has(id):
 		expense.append(["Repaying lenders", -w.store.loans[id].monthly])
 	var arms: Dictionary = w.store.arms.get(id, {})
