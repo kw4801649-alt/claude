@@ -50,6 +50,8 @@ static func lines(w: World, ruler: int, estate: String) -> Array:
 		"church":
 			add.call("Churches and monasteries", mini(25, count.call(["church", "monastery"]) * 10 / each))
 			add.call("Your piety", clampi(w.characters[ruler].piety / 500, -10, 15))
+			add.call("War on fellow believers", -12 if War.of(w, ruler).any(func(war: Dictionary) -> bool:
+				return war.attacker == ruler and war.cb != "revolt" and w.characters[war.defender].faith == w.characters[ruler].faith) else 0)
 			add.call("A murderer rules", -30 if w.store.secrets.values().any(func(s: Dictionary) -> bool:
 				return s.owner == ruler and s.exposed and s.kind == "murderer") else 0)
 		"towns":
@@ -60,8 +62,10 @@ static func lines(w: World, ruler: int, estate: String) -> Array:
 static func excommunicated(w: World, id: int) -> bool:
 	return w.store.excommunicated.has(id)
 
-static func monthly(w: World) -> void:
+static func monthly(w: World, slice: int = -1) -> void:
 	for ruler in Realm.rulers(w):
+		if slice >= 0 and ruler % 2 != slice:
+			continue
 		for estate: String in NAMES:
 			var goal := 0
 			for line: Array in lines(w, ruler, estate):
@@ -69,13 +73,14 @@ static func monthly(w: World) -> void:
 			change(w, ruler, estate, clampi(clampi(goal, 0, 100) - favour(w, ruler, estate), -2, 2))
 		var c: Character = w.characters[ruler]
 		var faith: Dictionary = w.config.beliefs.faiths.get(c.faith, w.store.faiths.get(c.faith, {}))
-		if faith.get("head", "") != "" and not excommunicated(w, ruler) and favour(w, ruler, "church") < 32 \
-				and w.rng.chance("estates", 1, 24):
+		if faith.get("head", "") != "" and not excommunicated(w, ruler) and favour(w, ruler, "church") < 40 \
+				and w.rng.chance("estates", 1, 36):
 			excommunicate(w, ruler, faith.head)
 	for id: int in w.store.excommunicated.keys():
 		if not w.characters[id].is_alive():
 			w.store.excommunicated.erase(id)
-	_tributes(w)
+	if slice <= 0:
+		_tributes(w)
 
 static func excommunicate(w: World, id: int, by: String) -> void:
 	w.store.excommunicated[id] = w.today

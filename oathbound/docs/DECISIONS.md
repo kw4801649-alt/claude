@@ -34,3 +34,4 @@
 | 2026-12-31 | Historical events never act for the player | The player decides their own wars | made |
 | 2026-12-31 | Controls are map-first: county bar, orders on the map, one time button, back closes one thing. Ideas taken from the Age of History games; no art, text or layout files copied | Owner found the controls awkward | made |
 | 2027-01-01 | Choices grouped into six matters with headings that open on tap; learning (culture innovations) can be steered by a duke or king | Owner found the choices hard to find | made |
+| 2027-01-02 | Version 2.0: linked land, economy, army, people and politics, as in docs/PLAN-2.0.md; no added art; saves from 1.x rejected | Owner asked for deeper mechanics and approved the plan | made |

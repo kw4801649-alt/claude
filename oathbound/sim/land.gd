@@ -4,7 +4,7 @@ extends RefCounted
 ## A county's `food` is months of bread in store; `spent` is men lost or away.
 
 const MAX_FOOD := 18
-const RISING_BELOW := 36
+const RISING_BELOW := 46
 
 static func settle(w: World) -> void:
 	for t: Title in w.titles.values():
@@ -126,7 +126,7 @@ static func _month_of(w: World, t: Title) -> void:
 	if t.food <= 0:
 		t.people = maxi(500, t.people - t.people / 120)
 	elif t.damage < 20 and t.people < space:
-		t.people += maxi(1, t.people * (space - t.people) / space / 150)
+		t.people += maxi(1, t.people * (space - t.people) / space / 270)
 	elif t.people > space:
 		t.people -= (t.people - space) / 100
 	t.damage = maxi(0, t.damage - 1)
@@ -176,7 +176,7 @@ static func _rising(w: World, t: Title) -> void:
 			w.store.risings.erase(t.id)
 			t.order = maxi(t.order, 40)
 			w.note("The rising in %s burns itself out." % t.name)
-	elif t.order < RISING_BELOW and w.rng.chance("land", RISING_BELOW - t.order, 260):
+	elif t.order < RISING_BELOW and w.rng.chance("land", RISING_BELOW - t.order, 500):
 		w.store.risings[t.id] = {"men": maxi(100, t.people * 8 / 1000), "months": 0}
 		var causes: Array = order_lines(w, t).filter(func(l: Array) -> bool: return l[1] < 0)
 		causes.sort_custom(func(a: Array, b: Array) -> bool: return a[1] < b[1])

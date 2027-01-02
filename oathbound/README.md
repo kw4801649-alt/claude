@@ -12,6 +12,15 @@ Each opens to a few headings with a line of news; tap one to see its choices. A 
 that wants you.
 Drag or flick to move, pinch or double-tap to zoom. Android's back button closes one thing at a time.
 
+## How the world works (2.0)
+
+- Every county has people, bread, order and war damage. Harvests feed people; people give taxes and soldiers.
+- Harsh taxes, hunger and foreign rule lower order, and low order can become a rising.
+- Soldiers who die are gone until the population recovers. Armies need bread, can be led, split and merged, and fight over several days.
+- The nobles, clergy and townspeople judge you, people remember what you do to them, and each ruler pursues a goal of their own.
+
+Hold a number marked "hold to see why" to see what causes it.
+
 ## Building
     GODOT=/path/to/godot ./run_tests.sh
     godot --headless -s res://tools/long_run.gd -- 200        # computer-only stress run

@@ -26,7 +26,10 @@ static func advance(world: World, days: int, agents: Array = []) -> void:
 ## Each monthly system has its own day, so no single day carries them all.
 static func _systems(world: World, day: int) -> void:
 	match day:
-		1: Economy.monthly(world)
+		1: Economy.monthly(world, 0)
+		4: Economy.monthly(world, 1)
+		5: Economy.monthly(world, 2)
+		7: Economy.monthly(world, 3)
 		2: Standing.fade(world)
 		3:
 			Economy.finish_buildings(world)
@@ -35,7 +38,8 @@ static func _systems(world: World, day: int) -> void:
 			Opinion.expire(world)
 			Court.monthly(world)
 		9: Politics.monthly(world)
-		10: Estates.monthly(world)
+		10: Estates.monthly(world, 0)
+		13: Estates.monthly(world, 1)
 		11: Mind.monthly(world)
 		12: Intrigue.monthly(world)
 		15: Legacy.monthly(world)

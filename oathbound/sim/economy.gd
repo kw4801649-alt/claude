@@ -136,8 +136,11 @@ static func levies(w: World, id: int) -> Dictionary:
 		total += line[1]
 	return {"lines": lines, "total": total}
 
-static func monthly(w: World) -> void:
+## Pays every ruler, or one of four slices of them so no day carries all.
+static func monthly(w: World, slice: int = -1) -> void:
 	for id in Realm.rulers(w):
+		if slice >= 0 and id % 4 != slice:
+			continue
 		var c: Character = w.characters[id]
 		c.gold += report(w, id).net
 		c.prestige += 2 * Realm.primary(w, id).tier

@@ -433,7 +433,7 @@ func save_game() -> void:
 func load_game() -> bool:
 	var loaded := SaveGame.read(autosave_path)
 	if loaded == null:
-		message("Could not load", "There is no readable save.")
+		message("Could not load", "There is no readable save. Saves made before version 2.0 cannot be opened.")
 		return false
 	_adopt(loaded)
 	return true
