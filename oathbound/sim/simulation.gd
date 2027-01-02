@@ -53,4 +53,7 @@ static func _systems(world: World, day: int) -> void:
 		19: Market.monthly(world)
 		20: Ties.monthly(world)
 		18: Beliefs.monthly(world)
+		22:
+			if Calendar.ymd(world.today)[1] == 1:
+				History.record(world)
 		21: Events.monthly(world)

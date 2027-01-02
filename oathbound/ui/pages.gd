@@ -758,6 +758,15 @@ static func _find(game: Control) -> void:
 ## The largest independent realms, so you know who to fear.
 static func _ledger(game: Control) -> void:
 	var w: World = game.world
+	if w.store.record.size() > 1:
+		var years := "%d to %d" % [w.store.record[0][0], w.store.record.back()[0]]
+		for graph: Array in [["Counties", 1, "#d9b96c"], ["Men you could raise", 2, "#c06a50"], ["Monthly surplus", 3, "#7ab070"]]:
+			var values: Array = w.store.record.map(func(r: Array) -> int: return r[graph[1]])
+			_text(game, "%s, %s (now %s)" % [graph[0], years, money(values.back()) if graph[1] == 3 else str(values.back())], "#cdbf98")
+			var chart := Chart.new()
+			chart.values = values
+			chart.colour = Color(graph[2])
+			game.panel_box.add_child(chart)
 	var realms: Array = []
 	for id: int in Realm.rulers(w):
 		if Realm.liege_of(w, id) == 0 and not Realm.counties(w, id).is_empty():

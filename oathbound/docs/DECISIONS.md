@@ -49,3 +49,15 @@
 - The "?" preview shows only immediate changes to a fixed set of measures. Where chance is involved (other than time with someone, which shows the odds) it is one possible result.
 - The assembly page shows each voter's leaning on the war aid only.
 - The closest map level covers the western map only, and adds about 45 MB of pictures. The 3.0 APK is about 158 MB.
+
+## 3.1
+
+- The user asked for the ideas found while studying another grand-strategy game to be brought in. Only
+  rules and ideas were taken. All code, numbers and wording here are new; no code, art, map, music or
+  text from that game is in this project.
+- A failed attack does not wipe out the attacker, and dice were not added: our battles already last
+  several days with fortune in each day.
+- Inflation on hoarded gold was not added: "A splendid court" already does that job.
+- Supply over sea needs a friendly port, so that an inland host cannot be fed from any neutral coast.
+- Computer rulers hold fairs, send settlers and demand reparations. They do not yet weigh supply lines
+  when they choose where to march.

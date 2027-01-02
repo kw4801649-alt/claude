@@ -28,7 +28,8 @@ var store: Dictionary = {"wars": {}, "armies": {}, "truces": {}, "allies": {}, "
 	"battles": {}, "companies": {}, "captives": {},
 	"wants": {}, "bonds": {}, "guardians": {}, "disinherited": {}, "estates": {}, "privileges": {},
 	"excommunicated": {}, "pacts": {}, "tributes": {}, "blessed": {}, "followups": [],
-	"prices": {}, "weather": {}, "embargoes": {}, "repute": {}, "affinity": {}, "favours": {}, "sway": {}, "muster": {}}
+	"prices": {}, "weather": {}, "embargoes": {}, "repute": {}, "affinity": {}, "favours": {}, "sway": {}, "muster": {},
+	"conquered": {}, "settling": {}, "fairs": {}, "record": []}
 var cache: Dictionary = {}  # derived from titles, not saved
 var entries: Array[String] = []
 

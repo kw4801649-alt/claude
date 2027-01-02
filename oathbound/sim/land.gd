@@ -57,6 +57,9 @@ static func order_lines(w: World, t: Title) -> Array:
 	add.call("Too much land to watch", -12 if Realm.domain(w, ruler).size() > Realm.domain_limit(w, ruler) else 0)
 	add.call("Ruler is a child", -6 if w.age(c) < w.config.adult_age else 0)
 	add.call("Doubtful right to rule", mini(0, (Standing.legitimacy(w, ruler) - 45) / 3))
+	add.call("Newly conquered", -conquest_unrest(w, t))
+	add.call("Soldiers in the county", garrison(w, t))
+	add.call("Newcomers being settled", -8 if w.store.settling.has(t.province) else 0)
 	add.call("The people trust the crown", maxi(0, (Standing.legitimacy(w, ruler) - 70) / 5))
 	return lines
 
@@ -65,6 +68,44 @@ static func order_goal(w: World, t: Title) -> int:
 	for line: Array in order_lines(w, t):
 		total += line[1]
 	return clampi(total, 0, 100)
+
+const RESENTMENT_DAYS := 1095
+
+static func conquered(w: World, t: Title) -> void:
+	w.store.conquered[t.province] = w.today
+
+## Resentment starts at 18 and fades over three years.
+static func conquest_unrest(w: World, t: Title) -> int:
+	var since: int = w.today - w.store.conquered.get(t.province, -RESENTMENT_DAYS)
+	return maxi(0, 18 * (RESENTMENT_DAYS - since) / RESENTMENT_DAYS)
+
+## The holder's own soldiers keep the peace, more so among fewer people.
+static func garrison(w: World, t: Title) -> int:
+	var men := 0
+	for army: Dictionary in w.store.armies.values():
+		if army.at == t.province and army.owner == t.holder:
+			men += army.men
+	return mini(12, men * 400 / maxi(1, t.people))
+
+## True while an enemy holds the county in any war.
+static func in_enemy_hands(w: World, t: Title) -> bool:
+	var marks: Dictionary = w.store.occupied.get(t.province, {})
+	for war_id: int in marks:
+		if w.store.wars.has(war_id) and marks[war_id] != War.side_of_county(w, w.store.wars[war_id], t):
+			return true
+	return false
+
+static func _settle(w: World, t: Title) -> void:
+	if not w.store.settling.has(t.province):
+		return
+	var job: Dictionary = w.store.settling[t.province]
+	if job.by != t.holder:
+		w.store.settling.erase(t.province)
+	elif w.today >= job.done:
+		w.store.settling.erase(t.province)
+		w.store.county_culture[t.province] = job.culture
+		w.note("%s now follows %s ways." % [t.name, job.culture])
+		w.touch()
 
 ## Percent of the normal tax a county pays, and why.
 static func yield_percent(w: World, t: Title) -> int:
@@ -76,7 +117,7 @@ static func yield_percent(w: World, t: Title) -> int:
 
 ## Men this county can still put in the field.
 static func levy_men(w: World, t: Title) -> int:
-	if w.store.risings.has(t.id):
+	if w.store.risings.has(t.id) or in_enemy_hands(w, t):
 		return 0
 	var full: int = t.people * w.config.economy.levy_per_thousand / 1000
 	return maxi(0, full - t.spent) * (70 + t.order * 3 / 7) / 100
@@ -125,6 +166,7 @@ static func _harvest(w: World, t: Title, weather: int) -> void:
 
 static func _month_of(w: World, t: Title) -> void:
 	t.food = maxi(0, t.food - 1)
+	_settle(w, t)
 	var goal := order_goal(w, t)
 	t.order += clampi(goal - t.order, -3, 2)
 	var space := room(w, t)

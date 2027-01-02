@@ -117,6 +117,11 @@ func _counties(w: World, id: int) -> void:
 			w.apply(Act.Relieve.new(id, t.id))
 		if t.damage >= 20:
 			w.apply(Act.Repair.new(id, t.id))
+		var rich: int = w.characters[id].gold
+		if t.order < 40 and rich > 1500:
+			w.apply(Act.Fair.new(id, t.id))
+		if rich > 6000 and w.rng.chance("ai", 1, 40):
+			w.apply(Act.Settle.new(id, t.id))
 
 ## One work at a time, chosen for what the county lacks.
 func _build(w: World, id: int, want: Dictionary) -> void:
@@ -331,7 +336,7 @@ func _campaign(w: World, id: int) -> void:
 	var leader: bool = id == war.attacker or id == war.defender
 	if leader:
 		w.apply(Rule.Bless.new(id, war.id))
-		for term: String in ["county", "renounce", "gold"]:
+		for term: String in ["county", "renounce", "reparations", "gold"]:
 			if score >= 60 and w.apply(Campaign.Terms.new(id, war.id, term)) == "":
 				return
 		if w.today - war.started > 360 and score < 25:

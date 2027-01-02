@@ -209,8 +209,8 @@ class Ransom extends Command:
 
 ## Peace with a price on it. How much may be asked depends on how the war goes.
 class Terms extends Command:
-	const NEEDS := {"gold": 25, "hostage": 35, "renounce": 35, "county": 60}
-	const NAMES := {"gold": "Take a war payment", "hostage": "Take a hostage", "renounce": "Make them give up claims", "county": "Take an occupied county"}
+	const NEEDS := {"gold": 25, "reparations": 45, "hostage": 35, "renounce": 35, "county": 60}
+	const NAMES := {"gold": "Take a war payment", "reparations": "Make them pay for five years", "hostage": "Take a hostage", "renounce": "Make them give up claims", "county": "Take an occupied county"}
 	var actor: int
 	var war: int
 	var term: String
@@ -240,6 +240,8 @@ class Terms extends Command:
 		var score: int = x.score if actor == x.attacker else -x.score
 		if score < NEEDS[term]:
 			return "needs a war score of %d" % NEEDS[term]
+		if term == "reparations" and w.store.tributes.has(enemy(w)):
+			return "they already pay tribute"
 		if term == "county" and county(w) == null:
 			return "you occupy none of their counties"
 		if term == "hostage" and hostage(w) == 0:
@@ -259,8 +261,12 @@ class Terms extends Command:
 				for t: Title in w.titles_of(actor):
 					w.characters[other].claims.erase(t.id)
 				w.characters[other].claims.erase(w.store.wars[war].title)
+			"reparations":
+				var monthly: int = maxi(20, Economy.report(w, other).net / 3)
+				w.store.tributes[other] = {"to": actor, "monthly": monthly, "left": 60}
 			"county":
 				var t := county(w)
+				Land.conquered(w, t)
 				w.set_holder(t, actor)
 				var seat := Realm.primary(w, actor)
 				t.liege = seat.id if seat.tier > Title.COUNTY and seat.id != t.id else 0

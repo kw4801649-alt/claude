@@ -44,3 +44,12 @@ static func _happen(w: World, entry: Dictionary) -> void:
 		w.store.news = []
 	w.store.news.append({"date": w.today, "title": entry.title, "text": entry.text})
 	w.note("%s: %s" % [entry.title, entry.text])
+
+## A yearly note of the player's standing, for the graph.
+static func record(w: World) -> void:
+	if w.player == 0:
+		return
+	w.store.record.append([Calendar.ymd(w.today)[0], Realm.counties(w, w.player).size(),
+		Economy.levies(w, w.player).total, Economy.report(w, w.player).net])
+	if w.store.record.size() > 400:
+		w.store.record.pop_front()

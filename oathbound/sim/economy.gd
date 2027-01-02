@@ -10,6 +10,13 @@ static func county_tax(w: World, t: Title) -> int:
 		tax = tax * Land.yield_percent(w, t) / 100
 	return tax
 
+## The share of a county's tax eaten up in getting it to the seat.
+static func distance_percent(w: World, seat: int, province: int) -> int:
+	var a: Dictionary = w.provinces[seat - 1]
+	var b: Dictionary = w.provinces[province - 1]
+	var far := Vector2(a.x, a.y).distance_to(Vector2(b.x, b.y))
+	return clampi(int(far - 600) / 90, 0, 30)
+
 static func report(w: World, id: int) -> Dictionary:
 	var cfg: Dictionary = w.config.economy
 	var c: Character = w.characters[id]
@@ -18,6 +25,15 @@ static func report(w: World, id: int) -> Dictionary:
 	var base := 0
 	for t in lands:
 		base += county_tax(w, t)
+	var lost := 0
+	var far := 0
+	var seat_county := Realm.capital(w, id)
+	for t in lands:
+		var tax := county_tax(w, t)
+		if Land.in_enemy_hands(w, t):
+			lost += tax * 3 / 4
+		elif seat_county != null and not w.provinces.is_empty():
+			far += tax * distance_percent(w, seat_county.province, t.province) / 100
 	var policy: Dictionary = cfg.tax_policy[Land.policy(w, id)]
 	var income: Array = [["Your counties", base]]
 	if policy.tax != 100:
@@ -69,6 +85,10 @@ static func report(w: World, id: int) -> Dictionary:
 		if w.store.tributes[payer].to == id:
 			income.append(["Tribute received", w.store.tributes[payer].monthly])
 	var expense: Array = []
+	if lost != 0:
+		expense.append(["Counties in enemy hands", -lost])
+	if far != 0:
+		expense.append(["Stewards for distant counties", -far])
 	var upkeep := 0
 	for t in lands:
 		for b: String in t.buildings:

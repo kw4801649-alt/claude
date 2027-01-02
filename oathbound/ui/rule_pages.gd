@@ -48,6 +48,13 @@ static func county(game: Control) -> void:
 	if t.damage >= 5:
 		var mend := Act.Repair.new(me, t.id)
 		Pages._act(game, "Mend the damage, %s gold" % Pages.money(mend.price(w)), mend)
+	var fair := Act.Fair.new(me, t.id)
+	Pages._act(game, "Hold a fair, %s gold" % Pages.money(fair.price(w)), fair)
+	if w.store.settling.has(t.province):
+		Pages._text(game, "%s settlers take root by %s." % [w.store.settling[t.province].culture, Calendar.text(w.store.settling[t.province].done)], "#a99a78")
+	elif Beliefs.county_culture(w, t.province) != w.characters[me].culture:
+		var settle := Act.Settle.new(me, t.id)
+		Pages._act(game, "Settle your own people, %s gold" % Pages.money(settle.price(w)), settle)
 	var queued: Array = w.store.building.filter(func(j: Dictionary) -> bool: return j.title == t.id)
 	Pages._sub(game, "Buildings: %d of %d places used" % [t.buildings.size() + queued.size(), Land.slots(t)])
 	for job: Dictionary in queued:
@@ -135,6 +142,7 @@ static func hosts(game: Control) -> void:
 		if best != me or leader != me:
 			Pages._act(game, "Give command to %s (war %d)" % [w.characters[best].name, w.characters[best].skills.war],
 				Campaign.Lead.new(me, id, best))
+	forecasts(game)
 	Pages._sub(game, "Sellswords")
 	if w.store.companies.has(me):
 		var company: Dictionary = w.store.companies[me]
@@ -142,6 +150,30 @@ static func hosts(game: Control) -> void:
 		Pages._act(game, "Dismiss them", Campaign.DismissCompany.new(me))
 	else:
 		Pages._act(game, "Hire a company, 150 gold and 6 a month", Campaign.HireCompany.new(me))
+
+## How each of your hosts would fare attacking each enemy host, where that host stands.
+static func forecasts(game: Control) -> void:
+	var w: World = game.world
+	var me := w.player
+	var shown := 0
+	for mine: Dictionary in War.armies_of(w, me):
+		for foe: Dictionary in w.store.armies.values():
+			if shown >= 6 or War.between(w, me, foe.owner).is_empty():
+				continue
+			if shown == 0:
+				Pages._sub(game, "Before you give battle")
+			shown += 1
+			var share := Field.odds(w, mine, foe)
+			var verdict := "you should win" if share >= 58 else "you should lose" if share <= 42 else "it could go either way"
+			var standing := mine.merged({"at": foe.at}, true)
+			var label := Pages._text(game, "%d of yours against %d at %s: %s, %d to %d  (hold to see why)" % [mine.men, foe.men,
+				w.provinces[foe.at - 1].name, verdict, share, 100 - share],
+				"#90c080" if share >= 58 else "#d08070" if share <= 42 else "#eadfc4")
+			game.explain(label, "Battle at %s" % w.provinces[foe.at - 1].name, "Yours\n%s\n\nTheirs\n%s" % [
+				Field.explain(w, standing, false), Field.explain(w, foe, true)])
+	for mine: Dictionary in War.armies_of(w, me):
+		if mine.get("cut", 0) > 0:
+			Pages._text(game, "The host at %s is cut off: %d days, strength down %d%%." % [w.provinces[mine.at - 1].name, mine.cut, Field.hunger_penalty(mine)], "#d08070")
 
 static func terms(game: Control, war: Dictionary) -> void:
 	var me: int = game.world.player

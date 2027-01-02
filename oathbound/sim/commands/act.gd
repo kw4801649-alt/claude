@@ -225,3 +225,52 @@ class Borrow extends Command:
 	func execute(w: World) -> void:
 		w.characters[actor].gold += amount
 		w.store.loans[actor] = {"monthly": amount * 13 / 10 / MONTHS, "left": MONTHS}
+
+## Games, markets and free ale: a year's goodwill bought in one week.
+class Fair extends Command:
+	var actor: int
+	var county: int
+	func _init(by: int, title_id: int) -> void:
+		actor = by
+		county = title_id
+	func price(w: World) -> int:
+		return 200 + w.titles[county].development * 60
+	func validate(w: World) -> String:
+		if not w.titles.has(county) or w.titles[county].holder != actor:
+			return "not your county"
+		var t: Title = w.titles[county]
+		if w.store.risings.has(t.id) or Land.in_enemy_hands(w, t):
+			return "not while there is fighting here"
+		if w.today - w.store.fairs.get(t.province, -365) < 365:
+			return "they had a fair this year"
+		return "" if w.characters[actor].gold >= price(w) else "not enough gold"
+	func execute(w: World) -> void:
+		var t: Title = w.titles[county]
+		w.characters[actor].gold -= price(w)
+		t.order = mini(100, t.order + 12)
+		w.store.fairs[t.province] = w.today
+
+## Brings your own people in; after five years the county follows your ways.
+class Settle extends Command:
+	var actor: int
+	var county: int
+	func _init(by: int, title_id: int) -> void:
+		actor = by
+		county = title_id
+	func price(w: World) -> int:
+		return 600 + w.titles[county].development * 150
+	func validate(w: World) -> String:
+		if not w.titles.has(county) or w.titles[county].holder != actor:
+			return "not your county"
+		var t: Title = w.titles[county]
+		if Beliefs.county_culture(w, t.province) == w.characters[actor].culture:
+			return "they are already your people"
+		if w.store.settling.has(t.province):
+			return "settlers are on their way"
+		if w.store.risings.has(t.id) or Land.in_enemy_hands(w, t):
+			return "not while there is fighting here"
+		return "" if w.characters[actor].gold >= price(w) else "not enough gold"
+	func execute(w: World) -> void:
+		var t: Title = w.titles[county]
+		w.characters[actor].gold -= price(w)
+		w.store.settling[t.province] = {"by": actor, "culture": w.characters[actor].culture, "done": w.today + 1825}

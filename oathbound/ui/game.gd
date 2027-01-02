@@ -5,7 +5,7 @@ const SCENARIO := "res://data/scenario_1066.json"
 const PANEL_WIDTH := 460
 const HUD_HEIGHT := 94
 const SPEEDS: Array[float] = [0.0, 2.0, 8.0, 30.0, 120.0, 365.0]  # days per second
-const MODES: Array[String] = ["Realm", "Duchy", "Culture", "Faith", "Opinion", "Wealth", "Order", "Food", "Terrain"]
+const MODES: Array[String] = ["Realm", "Duchy", "Culture", "Faith", "Opinion", "Diplomacy", "Wealth", "Order", "Food", "Terrain"]
 const CULTURE_COLOURS := {"English": "c9a23c", "Norman": "b23a30", "French": "3a57a8", "Occitan": "b06a32",
 	"Breton": "d0ccc0", "Flemish": "c8bc44", "Scottish": "4d7fb0", "Welsh": "4e8f5a", "Irish": "3f7a46",
 	"German": "6e6e78", "Norse": "8a5a4a", "Castilian": "9a7a3a", "Greek": "704070", "Turkish": "406060"}
@@ -733,6 +733,23 @@ func _chain(title: Title) -> Array[Title]:
 		out.append(world.titles[out.back().liege])
 	return out
 
+## How a county stands towards you: yours or your vassals', at war, allied, bound by
+## pact or truce, or neither. The chain runs from the county up to the highest liege.
+func _stance(chain: Array) -> String:
+	var me := world.player if world.player != 0 else selected
+	if me == 0:
+		return "#6f685a"
+	if chain.any(func(link: Title) -> bool: return link.holder == me):
+		return "#d9b96c"
+	if chain.any(func(link: Title) -> bool: return not War.between(world, me, link.holder).is_empty()):
+		return "#b03a2a"
+	var pair := War.key(me, chain.back().holder)
+	if world.store.allies.has(pair):
+		return "#3f8a52"
+	if world.store.pacts.has(pair) or world.store.truces.get(pair, 0) > world.today:
+		return "#4a6a9a"
+	return "#6f685a"
+
 func _refresh_map() -> void:
 	_update_armies()
 	var colours: Dictionary = {}
@@ -764,6 +781,9 @@ func _refresh_map() -> void:
 			colour = Color("#8f3a2c").lerp(Color("#b9a35a"), clampf((value + 60) / 60.0, 0, 1)).lerp(
 				Color("#3f8a52"), clampf(value / 60.0, 0, 1))
 			alpha = 0.62
+		elif mode == "Diplomacy":
+			colour = Color(_stance(chain))
+			alpha = 0.68
 		elif mode == "Wealth":
 			colour = Color("#3b3550").lerp(Color("#e8c04a"), clampf(t.development / 12.0, 0, 1))
 			alpha = 0.66

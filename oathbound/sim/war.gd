@@ -288,6 +288,13 @@ static func _provision(w: World, army: Dictionary) -> void:
 		army.men += arrived
 		army.coming -= arrived
 	var change := 3 if home and county.food > 0 else -1
+	if Field.cut_off(w, army):
+		army.cut = army.get("cut", 0) + 1
+		change -= 2
+		if army.cut == 5 and army.owner == w.player:
+			w.note("Your host at %s is cut off from home." % w.provinces[army.at - 1].name)
+	else:
+		army.cut = 0
 	if county != null and army.men > 1500 + county.development * 500:
 		change -= 2
 	var month: int = Calendar.ymd(w.today)[1]
@@ -356,42 +363,13 @@ static func garrison(w: World, county: Title) -> int:
 	return 100 + Land.built(w, county, "defence") * 6 + county.development * 30
 
 static func _might(w: World, army: Dictionary, foe: Dictionary, defending: bool, opening: bool = false) -> int:
-	var c: Character = w.characters[army.owner]
-	var power: int = army.men
-	for kind: String in army.arms:
-		var unit: Dictionary = w.config.economy.units[kind]
-		var blow: int = army.arms[kind] * unit.men * unit.power
-		if unit.has("counters") and foe.arms.has(unit.counters):
-			blow += blow / 2
-		if opening:
-			blow = blow * 2 if kind == "archers" else blow / 3
-		power += blow
-	if opening:
-		power /= 2  # the lines have not closed yet
-	var leader: int = commander(w, army)
-	power = power * (100 + w.characters[leader].skills.war * 3) / 100
-	for knight in Court.knights(w, army.owner):
-		if not w.store.captives.has(knight):
-			power += 40 + w.characters[knight].skills.war * 10
-	if c.perks.has("war_1"):
-		power = power * 110 / 100
-	if Legacy.has(w, c.dynasty, "arms"):
-		power = power * 110 / 100
-	power += power * Beliefs.bonus(w, c.culture, "attack_percent") / 100
-	if w.store.blessed.values().has(army.owner):
-		power = power * 110 / 100
-	var county := Realm.county(w, army.at)
-	if county != null and friendly(w, army.owner, county):
-		power = power * (100 + Land.built(w, county, "charge")) / 100
-	if defending:
-		power = power * (100 + {"plains": 0, "hills": 20, "mountains": 40}[w.provinces[army.at - 1].terrain]) / 100
-	power = power * (60 + army.get("morale", 100) * 2 / 5) / 100
-	return power * (85 + w.rng.below("war", 31)) / 100
+	return Field.weight(w, army, foe, defending, opening) * (85 + w.rng.below("war", 31)) / 100
 
 ## The army that was already standing there holds the ground.
 static func begin_battle(w: World, war: Dictionary, a: Dictionary, b: Dictionary) -> Dictionary:
 	var battle := {"id": w.new_id(), "war": war.id, "at": b.at, "a": a.id, "b": b.id, "days": 0,
 		"holds": b.path.is_empty(), "fallen": {a.id: 0, b.id: 0}}
+	battle.why = {a.id: Field.explain(w, a, false), b.id: Field.explain(w, b, battle.holds)}
 	a.battle = battle.id
 	b.battle = battle.id
 	a.path = []
@@ -458,6 +436,7 @@ static func _rout(w: World, war: Dictionary, battle: Dictionary, winner: Diction
 	Legacy.add_stress(w, loser.owner, 25)
 	if Beliefs.has_tenet(w, w.characters[winner.owner].faith, "martial"):
 		w.characters[winner.owner].piety += 50
+	_report(w, battle, winner, loser, fallen)
 	_captives(w, war, winner, loser)
 	Court.battle_toll(w, winner.owner, loser.owner)
 	_part(w, battle)
@@ -470,6 +449,20 @@ static func _rout(w: World, war: Dictionary, battle: Dictionary, winner: Diction
 	else:
 		loser.at = away[w.rng.below("war", away.size())]
 	_score(w, war)
+
+static func _report(w: World, battle: Dictionary, winner: Dictionary, loser: Dictionary, lost: int) -> void:
+	if w.player == 0 or (winner.owner != w.player and loser.owner != w.player):
+		return
+	var won: bool = winner.owner == w.player
+	var mine: Dictionary = winner if won else loser
+	var theirs: Dictionary = loser if won else winner
+	var paid: int = battle.fallen[winner.id]
+	var text := "Your dead: %d. Theirs: %d.\nYou have %d men left, they have %d.\n\nWhat told for you:\n%s\n\nWhat told for them:\n%s" % [
+		paid if won else lost, lost if won else paid, mine.men, theirs.men,
+		battle.why.get(mine.id, ""), battle.why.get(theirs.id, "")]
+	if not w.store.has("news"):
+		w.store.news = []
+	w.store.news.append({"date": w.today, "title": "%s at %s" % ["Victory" if won else "Defeat", w.provinces[winner.at - 1].name], "text": text})
 
 ## Lords taken on the field are worth a ransom.
 static func _captives(w: World, war: Dictionary, winner: Dictionary, loser: Dictionary) -> void:
@@ -578,6 +571,9 @@ static func _enforce(w: World, war: Dictionary, title: Title) -> void:
 		return
 	var loser := title.holder
 	var lands := target_counties(w, title)
+	for t: Title in lands:
+		if t.province != 0:
+			Land.conquered(w, t)
 	w.set_holder(title, winner)
 	for t in lands:
 		if t.holder == loser or t == title:

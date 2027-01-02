@@ -41,6 +41,7 @@ const ICONS := {
 	"Duchy": "<path d='M8 3h16v18l-8 8-8-8z M8 11h16'/>",
 	"Culture": "<path d='M5 6c7 3 15 3 22 0 0 14-4 22-11 22S5 20 5 6z M10 13h4 M18 13h4 M11 20c3 3 7 3 10 0'/>",
 	"Terrain": "<path d='M2 27l10-18 6 10 4-6 8 14z'/>",
+	"Diplomacy": "<path d='M4 6h10v14l-5 6-5-6zM18 6h10v14l-5 6-5-6z'/>",
 	"Opinion": "<path d='M16 28C4 20 2 13 5 8s9-4 11 2c2-6 8-7 11-2s1 12-11 20z'/>",
 	"Wealth": "<path d='M4 28h24 M6 28V18h5v10 M14 28V11h5v17 M22 28V5h5v23'/>",
 }

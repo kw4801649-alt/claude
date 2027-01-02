@@ -21,6 +21,16 @@ Drag or flick to move, pinch or double-tap to zoom. Android's back button closes
 
 Hold a number marked "hold to see why" to see what causes it.
 
+## What is new in 3.1
+
+- **Know the odds.** With an enemy host in the field, **Army > Your hosts** shows how a battle would likely go; hold the line to see each bonus. After a battle you fought, a report says what told for each side.
+- **Supply lines.** A host deep in enemy country, with no road home through land you have taken and no friendly port in reach, loses bread and strength (up to 30%).
+- **Conquest is uneasy.** A newly taken county resents you for three years. Your own soldiers standing in a county keep order there. Counties in enemy hands raise no men and pay you only a quarter.
+- **Distance costs.** Counties far from your seat lose up to 30% of their tax on the way.
+- **Fairs and settlers.** In **Realm > This county** you can hold a fair once a year, or settle your own people so that a county follows your ways after five years.
+- **Reparations.** At a war score of 45 you can make the loser pay for five years.
+- **Diplomacy map colours** (gold yours, red at war, green allies, blue pact or truce) and **history graphs** under **Realm > The great realms**.
+
 ## What is new in 3.0
 
 - **Goods and prices.** Counties make grain, wool, timber, iron, salt, wine, fish or cloth, and prices differ from region to region. Each spring the weather is dealt. Dear grain lowers order, dear salt hurts the harvest stores, and dear timber makes building cost more. See **Realm > Goods and prices**.
